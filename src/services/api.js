@@ -434,9 +434,11 @@ export async function getDiscover(mode = "date") {
   const myLat = me.location_lat;
   const myLng = me.location_lng;
 
-  // One side or the other: anyone I liked, waved at or matched with on either side stays out of Seek on both
+  // Anyone I liked, waved at or matched with on either side stays out of Seek on both;
+  // a skip only hides them on the side I skipped them on
   const { data: likedIds } = await supabase.from("likes").select("to_user").eq("from_user", user.id);
-  const { data: skippedIds } = await supabase.from("skips").select("to_user").eq("from_user", user.id);
+  let { data: skippedIds, error: skipErr } = await supabase.from("skips").select("to_user").eq("from_user", user.id).eq("kind", kind);
+  if (skipErr && missingColumn(skipErr, "kind")) ({ data: skippedIds } = await supabase.from("skips").select("to_user").eq("from_user", user.id));
   const { data: myMatches } = await supabase.from("matches").select("user1, user2").or(`user1.eq.${user.id},user2.eq.${user.id}`);
 
   const excludeIds = [...new Set([
@@ -693,9 +695,12 @@ export async function dismissLike(likeId) {
   await supabase.from("likes").delete().eq("id", likeId);
 }
 
-export async function skipProfile(to) {
+// A skip only hides someone on the side it happened on (dating or friends)
+export async function skipProfile(to, mode = "date") {
   const user = await currentUser();
-  await supabase.from("skips").insert({ from_user: user.id, to_user: to });
+  const { error } = await supabase.from("skips").insert({ from_user: user.id, to_user: to, kind: kindOf(mode) });
+  // Before skip_kind.sql there is no "kind" column
+  if (error && missingColumn(error, "kind")) await supabase.from("skips").insert({ from_user: user.id, to_user: to });
 }
 
 // ─── MATCHES ───

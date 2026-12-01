@@ -756,7 +756,7 @@ export function AppProvider({ children }) {
     },
 
     skipProfile: async (profileId) => {
-      await api.skipProfile(profileId);
+      await api.skipProfile(profileId, modeRef.current);
       track("profile_skipped");
       dispatch({ type: "SKIP_PROFILE" });
     },
