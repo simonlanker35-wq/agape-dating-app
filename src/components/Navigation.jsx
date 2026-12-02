@@ -68,7 +68,7 @@ export default function Navigation() {
   const { activeTab, likesReceived } = state;
 
   const unreadCount = (tab) => {
-    if (tab === "likes") return likesReceived.length;
+    if (tab === "likes") return likesReceived.filter((l) => l.profile).length; // same people the list shows
     if (tab === "matches") {
       // One per chat where the last message is theirs and still unread
       const myId = state.currentUser?.id;

@@ -108,10 +108,14 @@ function reducer(state, action) {
         onboardingComplete: true,
       };
 
+    // The three lists carry the side they were loaded for: an answer that arrives after switching
+    // between dating and friends belongs to the other side and is dropped
     case "SET_PROFILES":
+      if (action.mode && action.mode !== state.mode) return state;
       return { ...state, profiles: action.payload, currentProfileIndex: 0 };
 
     case "SET_LIKES_RECEIVED":
+      if (action.mode && action.mode !== state.mode) return state;
       return { ...state, likesReceived: action.payload };
 
     case "MARK_READ":
@@ -121,6 +125,7 @@ function reducer(state, action) {
       };
 
     case "SET_MATCHES": {
+      if (action.mode && action.mode !== state.mode) return state;
       // A partner's profile can be missing for one load (network hiccup, a view timing out); keep the
       // last one we had so the chat does not disappear from the list for a polling interval
       const prev = new Map((state.matches || []).map((m) => [m.id, m]));
@@ -489,8 +494,9 @@ export function AppProvider({ children }) {
 
   const loadDiscover = useCallback(async () => {
     try {
-      const profiles = await api.getDiscover(modeRef.current);
-      dispatch({ type: "SET_PROFILES", payload: profiles });
+      const mode = modeRef.current;
+      const profiles = await api.getDiscover(mode);
+      dispatch({ type: "SET_PROFILES", payload: profiles, mode });
     } catch (err) {
       console.error("Failed to load discover:", err);
     }
@@ -498,8 +504,9 @@ export function AppProvider({ children }) {
 
   const loadLikesReceived = useCallback(async () => {
     try {
-      const likes = await api.getLikesReceived(modeRef.current);
-      dispatch({ type: "SET_LIKES_RECEIVED", payload: likes });
+      const mode = modeRef.current;
+      const likes = await api.getLikesReceived(mode);
+      dispatch({ type: "SET_LIKES_RECEIVED", payload: likes, mode });
     } catch (err) {
       console.error("Failed to load likes:", err);
     }
@@ -607,8 +614,9 @@ export function AppProvider({ children }) {
 
   const loadMatches = useCallback(async () => {
     try {
-      const matches = await api.getMatches(modeRef.current);
-      dispatch({ type: "SET_MATCHES", payload: matches });
+      const mode = modeRef.current;
+      const matches = await api.getMatches(mode);
+      dispatch({ type: "SET_MATCHES", payload: matches, mode });
     } catch (err) {
       console.error("Failed to load matches:", err);
     }
@@ -729,8 +737,9 @@ export function AppProvider({ children }) {
       let matchData = null;
       if (res.matched) {
         track(friends ? "friend_connected" : "match_created", { fromDiscover: true });
-        const matches = await api.getMatches(modeRef.current);
-        dispatch({ type: "SET_MATCHES", payload: matches });
+        const mode = modeRef.current;
+        const matches = await api.getMatches(mode);
+        dispatch({ type: "SET_MATCHES", payload: matches, mode });
         matchData = matches.find((m) => m.profileId === profileId) || null;
         api.notifyUser(profileId, friends
           ? { title: "You're friends now", body: `You and ${state.currentUser?.name || "someone"} waved at each other. Say hello.`, url: "/?tab=matches", tag: "match" }
@@ -790,8 +799,9 @@ export function AppProvider({ children }) {
           ? { title: "You're friends now", body: `${state.currentUser?.name || "Someone"} waved back. Say hello.`, url: "/?tab=matches", tag: "match" }
           : { title: "It's a match", body: `${state.currentUser?.name || "Someone"} liked you back. Say hello and plan a date together.`, url: "/?tab=matches", tag: "match" });
         try {
-          const matches = await api.getMatches(modeRef.current);
-          dispatch({ type: "SET_MATCHES", payload: matches });
+          const mode = modeRef.current;
+          const matches = await api.getMatches(mode);
+          dispatch({ type: "SET_MATCHES", payload: matches, mode });
         } catch (_) {
           const alreadyMatched = state.matches.some((m) => m.profileId === like.fromId);
           if (!alreadyMatched) {

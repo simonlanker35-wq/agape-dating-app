@@ -135,7 +135,8 @@ export default function LikesYou() {
       <div style={{ flex: 1, overflowY: "auto", padding: "0 0 24px" }}>
         {likes.map((like) => {
           const profile = like.profile;
-          const isLocked = !(friends || like.isDove || like.revealed || revealedIds.has(like.id) || isPremium);
+          // like.locked: the server sent no name or photo, so there is nothing to show yet
+          const isLocked = like.locked || !(friends || like.isDove || like.revealed || revealedIds.has(like.id) || isPremium);
           const open = () => { track("sparks_profile_viewed"); setOpenLike(like); };
           const preview = like.comment
             ? `“${like.comment}”`
