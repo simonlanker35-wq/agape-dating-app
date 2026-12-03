@@ -12,6 +12,10 @@ const AppContext = createContext();
 const initialState = {
   currentUser: null,
   profiles: [],
+  // The last Seek list of each side, so switching between dating and friends shows people at once
+  seekLists: { date: null, friends: null },
+  seekStatus: "loading", // "loading" | "ready" | "error"
+  skipped: [], // "date:<id>" / "friends:<id>": skipped since the app was opened, kept when changing tabs
   currentProfileIndex: 0,
   likes: [],
   likesReceived: [],
@@ -71,6 +75,7 @@ function reducer(state, action) {
         currentUser: action.payload,
         filters: saved ? { ...state.filters, ...saved } : state.filters,
         mode,
+        ...(mode !== state.mode ? { profiles: state.seekLists[mode] || [], seekStatus: "loading" } : {}),
         activeTab: (mode === "friends" && state.activeTab === "standouts") || (mode === "date" && state.activeTab === "community") ? "discover" : state.activeTab,
         sessionChecked: true, onboardingComplete: !!action.payload,
         needsProfile: false,
@@ -81,8 +86,8 @@ function reducer(state, action) {
       const mode = action.payload === "friends" ? "friends" : "date";
       if (mode === state.mode) return state;
       try { localStorage.setItem("agape_mode", mode); } catch {}
-      // The lists belong to one side; they are reloaded for the other
-      return { ...state, mode, profiles: [], likesReceived: [], matches: [], conversations: {}, matchesLoaded: false, openChatId: null, activeTab: ["standouts", "community"].includes(state.activeTab) ? "discover" : state.activeTab };
+      // The lists belong to one side; they are reloaded for the other. Seek shows its last list meanwhile.
+      return { ...state, mode, profiles: state.seekLists[mode] || [], seekStatus: "loading", likesReceived: [], matches: [], conversations: {}, matchesLoaded: false, openChatId: null, activeTab: ["standouts", "community"].includes(state.activeTab) ? "discover" : state.activeTab };
     }
 
     // Signed in (e.g. via Google/Apple) but the profile row was never created — resume onboarding
@@ -112,7 +117,11 @@ function reducer(state, action) {
     // between dating and friends belongs to the other side and is dropped
     case "SET_PROFILES":
       if (action.mode && action.mode !== state.mode) return state;
-      return { ...state, profiles: action.payload, currentProfileIndex: 0 };
+      return { ...state, profiles: action.payload, seekLists: { ...state.seekLists, [state.mode]: action.payload }, seekStatus: "ready", currentProfileIndex: 0 };
+
+    case "SEEK_STATUS":
+      if (action.mode && action.mode !== state.mode) return state;
+      return { ...state, seekStatus: action.payload };
 
     case "SET_LIKES_RECEIVED":
       if (action.mode && action.mode !== state.mode) return state;
@@ -133,7 +142,9 @@ function reducer(state, action) {
       // Someone you're matched with no longer belongs in Seek (the loaded list is otherwise kept until the next refresh)
       const matched = new Set(merged.map((m) => m.profileId));
       const profiles = state.profiles.some((p) => matched.has(p.id)) ? state.profiles.filter((p) => !matched.has(p.id)) : state.profiles;
-      return { ...state, matches: merged, matchesLoaded: true, profiles };
+      const without = (list) => (list && list.some((p) => matched.has(p.id)) ? list.filter((p) => !matched.has(p.id)) : list);
+      const seekLists = { date: without(state.seekLists.date), friends: without(state.seekLists.friends) };
+      return { ...state, matches: merged, matchesLoaded: true, profiles, seekLists };
     }
 
     case "SET_HIDDEN_PHOTOS":
@@ -177,7 +188,7 @@ function reducer(state, action) {
     }
 
     case "SKIP_PROFILE":
-      return { ...state, currentProfileIndex: state.currentProfileIndex + 1 };
+      return { ...state, skipped: [...state.skipped, `${action.mode}:${action.payload}`], currentProfileIndex: state.currentProfileIndex + 1 };
 
     case "MATCH_FROM_LIKES": {
       const { like } = action.payload;
@@ -492,14 +503,24 @@ export function AppProvider({ children }) {
   const modeRef = useRef(state.mode);
   modeRef.current = state.mode;
 
+  // A failed or stalled load is tried once more (supabase-js also retries inside each attempt); only the newest request may fill the list
+  const seekRequest = useRef(0);
   const loadDiscover = useCallback(async () => {
-    try {
-      const mode = modeRef.current;
-      const profiles = await api.getDiscover(mode);
-      dispatch({ type: "SET_PROFILES", payload: profiles, mode });
-    } catch (err) {
-      console.error("Failed to load discover:", err);
+    const id = ++seekRequest.current;
+    const mode = modeRef.current;
+    dispatch({ type: "SEEK_STATUS", payload: "loading", mode });
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt) await new Promise((r) => setTimeout(r, 800 * attempt));
+      if (id !== seekRequest.current) return;
+      try {
+        const profiles = await api.withTimeout(api.getDiscover(mode), 12000);
+        if (id === seekRequest.current) dispatch({ type: "SET_PROFILES", payload: profiles, mode });
+        return;
+      } catch (err) {
+        console.error("Failed to load discover:", err);
+      }
     }
+    if (id === seekRequest.current) dispatch({ type: "SEEK_STATUS", payload: "error", mode });
   }, []);
 
   const loadLikesReceived = useCallback(async () => {
@@ -765,9 +786,10 @@ export function AppProvider({ children }) {
     },
 
     skipProfile: async (profileId) => {
-      await api.skipProfile(profileId, modeRef.current);
+      const mode = modeRef.current;
+      dispatch({ type: "SKIP_PROFILE", payload: profileId, mode });
       track("profile_skipped");
-      dispatch({ type: "SKIP_PROFILE" });
+      await api.skipProfile(profileId, mode);
     },
 
     // highlights: what you picked about them before accepting (dating Sparks)

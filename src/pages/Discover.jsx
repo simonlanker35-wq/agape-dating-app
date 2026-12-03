@@ -67,7 +67,6 @@ export default function Discover() {
   };
   const [likeChoice, setLikeChoice] = useState(null);
   const [doveBrowse, setDoveBrowse] = useState(false); // keep browsing for a Dove after the daily likes are gone
-  const [localSkips, setLocalSkips] = useState(new Set());
   const [localLikes, setLocalLikes] = useState(new Set());
   const [showFilter, setShowFilter] = useState(false);
   const [showReport, setShowReport] = useState(false);
@@ -91,7 +90,7 @@ export default function Discover() {
     const passing = state.profiles.filter((p) => {
       if (state.likes.some((l) => l.profileId === p.id)) return false;
       if (state.blocked.some((b) => (b.id || b) === p.id)) return false;
-      if (localSkips.has(p.id)) return false;
+      if (state.skipped.includes(`${state.mode}:${p.id}`)) return false;
       if (localLikes.has(p.id)) return false;
       if (p.age < filters.minAge || p.age > filters.maxAge) return false;
       if (filters.denominations.length > 0 && !filters.denominations.includes(p.denomination)) return false;
@@ -106,9 +105,18 @@ export default function Discover() {
     });
     // Most compatible first (see utils/algorithm.js)
     return rankProfiles(passing, state.currentUser, filters);
-  }, [state.profiles, state.likes, state.blocked, localSkips, localLikes, filters, userLat, userLng, state.currentUser]);
+  }, [state.profiles, state.likes, state.blocked, state.skipped, state.mode, localLikes, filters, userLat, userLng, state.currentUser]);
 
-  const profile = filteredProfiles[0];
+  // A refresh in the background may rank people anew; whoever is on screen stays until you decide
+  const shownId = useRef(null);
+  const profile = filteredProfiles.find((p) => p.id === shownId.current) || filteredProfiles[0];
+  useEffect(() => { shownId.current = profile?.id || null; }, [profile?.id]);
+
+  // Opening Seek with nobody in it looks for people again
+  useEffect(() => {
+    if (!profile && state.seekStatus !== "loading") actions.refreshDiscover();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleApplyFilters = async (newFilters) => {
     track("filters_applied", { maxAge: newFilters.maxAge, maxDistance: newFilters.maxDistance, denominations: newFilters.denominations });
@@ -141,6 +149,21 @@ export default function Discover() {
           <button className="filter-apply-btn" style={{ marginTop: 16, flex: "none", background: "#B8912A" }} onClick={() => { track("upgrade_tapped", { source: "no_likes_left" }); dispatch({ type: "SET_TAB", payload: "profile" }); }}>
             Get Agape+ for {LIMITS.PREMIUM.dailyLikes} likes/day
           </button>
+        )}
+      </div>
+    );
+  }
+
+  // Still looking, or the connection failed: never claim that everyone has been seen
+  if (!profile && state.seekStatus !== "ready") {
+    const failed = state.seekStatus === "error";
+    return (
+      <div role="status" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", padding: "60px 20px", textAlign: "center" }}>
+        <Pip pose={failed ? "sleepy" : "curious"} size={160} float style={{ marginBottom: 12 }} />
+        <h2 style={{ color: "#1A1612", fontFamily: "'Outfit', system-ui, sans-serif", fontSize: 20, fontWeight: 700, margin: 0 }}>{failed ? "Couldn't load people" : "Finding people…"}</h2>
+        <p style={{ color: "#8C857C", fontSize: 14, marginTop: 4 }}>{failed ? "Please check your connection and try again." : "Just a moment."}</p>
+        {failed && (
+          <button className="filter-apply-btn" style={{ marginTop: 16, flex: "none" }} onClick={() => actions.refreshDiscover()}>Try again</button>
         )}
       </div>
     );
@@ -203,7 +226,6 @@ export default function Discover() {
 
   const handleSkip = async () => {
     try {
-      setLocalSkips((prev) => new Set(prev).add(profile.id));
       await actions.skipProfile(profile.id);
     } catch (err) {
       console.error("Skip failed:", err);

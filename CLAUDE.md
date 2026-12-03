@@ -143,7 +143,7 @@ src/
 - **Stripe Live-Modus**: Aktuell Test-Keys — Live-Keys + Live-Produkte + Webhook-Secret nötig
 - **Email-Bestätigung**: Deaktiviert für Testing — muss aktiviert werden
 - **Supabase Realtime**: aktiv für messages/matches/likes/date_invitations (supabase/realtime.sql); Polling bleibt als Fallback
-- **Foto-Upload**: Onboarding hat Upload-UI, aber Bilder gehen als Base64/Data-URL ins Array — kein Supabase Storage
+- **Foto-Upload**: Profilfotos gehen über `storePhotos` in den Storage-Bucket `media` (Registrierung und Bearbeiten). Nie `fetch("data:…")` verwenden: die CSP der Live-Version blockiert das (Dev-Server nicht) → `dataUrlToBlob`
 - **Legacy-Server**: `server/` + `render.yaml` referenzieren alten Express/MongoDB-Stack — aufräumen
 - **Stock-Bild für Onboarding-Welcome**: User möchte iStock-Bild einsetzen (noch nicht gekauft)
 - **Seed-Daten entfernen**: Demo-Profile müssen vor Launch gelöscht werden

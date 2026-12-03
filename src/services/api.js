@@ -77,7 +77,7 @@ async function currentUser() {
   return session?.user || null;
 }
 
-function withTimeout(promise, ms, message = "Request timed out — please check your connection and try again") {
+export function withTimeout(promise, ms, message = "Request timed out — please check your connection and try again") {
   return Promise.race([
     promise,
     new Promise((_, reject) => setTimeout(() => reject(new Error(message)), ms)),
@@ -144,7 +144,7 @@ export async function createProfile(data) {
     intent: ["date", "friends", "both"].includes(data.intent) ? data.intent : "date",
     location_lat: Number.isFinite(data.locationLat) ? data.locationLat : null,
     location_lng: Number.isFinite(data.locationLng) ? data.locationLng : null,
-    photos: data.photos || [],
+    photos: await storePhotos(data.photos || []),
     prompts: data.prompts || [],
     interests: data.interests || [],
   };
@@ -363,18 +363,28 @@ export async function updateProfile(data) {
 // An inline image is shrunk to card size and uploaded; if the upload fails it is kept inline.
 export const isInlineImage = (u) => typeof u === "string" && u.startsWith("data:image/");
 export async function storePhotos(photos) {
-  const out = [];
-  for (const u of photos) {
-    if (!isInlineImage(u)) { out.push(u); continue; }
+  return Promise.all(photos.map(async (u) => {
+    if (!isInlineImage(u)) return u;
     try {
       const small = await downscaleDataUrl(u, 720, 0.72);
-      const blob = await (await fetch(small || u)).blob();
-      out.push(await uploadMedia(blob, "profile", "jpg", "image/jpeg"));
-    } catch (_) {
-      out.push(u);
+      const blob = dataUrlToBlob(small || u);
+      return await uploadMedia(blob, "profile", EXT_OF[blob.type] || "jpg", blob.type);
+    } catch (err) {
+      console.error("Photo upload failed, kept in the profile for now:", err);
+      return u;
     }
-  }
-  return out;
+  }));
+}
+
+// Decoded by hand: the live site's Content-Security-Policy (vite.config.js) refuses fetch() on data: addresses
+const EXT_OF = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+export function dataUrlToBlob(u) {
+  const m = /^data:([^;,]+);base64,(.+)$/s.exec(u);
+  if (!m) throw new Error("Not an inline image");
+  const bin = atob(m[2]);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: m[1] });
 }
 
 // Photo addresses must be images we produced, app paths or https links; anything else is dropped
@@ -423,9 +433,25 @@ function haversineKm(lat1, lon1, lat2, lon2) {
 
 export async function getDiscover(mode = "date") {
   const user = await currentUser();
-  const { data: me } = await supabase.from("profiles").select("*").eq("id", user.id).single();
   const friends = mode === "friends";
   const kind = kindOf(mode);
+
+  // Anyone I liked, waved at or matched with on either side stays out of Seek on both;
+  // a skip only hides them on the side I skipped them on. All four are asked at the same time.
+  const loadSkips = async () => {
+    let { data, error } = await supabase.from("skips").select("to_user").eq("from_user", user.id).eq("kind", kind);
+    if (error && missingColumn(error, "kind")) ({ data, error } = await supabase.from("skips").select("to_user").eq("from_user", user.id));
+    if (error) throw new Error(error.message);
+    return data;
+  };
+  const [{ data: me, error: meErr }, { data: likedIds, error: likedErr }, skippedIds, { data: myMatches, error: matchErr }] = await Promise.all([
+    supabase.from("profiles").select("gender, filters, location_lat, location_lng").eq("id", user.id).single(),
+    supabase.from("likes").select("to_user").eq("from_user", user.id),
+    loadSkips(),
+    supabase.from("matches").select("user1, user2").or(`user1.eq.${user.id},user2.eq.${user.id}`),
+  ]);
+  const loadErr = meErr || likedErr || matchErr;
+  if (loadErr) throw new Error(loadErr.message);
 
   const targetGender = me.gender === "male" ? "female" : "male";
   const minAge = me.filters?.minAge || 18;
@@ -433,13 +459,6 @@ export async function getDiscover(mode = "date") {
   const maxDistance = me.filters?.maxDistance || 80;
   const myLat = me.location_lat;
   const myLng = me.location_lng;
-
-  // Anyone I liked, waved at or matched with on either side stays out of Seek on both;
-  // a skip only hides them on the side I skipped them on
-  const { data: likedIds } = await supabase.from("likes").select("to_user").eq("from_user", user.id);
-  let { data: skippedIds, error: skipErr } = await supabase.from("skips").select("to_user").eq("from_user", user.id).eq("kind", kind);
-  if (skipErr && missingColumn(skipErr, "kind")) ({ data: skippedIds } = await supabase.from("skips").select("to_user").eq("from_user", user.id));
-  const { data: myMatches } = await supabase.from("matches").select("user1, user2").or(`user1.eq.${user.id},user2.eq.${user.id}`);
 
   const excludeIds = [...new Set([
     user.id,
@@ -887,7 +906,7 @@ export async function submitVerification(kind, dataUrl) {
   if (!user) throw new Error("Not signed in");
   let url = dataUrl;
   try {
-    const blob = await (await fetch(dataUrl)).blob();
+    const blob = dataUrlToBlob(dataUrl);
     url = await uploadMedia(blob, "verify", "jpg", "image/jpeg");
   } catch (_) {
     // Storage bucket not available: keep the compressed image inline so the upload still works
