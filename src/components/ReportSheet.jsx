@@ -10,7 +10,7 @@ export const REPORT_REASONS = [
   "Under 18 or child safety",
 ];
 
-export default function ReportSheet({ profileName, onReport, onBlock, onClose, reportOnly = false }) {
+export default function ReportSheet({ profileName, onReport, onBlock, onClose }) {
   const [reason, setReason] = useState(null);
   const [submitted, setSubmitted] = useState(false);
 
@@ -47,19 +47,19 @@ export default function ReportSheet({ profileName, onReport, onBlock, onClose, r
     <div data-dismiss className="report-overlay" onClick={onClose}>
       <div className="report-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="report-header">
-          <h3>{reportOnly ? "Report" : "Report or Block"}</h3>
+          <h3>Report or Block</h3>
           <button aria-label="Close" className="report-close-btn" onClick={onClose}>
             <X size={20} />
           </button>
         </div>
 
-        {!reportOnly && <><div className="report-section">
+        <div className="report-section">
           <div className="report-label">Block {profileName}</div>
           <p className="report-hint">They won't be able to see your profile or contact you.</p>
           <button className="report-block-btn" onClick={handleBlock}>Block</button>
         </div>
 
-        <div className="report-divider" /></>}
+        <div className="report-divider" />
 
         <div className="report-section">
           <div className="report-label">Report {profileName}</div>

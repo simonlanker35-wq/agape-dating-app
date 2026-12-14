@@ -1,3 +1,4 @@
+import AboutMe from "./AboutMe";
 import { createPortal } from "react-dom";
 import DenominationIcon from "./DenominationIcon";
 import { ChevronLeft, MapPin, Ban, Flag } from "lucide-react";
@@ -43,6 +44,7 @@ export default function ProfileSheet({ profile, onClose, actions = [], onReport,
         </PhotoCarousel>
 
         <div style={{ padding: "16px 16px 0" }}>
+          <AboutMe profile={profile} style={{ marginBottom: 10 }} />
           {prompts.map((p, i) => (
             <div key={i} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: "14px 16px", marginBottom: 10 }}>
               <p style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 700, color: C.text }}>{p.prompt}</p>

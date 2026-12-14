@@ -19,6 +19,13 @@ export async function openInSystemBrowser(url) {
   await Browser.open({ url, presentationStyle: "popover" });
 }
 
+// A page outside the app: a browser sheet on top of the app on a phone, a new tab on the web
+export function openWebPage(url) {
+  if (isNative) return openInSystemBrowser(url);
+  window.open(url, "_blank", "noopener");
+}
+export const IDEAS_URL = "https://agapeapp.net/ideas";
+
 // Called once at start-up in the app. Finishes a Google sign-in when the browser hands back,
 // and makes the Android back button close the open sheet instead of quitting the app.
 export async function initNative({ onAuthUrl, onBack }) {

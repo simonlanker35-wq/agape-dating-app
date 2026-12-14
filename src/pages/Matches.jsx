@@ -1,3 +1,4 @@
+import AboutMe from "../components/AboutMe";
 import { useState, useRef, useEffect, useMemo } from "react";
 import DenominationIcon from "../components/DenominationIcon";
 import { initialsAvatar } from "../utils/avatar";
@@ -1716,6 +1717,7 @@ function ChatThread({ match, onBack }) {
             </div>
           </PhotoCarousel>
           <div style={{ padding: "20px 16px", display: "flex", flexDirection: "column", gap: 12 }}>
+            <AboutMe profile={profile} />
             {(profile.prompts || []).filter((p) => p.prompt && (p.answer || p.voice?.url)).map((p, i) => (
               <div key={i} style={{ borderRadius: 16, overflow: "hidden", background: C.primarySoft }}>
                 <div style={{ display: "flex" }}>

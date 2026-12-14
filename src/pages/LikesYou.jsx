@@ -1,3 +1,4 @@
+import AboutMe from "../components/AboutMe";
 import { useApp } from "../context/AppContext";
 import DenominationIcon from "../components/DenominationIcon";
 import { pressable } from "../utils/a11y";
@@ -258,6 +259,7 @@ function SparkView({ like, friends, onClose, onDecline, onAccept }) {
             </div>
           )}
 
+          <AboutMe profile={profile} />
           {prompts.map((p, i) => (
             <div key={i} style={{ borderRadius: 16, overflow: "hidden", background: C.card, border: `1px solid ${C.border}` }}>
               <div style={{ padding: 14 }}>

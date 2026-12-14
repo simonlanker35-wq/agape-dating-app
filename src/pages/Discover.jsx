@@ -1,3 +1,4 @@
+import AboutMe from "../components/AboutMe";
 import { useState, useRef, useEffect, useMemo } from "react";
 import DenominationIcon from "../components/DenominationIcon";
 import { initialsAvatar } from "../utils/avatar";
@@ -441,6 +442,7 @@ export default function Discover() {
 
         {/* Prompts — white sheet with rounded top overlapping photo */}
         <div className="prompts-sheet">
+          <AboutMe profile={profile} style={{ marginBottom: 16 }} />
           {prompts.map((p, i) => (
             <div key={`prompt-${i}`} className="hinge-prompt-card">
               <div className="hinge-prompt-inner">
@@ -466,7 +468,7 @@ export default function Discover() {
           {/* Details */}
           {DETAIL_FIELDS.some((f) => profile.details?.[f.key]) && (
             <div className="profile-interests-section">
-              <div className="interests-label">About {profile.name}</div>
+              <div className="interests-label">Good to know</div>
               <div className="interests-wrap">
                 {DETAIL_FIELDS.filter((f) => profile.details?.[f.key]).map((f) => (
                   <span key={f.key} className="interest-chip"><span style={{ opacity: 0.6 }}>{f.label} · </span>{profile.details[f.key]}</span>

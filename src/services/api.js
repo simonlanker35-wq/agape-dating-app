@@ -40,6 +40,7 @@ function mapProfile(p) {
     // Team-approved verification selfies are shown after the regular photos
     photos: [...(p.photos || []), ...["church", "bible"].map((k) => p.verified_photos?.[k]).filter(Boolean)],
     isVerified: !!p.is_verified || ["church", "bible"].some((k) => !!p.verified_photos?.[k]),
+    bio: p.bio || "",
     prompts: p.prompts || [],
     interests: p.interests || [],
     traits: p.traits || [],
@@ -343,7 +344,7 @@ export async function updateProfile(data) {
   if (data.traits !== undefined) updates.traits = data.traits;
   if (data.whoAreYou !== undefined) updates.who_are_you = data.whoAreYou;
   if (data.lookingFor !== undefined) updates.looking_for = data.lookingFor;
-  if (data.bio !== undefined) updates.bio = data.bio;
+  if (data.bio !== undefined) updates.bio = String(data.bio || "").trim().slice(0, 500);
   if (data.details !== undefined) updates.details = data.details;
   if (data.filters !== undefined) updates.filters = data.filters;
   if (data.notificationPrefs !== undefined) updates.notification_prefs = data.notificationPrefs;
@@ -1427,43 +1428,5 @@ export async function deleteCommunityPost(postId) {
 
 export async function deleteCommunityReply(replyId) {
   const { error } = await supabase.from("community_replies").delete().eq("id", replyId);
-  if (error) throw new Error(error.message);
-}
-
-// ─── IDEAS BOARD (supabase/ideas_board.sql) ───
-
-// Returns null while ideas_board.sql has not been run. The most wanted ideas come first, finished ones last.
-export async function getIdeas() {
-  const user = await currentUser();
-  if (!user) return [];
-  const [{ data, error }, { data: mine }] = await Promise.all([
-    supabase.from("ideas").select("id, author, title, body, status, votes, created_at").order("votes", { ascending: false }).limit(200),
-    supabase.from("idea_votes").select("idea_id").eq("user_id", user.id),
-  ]);
-  if (error) { if (notSetUp(error)) return null; throw new Error(error.message); }
-  const voted = new Set((mine || []).map((v) => v.idea_id));
-  return (data || [])
-    .map((i) => ({ id: i.id, author: i.author, title: i.title, body: i.body, status: i.status, votes: i.votes || 0, voted: voted.has(i.id), createdAt: new Date(i.created_at).getTime() }))
-    .sort((a, b) => (a.status === "done") - (b.status === "done") || b.votes - a.votes || b.createdAt - a.createdAt);
-}
-
-export async function createIdea({ title, body }) {
-  const user = await currentUser();
-  if (!user) throw new Error("Not signed in");
-  const { error } = await withTimeout(supabase.from("ideas").insert({ author: user.id, title: String(title).trim().slice(0, 100), body: String(body || "").trim().slice(0, 1000) }), 20000);
-  if (error) throw new Error(/IDEA_LIMIT/.test(error.message) ? "You can add 5 ideas a day. Please come back tomorrow." : error.message);
-}
-
-export async function voteIdea(ideaId, on) {
-  const user = await currentUser();
-  if (!user) throw new Error("Not signed in");
-  const { error } = on
-    ? await supabase.from("idea_votes").insert({ idea_id: ideaId, user_id: user.id })
-    : await supabase.from("idea_votes").delete().eq("idea_id", ideaId).eq("user_id", user.id);
-  if (error && error.code !== "23505") throw new Error(error.message); // 23505: the vote is already there
-}
-
-export async function deleteIdea(ideaId) {
-  const { error } = await supabase.from("ideas").delete().eq("id", ideaId);
   if (error) throw new Error(error.message);
 }

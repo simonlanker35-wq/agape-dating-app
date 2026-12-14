@@ -1,3 +1,4 @@
+import AboutMe from "../components/AboutMe";
 import { useState, useMemo, useRef, useEffect } from "react";
 import DenominationIcon from "../components/DenominationIcon";
 import { initialsAvatar } from "../utils/avatar";
@@ -352,6 +353,7 @@ export default function Standouts() {
             </div>
           )}
 
+          <AboutMe profile={profile} style={{ marginBottom: 16 }} />
           {prompts.map((p, i) => (
             <div key={`prompt-${i}`} className="hinge-prompt-card">
               <div className="hinge-prompt-inner">

@@ -79,7 +79,7 @@ export function getRevealsRemaining(isPremium) {
   return Math.max(0, FREE.weeklyReveals - getRevealsUsed());
 }
 export function recordReveal() {
-  if (server) server.revealsUsed += 1;
+  // The database's own count is reloaded with every reveal (revealLike), so it is not raised here as well
   try { localStorage.setItem("agape_reveals_total", String(revealsTotal() + 1)); } catch {}
   increment("agape_weekly_reveals");
 }

@@ -14,7 +14,7 @@ export const PRIVACY_POLICY = [
     title: "What we collect",
     body: [
       "• Account: your phone number and/or email address, and your password (stored only in scrambled form).",
-      "• Profile: first name, age, gender, height, photos, voice answers, prompts, interests, values, goals, lifestyle details, job, school and what you are here for (dating, friends or both).",
+      "• Profile: first name, age, gender, height, photos, voice answers, what you write about yourself, prompts, interests, values, goals, lifestyle details, job, school and what you are here for (dating, friends or both).",
       "• Faith: your denomination and anything about your faith you write in your profile.",
       "• Location: the town you enter or, if you allow it, your device's location. Other members only see the town and a rounded distance.",
       "• Activity: likes, Doves, comments, matches, messages, photos and voice notes in chats, date plans and feedback, community posts, blocks and reports.",

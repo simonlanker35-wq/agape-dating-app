@@ -9,6 +9,7 @@ import LocationPicker from "../components/LocationPicker";
 import PasswordInput from "../components/PasswordInput";
 import { passwordProblem, isLeakedPassword, PASSWORD_HINT, LEAKED_MESSAGE } from "../utils/password";
 import NumberField from "../components/NumberField";
+import { ABOUT_MAX } from "../components/AboutMe";
 import { downscaleDataUrl, savePhotoOriginals } from "../services/api";
 import { track } from "../services/posthog";
 
@@ -32,6 +33,7 @@ const STEPS = [
   "prompt_faith",
   "prompt_future",
   "prompt_aboutme",
+  "about",
   "lifestyle",
 ];
 
@@ -240,6 +242,7 @@ export default function Onboarding() {
     maxDistance: 30,
     photos: [null, null, null, null, null, null],
     photoOriginals: [null, null, null, null, null, null],
+    about: "",
     lifestyle: {},
   });
 
@@ -606,6 +609,7 @@ export default function Onboarding() {
         locationLng: form.locationLng ?? undefined,
         photos: form.photos.filter(Boolean),
         prompts,
+        bio: form.about,
         interests: form.traits,
         traits: form.traits,
         whoAreYou: form.whoAreYou,
@@ -1695,6 +1699,34 @@ export default function Onboarding() {
 
         <div style={{ marginTop: 16, flexShrink: 0 }}>
           <BigBtn onClick={goNext} disabled={!canProceed()}>Continue</BigBtn>
+        </div>
+      </Wrap>
+    );
+  }
+
+  // ---- ABOUT ME (optional, can be added later in the profile) ----
+  if (currentStep === "about") {
+    const written = form.about.trim().length > 0;
+    return (
+      <Wrap {...wrapProps}>
+        <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 4, fontFamily: "'Outfit', system-ui, sans-serif" }}>In your own words</h2>
+        <p style={{ color: S.sub, fontSize: 14, marginBottom: 20 }}>Write a few lines about yourself. People read it first on your profile.</p>
+        <div style={{ background: S.surface, borderRadius: 14, padding: 16 }}>
+          <textarea
+            ref={inputRef}
+            value={form.about}
+            onChange={(e) => setForm({ ...form, about: e.target.value })}
+            placeholder="What you enjoy, what your faith means to you, who you hope to meet…"
+            aria-label="About me"
+            maxLength={ABOUT_MAX}
+            rows={7}
+            style={{ width: "100%", background: "transparent", border: "none", outline: "none", fontSize: 16, lineHeight: 1.5, color: S.text, resize: "none", fontFamily: "'Outfit', system-ui, sans-serif" }}
+          />
+        </div>
+        <p style={{ color: S.sub, fontSize: 12, textAlign: "right", margin: "6px 0 0" }}>{form.about.length}/{ABOUT_MAX}</p>
+        <div style={{ marginTop: "auto", paddingTop: 16, flexShrink: 0 }}>
+          <BigBtn onClick={goNext}>{written ? "Continue" : "Skip for now"}</BigBtn>
+          {!written && <p style={{ color: S.sub, fontSize: 12, textAlign: "center", margin: "8px 0 0" }}>You can add it later in your profile</p>}
         </div>
       </Wrap>
     );

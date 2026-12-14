@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import IdeasBoard from "../components/IdeasBoard";
+import AboutMeEditor from "../components/AboutMeEditor";
 import DenominationIcon from "../components/DenominationIcon";
 import { initialsAvatar } from "../utils/avatar";
 import { useApp } from "../context/AppContext";
@@ -50,7 +50,7 @@ import AudioPlayer from "../components/AudioPlayer";
 import VoiceRecorder from "../components/VoiceRecorder";
 import { extForMime } from "../services/media";
 import { redirectToCheckout, getSubscriptionStatus, cancelSubscription, resumeSubscription, restorePurchases } from "../services/stripe";
-import { isNative } from "../utils/native";
+import { isNative, openWebPage, IDEAS_URL } from "../utils/native";
 import { PRIVACY_POLICY, PRIVACY_UPDATED } from "../data/privacyPolicy";
 import { getDovesRemaining } from "../services/limits";
 import * as api from "../services/api";
@@ -569,7 +569,6 @@ function SettingsScreen({ onBack, initialSection = null }) {
       guidelines: "Community guidelines",
       billing: "Billing & payments",
       help: "Help & feedback",
-      ideas: "Ideas board",
       terms: "Terms of Service",
       privacypolicy: "Privacy Policy",
     };
@@ -659,7 +658,7 @@ function SettingsScreen({ onBack, initialSection = null }) {
                 <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: C.sub, padding: "0 4px", marginBottom: 8 }}>What others can see</p>
                 <div style={{ borderRadius: 16, padding: 16, background: C.card }}>
                   {[
-                    ["Shown", "Your first name, age, photos, prompts, interests, denomination and the details you add."],
+                    ["Shown", "Your first name, age, photos, what you write about yourself, prompts, interests, denomination and the details you add."],
                     ["Blurred", "Your location is shown as a city and a distance rounded to about 2 km, never your exact position."],
                     ["Never shown", "Your phone number, email and birthday."],
                   ].map(([k, v]) => (
@@ -830,7 +829,6 @@ function SettingsScreen({ onBack, initialSection = null }) {
           {section === "billing" && (
             <BillingSection onViewPlans={() => setSection("subscription")} initialStatus={currentUser?.subscriptionStatus} />
           )}
-          {section === "ideas" && <IdeasBoard />}
           {section === "help" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <div style={{ borderRadius: 16, overflow: "hidden", background: C.card }}>
@@ -840,7 +838,7 @@ function SettingsScreen({ onBack, initialSection = null }) {
                 <SettingsRow icon={I.bug} label="Report a bug" sub="Help us improve the app" onPress={() => { track("help_report_bug_tapped"); window.location.href = "mailto:agape_dating@outlook.com?subject=Bug%20Report"; }} />
               </div>
               <div style={{ borderRadius: 16, overflow: "hidden", background: C.card }}>
-                <SettingsRow icon={I.bulb} label="Suggest a feature" sub="We'd love to hear your ideas" onPress={() => { track("help_suggest_feature_tapped"); setSection("ideas"); }} />
+                <SettingsRow icon={I.bulb} label="Suggest a feature" sub="We'd love to hear your ideas" onPress={() => { track("help_suggest_feature_tapped"); openWebPage(IDEAS_URL); }} />
               </div>
               <div style={{ borderRadius: 16, overflow: "hidden", background: C.card }}>
                 <SettingsRow icon={I.star} label="Send feedback" sub="Tell us what you think — it helps us improve" onPress={() => { track("help_rate_app_tapped"); window.location.href = "mailto:agape_dating@outlook.com?subject=My%20thoughts%20on%20Agape"; }} />
@@ -1043,7 +1041,7 @@ function SettingsScreen({ onBack, initialSection = null }) {
         <div>
           <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: C.sub, padding: "0 4px", marginBottom: 8 }}>Support</p>
           <div style={{ borderRadius: 16, overflow: "hidden", background: C.card }}>
-            <SettingsRow icon={I.bulb} label="Ideas board" sub="Suggest improvements and vote" onPress={() => { track("ideas_board_opened"); setSection("ideas"); }} />
+            <SettingsRow icon={I.bulb} label="Ideas board" sub="Suggest improvements and vote" onPress={() => { track("ideas_board_opened"); openWebPage(IDEAS_URL); }} />
             <SettingsRow icon={I.msg} label="Help & feedback" onPress={() => setSection("help")} />
             <SettingsRow icon={I.sparkle} label="Show the tips again" sub={tipsReset ? "Done — open a tab to see them" : "Replay the short tour on each tab"} onPress={() => { track("tour_reset"); resetTours(); setTipsReset(true); }} />
             <SettingsRow icon={I.file} label="Terms of service" onPress={() => setSection("terms")} />
@@ -1122,6 +1120,7 @@ export default function Profile() {
     if (row) setDetailDraft(Object.fromEntries(row.keys.map((k) => [k, currentUser?.details?.[k]]).filter(([, v]) => v)));
   };
   const promptsRef = useRef(null);
+  const [editingAbout, setEditingAbout] = useState(false);
   // The full-size originals are large; they are fetched once, the first time the editor needs them
   const originalsLoaded = useRef(false);
   const ensureOriginals = async () => {
@@ -1660,6 +1659,27 @@ export default function Profile() {
           </div>
           )}
 
+          {/* About me */}
+          {currentUser.bio ? (
+            <div style={{ borderRadius: 16, padding: 14, background: C.card, border: `1px solid ${C.border}` }}>
+              <p style={{ fontSize: 16, fontWeight: 700, color: C.text, margin: "0 0 6px", lineHeight: 1.4 }}>About me</p>
+              <p style={{ fontSize: 15.5, color: C.text, margin: 0, lineHeight: 1.55, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{currentUser.bio}</p>
+              <button onClick={() => { track("about_me_opened"); setEditingAbout(true); }} style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, padding: "6px 12px", borderRadius: 9999, background: C.surface, color: C.sub, border: "none", cursor: "pointer" }}>
+                <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
+                Edit
+              </button>
+            </div>
+          ) : (
+            <button onClick={() => { track("about_me_opened"); setEditingAbout(true); }}
+              style={{ width: "100%", borderRadius: 16, border: `1.5px dashed ${C.primary}`, background: C.primarySoft, padding: "16px 14px", textAlign: "left", cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}>
+              <span style={{ width: 32, height: 32, borderRadius: "50%", background: C.primary, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 600, lineHeight: 1, flexShrink: 0 }}>+</span>
+              <span>
+                <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: C.text, fontFamily: FONT }}>About me</span>
+                <span style={{ display: "block", fontSize: 12, color: C.sub, fontFamily: FONT, marginTop: 2 }}>Write a few lines in your own words</span>
+              </span>
+            </button>
+          )}
+
           {/* Prompts */}
           <div ref={promptsRef} style={{ height: 0 }} />
           {(editMode ? editPrompts : prompts).map((p, i) => (
@@ -2056,10 +2076,11 @@ export default function Profile() {
         </div>
       )}
 
+      {editingAbout && <AboutMeEditor value={currentUser.bio} onSave={(bio) => actions.updateProfile({ bio })} onClose={() => setEditingAbout(false)} />}
       {preview && (
         <ProfileSheet
           profile={{
-            id: currentUser.id, name: currentUser.name, age: currentUser.age, photos: (currentUser.photos || []).slice(0, 6), prompts: currentUser.prompts || [],
+            id: currentUser.id, name: currentUser.name, age: currentUser.age, photos: (currentUser.photos || []).slice(0, 6), prompts: currentUser.prompts || [], bio: currentUser.bio || "",
             interests: currentUser.interests || [], location: currentUser.location?.city || "", denomination: currentUser.denomination || "", job: currentUser.job || "",
             isVerified: !!currentUser.isVerified, points: currentUser.points || 0,
           }}

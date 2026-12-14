@@ -3,7 +3,7 @@
 import { supabase } from "../services/supabase";
 
 const uuid = () => crypto.randomUUID();
-const TABLES = ["profiles", "likes", "skips", "matches", "messages", "date_invitations", "date_feedback", "blocks", "reports", "photo_verifications", "spark_reveals", "push_subscriptions", "photo_originals", "community_posts", "community_replies", "community_amens", "ideas", "idea_votes"];
+const TABLES = ["profiles", "likes", "skips", "matches", "messages", "date_invitations", "date_feedback", "blocks", "reports", "photo_verifications", "spark_reveals", "push_subscriptions", "photo_originals", "community_posts", "community_replies", "community_amens"];
 const PUBLIC_PROFILE_COLS = ["id", "name", "age", "height", "gender", "denomination", "job", "school", "location_city", "location_lat", "location_lng", "photos", "prompts", "interests", "traits", "who_are_you", "looking_for", "bio", "filters", "is_active", "is_standout", "compatibility_reason", "verified_photos", "details", "paused", "last_active", "created_at", "intent", "community_points", "is_verified"];
 const PROTECTED = ["subscription_status", "doves", "is_active", "stripe_customer_id", "subscription_id", "is_standout", "email"];
 
@@ -110,8 +110,6 @@ export function createFakeBackend() {
       case "push_subscriptions": return db.push_subscriptions.filter((r) => r.user_id === u);
       case "photo_originals": return db.photo_originals.filter((r) => r.user_id === u);
       case "community_posts": case "community_replies": case "community_amens": return db[table];
-      case "ideas": return db.ideas.filter((i) => i.status !== "hidden");
-      case "idea_votes": return db.idea_votes.filter((v) => v.user_id === u);
       default: state.unsupported.push(`table ${table}`); return [];
     }
   };
@@ -200,8 +198,6 @@ export function createFakeBackend() {
       case "community_posts": if (r.author !== u) throw err(401, "42501", "RLS community_posts"); Object.assign(r, { reply_count: 0, amen_count: 0, last_activity: r.created_at, category: r.category || "general" }); addPoints(r.author, 1); break;
       case "community_replies": { if (r.author !== u) throw err(401, "42501", "RLS community_replies"); const post = db.community_posts.find((p) => p.id === r.post_id); if (post) { post.reply_count++; post.last_activity = nowIso(); if (post.author !== r.author) addPoints(post.author, 3); } addPoints(r.author, 1); break; }
       case "community_amens": { if (r.user_id !== u) throw err(401, "42501", "RLS community_amens"); if (db.community_amens.some((a) => a.post_id === r.post_id && a.user_id === r.user_id)) throw err(409, "23505", "duplicate"); const post = db.community_posts.find((p) => p.id === r.post_id); if (post) { post.amen_count++; if (post.author !== r.user_id) addPoints(post.author, 2); } break; }
-      case "ideas": if (r.author !== u) throw err(401, "42501", "RLS ideas"); if (db.ideas.filter((i) => i.author === u && ts(i.created_at) > now() - 864e5).length >= 5) throw err(400, "P0001", "IDEA_LIMIT"); Object.assign(r, { status: "open", votes: 0 }); break;
-      case "idea_votes": { if (r.user_id !== u) throw err(401, "42501", "RLS idea_votes"); if (db.idea_votes.some((v) => v.idea_id === r.idea_id && v.user_id === u)) throw err(409, "23505", "duplicate"); const i = db.ideas.find((x) => x.id === r.idea_id); if (i) i.votes++; break; }
       default: state.unsupported.push(`insert ${table}`);
     }
     db[table].push(r);
@@ -243,8 +239,8 @@ export function createFakeBackend() {
         case "blocks": return row.blocker === u;
         case "photo_verifications": case "push_subscriptions": case "photo_originals": case "spark_reveals": return row.user_id === u;
         case "profiles": return row.id === u;
-        case "community_posts": case "community_replies": case "ideas": return row.author === u;
-        case "community_amens": case "idea_votes": return row.user_id === u;
+        case "community_posts": case "community_replies": return row.author === u;
+        case "community_amens": return row.user_id === u;
         default: return false;
       }
     });
@@ -261,7 +257,6 @@ export function createFakeBackend() {
     if (table === "community_posts") { db.community_replies = db.community_replies.filter((r) => !ids.has(r.post_id)); db.community_amens = db.community_amens.filter((a) => !ids.has(a.post_id)); }
     if (table === "community_replies") for (const r of allowed) { const post = db.community_posts.find((p) => p.id === r.post_id); if (post) post.reply_count = Math.max(0, post.reply_count - 1); }
     if (table === "community_amens") for (const a of allowed) { const post = db.community_posts.find((p) => p.id === a.post_id); if (post) post.amen_count = Math.max(0, post.amen_count - 1); }
-    if (table === "idea_votes") for (const v of allowed) { const i = db.ideas.find((x) => x.id === v.idea_id); if (i) i.votes = Math.max(0, i.votes - 1); }
     return allowed;
   };
   const cascadeUser = (ids) => {
