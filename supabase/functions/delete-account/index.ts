@@ -43,18 +43,29 @@ Deno.serve(async (req) => {
       }
     }
 
-    // 2. Uploaded files
-    try {
-      const paths: string[] = [];
-      for (const folder of ["chat", "voice", "verify", "prompt"]) {
-        const { data: files } = await admin.storage.from("media").list(`${uid}/${folder}`, { limit: 1000 });
-        for (const f of files || []) paths.push(`${uid}/${folder}/${f.name}`);
+    // 2. Uploaded files: everything under <user id>/, whatever the folder is called (profile photos, chat
+    // pictures, voice notes, verification photos…). If this fails the account is kept, so it can be tried again
+    // instead of leaving photos behind that nobody can remove any more.
+    const bucket = admin.storage.from("media");
+    const listAll = async (prefix: string) => {
+      const entries: { name: string; id: string | null }[] = [];
+      for (let offset = 0; ; offset += 1000) {
+        const { data, error } = await bucket.list(prefix, { limit: 1000, offset });
+        if (error) throw new Error(`Could not read your files: ${error.message}`);
+        entries.push(...(data || []));
+        if (!data || data.length < 1000) return entries;
       }
-      if (paths.length) await admin.storage.from("media").remove(paths);
-      done.push(`files:${paths.length}`);
-    } catch (err) {
-      console.warn("Storage cleanup failed:", (err as Error).message);
+    };
+    const paths: string[] = [];
+    for (const entry of await listAll(uid)) {
+      if (entry.id) { paths.push(`${uid}/${entry.name}`); continue; } // a folder has no id
+      for (const f of await listAll(`${uid}/${entry.name}`)) paths.push(`${uid}/${entry.name}/${f.name}`);
     }
+    for (let i = 0; i < paths.length; i += 500) {
+      const { error } = await bucket.remove(paths.slice(i, i + 500));
+      if (error) throw new Error(`Could not delete your files: ${error.message}`);
+    }
+    done.push(`files:${paths.length}`);
 
     // 3. Rows that belong to the user. Tables that may not exist yet are skipped.
     const tryDelete = async (label: string, fn: () => PromiseLike<{ error: { message: string } | null }>) => {

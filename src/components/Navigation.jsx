@@ -12,12 +12,12 @@ const TABS = [
   { id: "matches", label: "Messages" },
   { id: "profile", label: "Me" },
 ];
-// The friends side has no weekly pick; waves and friends replace sparks and messages
+// The friends side has no weekly pick; waves replace sparks. Messages holds the chats of both sides.
 const FRIEND_TABS = [
   { id: "discover", label: "Seek" },
   { id: "community", label: "Community" },
   { id: "likes", label: "Waves" },
-  { id: "matches", label: "Friends" },
+  { id: "matches", label: "Messages" },
   { id: "profile", label: "Me" },
 ];
 

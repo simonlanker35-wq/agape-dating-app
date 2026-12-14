@@ -2,14 +2,15 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { track } from "../services/posthog";
 
-const REPORT_REASONS = [
+export const REPORT_REASONS = [
   "Inappropriate photos",
   "Fake profile",
   "Offensive behavior",
   "Spam or scam",
+  "Under 18 or child safety",
 ];
 
-export default function ReportSheet({ profileName, onReport, onBlock, onClose }) {
+export default function ReportSheet({ profileName, onReport, onBlock, onClose, reportOnly = false }) {
   const [reason, setReason] = useState(null);
   const [submitted, setSubmitted] = useState(false);
 
@@ -46,19 +47,19 @@ export default function ReportSheet({ profileName, onReport, onBlock, onClose })
     <div data-dismiss className="report-overlay" onClick={onClose}>
       <div className="report-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="report-header">
-          <h3>Report or Block</h3>
+          <h3>{reportOnly ? "Report" : "Report or Block"}</h3>
           <button aria-label="Close" className="report-close-btn" onClick={onClose}>
             <X size={20} />
           </button>
         </div>
 
-        <div className="report-section">
+        {!reportOnly && <><div className="report-section">
           <div className="report-label">Block {profileName}</div>
           <p className="report-hint">They won't be able to see your profile or contact you.</p>
           <button className="report-block-btn" onClick={handleBlock}>Block</button>
         </div>
 
-        <div className="report-divider" />
+        <div className="report-divider" /></>}
 
         <div className="report-section">
           <div className="report-label">Report {profileName}</div>

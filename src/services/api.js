@@ -724,14 +724,13 @@ export async function skipProfile(to, mode = "date") {
 
 // ─── MATCHES ───
 
-export async function getMatches(mode = "date") {
+// Without a mode: every chat, dating and friends together (that is what Messages shows)
+export async function getMatches(mode = null) {
   const user = await currentUser();
-  const kind = kindOf(mode);
 
-  let { data: matches, error } = await supabase
-    .from("matches")
-    .select("*")
-    .eq("kind", kind)
+  let query = supabase.from("matches").select("*");
+  if (mode) query = query.eq("kind", kindOf(mode));
+  let { data: matches, error } = await query
     .or(`user1.eq.${user.id},user2.eq.${user.id}`)
     .order("last_activity", { ascending: false });
   if (error && missingColumn(error, "kind")) {
@@ -742,8 +741,7 @@ export async function getMatches(mode = "date") {
 
   const partnerIds = (matches || []).map((m) => (m.user1 === user.id ? m.user2 : m.user1));
   const partners = await fetchPublicProfiles(partnerIds);
-  const results = [];
-  for (const m of matches || []) {
+  const results = await Promise.all((matches || []).map(async (m) => {
     const otherId = m.user1 === user.id ? m.user2 : m.user1;
     const otherProfile = partners[otherId] || null;
 
@@ -771,7 +769,7 @@ export async function getMatches(mode = "date") {
       }
     }
 
-    results.push({
+    return {
       id: m.id,
       kind: m.kind || "date",
       profileId: otherId,
@@ -781,8 +779,8 @@ export async function getMatches(mode = "date") {
       nudgeAt: m.nudge_at ? new Date(m.nudge_at).getTime() : null,
       deadlinePaused: !!m.deadline_paused,
       videoCallAt: m.video_call_at ? new Date(m.video_call_at).getTime() : null,
-    });
-  }
+    };
+  }));
 
   const reliability = await getReliability(results.map((r) => r.profileId));
   results.forEach((r) => { if (r.profile) r.profile.reliability = reliability[r.profileId] || null; });
@@ -1429,5 +1427,43 @@ export async function deleteCommunityPost(postId) {
 
 export async function deleteCommunityReply(replyId) {
   const { error } = await supabase.from("community_replies").delete().eq("id", replyId);
+  if (error) throw new Error(error.message);
+}
+
+// ─── IDEAS BOARD (supabase/ideas_board.sql) ───
+
+// Returns null while ideas_board.sql has not been run. The most wanted ideas come first, finished ones last.
+export async function getIdeas() {
+  const user = await currentUser();
+  if (!user) return [];
+  const [{ data, error }, { data: mine }] = await Promise.all([
+    supabase.from("ideas").select("id, author, title, body, status, votes, created_at").order("votes", { ascending: false }).limit(200),
+    supabase.from("idea_votes").select("idea_id").eq("user_id", user.id),
+  ]);
+  if (error) { if (notSetUp(error)) return null; throw new Error(error.message); }
+  const voted = new Set((mine || []).map((v) => v.idea_id));
+  return (data || [])
+    .map((i) => ({ id: i.id, author: i.author, title: i.title, body: i.body, status: i.status, votes: i.votes || 0, voted: voted.has(i.id), createdAt: new Date(i.created_at).getTime() }))
+    .sort((a, b) => (a.status === "done") - (b.status === "done") || b.votes - a.votes || b.createdAt - a.createdAt);
+}
+
+export async function createIdea({ title, body }) {
+  const user = await currentUser();
+  if (!user) throw new Error("Not signed in");
+  const { error } = await withTimeout(supabase.from("ideas").insert({ author: user.id, title: String(title).trim().slice(0, 100), body: String(body || "").trim().slice(0, 1000) }), 20000);
+  if (error) throw new Error(/IDEA_LIMIT/.test(error.message) ? "You can add 5 ideas a day. Please come back tomorrow." : error.message);
+}
+
+export async function voteIdea(ideaId, on) {
+  const user = await currentUser();
+  if (!user) throw new Error("Not signed in");
+  const { error } = on
+    ? await supabase.from("idea_votes").insert({ idea_id: ideaId, user_id: user.id })
+    : await supabase.from("idea_votes").delete().eq("idea_id", ideaId).eq("user_id", user.id);
+  if (error && error.code !== "23505") throw new Error(error.message); // 23505: the vote is already there
+}
+
+export async function deleteIdea(ideaId) {
+  const { error } = await supabase.from("ideas").delete().eq("id", ideaId);
   if (error) throw new Error(error.message);
 }

@@ -1,6 +1,6 @@
 // The privacy policy shown under Me → Settings → Privacy policy. Plain text, one entry per section;
 // a line starting with "• " is shown as a bullet. Keep PRIVACY_UPDATED current when anything changes.
-export const PRIVACY_UPDATED = "November 2026";
+export const PRIVACY_UPDATED = "December 2026";
 
 export const PRIVACY_POLICY = [
   {
@@ -62,6 +62,7 @@ export const PRIVACY_POLICY = [
       "• Render: hosting of the Agape website (USA).",
       "• Google: only if you choose \"Continue with Google\" (USA).",
       "• Apple, Google, Microsoft and Mozilla: delivery of push notifications to your device (USA).",
+      "• Freifunk München, run by the association Freie Netze München e.V. (meet.ffmuc.net): video calls. When you join a call it opens in your browser, and picture and sound run over this service (Germany).",
       "• OpenStreetMap: town search when you enter a place (United Kingdom).",
       "The USA does not in general offer data protection equal to Switzerland's. We only use providers there that are certified under the Swiss-U.S. Data Privacy Framework or have agreed to standard contractual clauses recognised by the Swiss Federal Data Protection and Information Commissioner (FDPIC).",
     ],

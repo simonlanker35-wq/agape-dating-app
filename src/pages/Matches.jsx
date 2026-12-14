@@ -5,7 +5,9 @@ import { createPortal } from "react-dom";
 import { useApp } from "../context/AppContext";
 import { pressable } from "../utils/a11y";
 import * as api from "../services/api";
-import { MessageCircle, Ban, Flag, UserMinus, Calendar, CheckCircle, Clock, Video, Heart, Lock, Flower2, ChevronLeft, Shield, ArrowUp, Utensils, Footprints, Coffee, Mountain, MapPin, Image as ImageIcon, Mic, X, SmilePlus, Reply, Sunrise, Sun, Sunset, Moon } from "lucide-react";
+import { MessageCircle, Ban, Flag, UserMinus, Calendar, CheckCircle, Clock, Video, Heart, Users, ChevronRight, Lock, Flower2, ChevronLeft, Shield, ArrowUp, Utensils, Footprints, Coffee, Mountain, MapPin, Image as ImageIcon, Mic, X, SmilePlus, Reply, Sunrise, Sun, Sunset, Moon } from "lucide-react";
+import TimeLeftSheet from "../components/TimeLeftSheet";
+import DateInfoSheet from "../components/DateInfoSheet";
 import AgapeCross from "../components/AgapeCross";
 import DoveIcon from "../components/DoveIcon";
 import { HighlightList } from "../components/HighlightPicker";
@@ -18,6 +20,7 @@ import VerifiedBadge from "../components/VerifiedBadge";
 import Pip from "../components/Pip";
 import { computeDeadline, FIVE_DAYS, NUDGE_BONUS, COOLDOWN_48H, CALL_GRACE } from "../utils/deadline";
 import CompatibilityRing from "../components/CompatibilityRing";
+import { REPORT_REASONS } from "../components/ReportSheet";
 import VoiceRecorder from "../components/VoiceRecorder";
 import { prepareChatImage, extForMime, isRecordingSupported } from "../services/media";
 import { track } from "../services/posthog";
@@ -462,7 +465,7 @@ const DECLINE_REASONS = [
   "Not interested anymore",
 ];
 
-function DateCard({ invitation, isMe, isMale, onRespond, onConfirm, onDecline, onCancel, onReschedule, onAskReschedule, meAvatar, themAvatar, themName, pickerOpen, onPickerOpenChange }) {
+function DateCard({ invitation, isMe, isMale, onRespond, onConfirm, onDecline, onCancel, onInfo, onReschedule, onAskReschedule, meAvatar, themAvatar, themName, pickerOpen, onPickerOpenChange }) {
   const [selectedTimes, setSelectedTimes] = useState([]);
   const [sending, setSending] = useState(false);
   const [confirmError, setConfirmError] = useState("");
@@ -586,12 +589,14 @@ function DateCard({ invitation, isMe, isMale, onRespond, onConfirm, onDecline, o
       <div style={{ padding: "12px 16px 14px" }}>
         {invitation.status === "confirmed" && invitation.confirmed_time && (
           <>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <Clock size={16} strokeWidth={1.7} color={C.sub} />
-              <span style={{ fontSize: 15, fontWeight: 600, color: C.text, fontFamily: FONT, letterSpacing: "-0.2px" }}>
-                {longDay(invitation.confirmed_time.date)} · {invitation.confirmed_time.time}
+            <button onClick={() => onInfo?.(invitation)} aria-label={`Details of the date on ${longDay(invitation.confirmed_time.date)}`} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 52, padding: "8px 12px", borderRadius: 12, border: "1px solid #CFE9D7", background: "#F0FDF4", cursor: "pointer", textAlign: "left", fontFamily: FONT }}>
+              <Clock size={18} strokeWidth={1.8} color="#15803D" />
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: "block", fontSize: 16, fontWeight: 700, color: C.text }}>{longDay(invitation.confirmed_time.date)} · {invitation.confirmed_time.time}</span>
+                <span style={{ display: "block", fontSize: 12.5, color: "#6F6A62", marginTop: 1 }}>Tap for all the details</span>
               </span>
-            </div>
+              <ChevronRight size={18} color="#15803D" />
+            </button>
             {confirmedAtMs - 24 * 3600e3 > Date.now()
               ? cancelRow("Cancel this date", `Cancel the date with ${themName}? They will be told right away.`)
               : confirmedAtMs > Date.now() && (
@@ -833,6 +838,8 @@ function ChatThread({ match, onBack }) {
   const [viewProfile, setViewProfile] = useState(false);
   const [showReportMenu, setShowReportMenu] = useState(false);
   const [reportDone, setReportDone] = useState(null);
+  const [pickReason, setPickReason] = useState(false);
+  const closeReportMenu = () => { setShowReportMenu(false); setPickReason(false); };
   const [blockFlash, setBlockFlash] = useState(false);
   const [showDateBuilder, setShowDateBuilder] = useState(false);
   // Opened from the rose popup: go straight into planning
@@ -893,6 +900,10 @@ function ChatThread({ match, onBack }) {
   // ── Deadline: after the first message he has 5 days to plan a date; a rose adds 36h; a plan, a video call or a set date stops the clock ──
   const [nudgeSent, setNudgeSent] = useState(!!match.nudgeAt);
   const [nudgeSending, setNudgeSending] = useState(false);
+  const [showTimeInfo, setShowTimeInfo] = useState(false);
+  const [dateInfo, setDateInfo] = useState(null); // the set date whose details are open
+  const openTimeInfo = () => { track("time_left_tapped"); setShowTimeInfo(true); };
+  const openDateInfo = (inv) => { track("date_details_tapped"); setDateInfo(inv); };
   const [showNudgeExplainer, setShowNudgeExplainer] = useState(false);
   const [videoCallStarted, setVideoCallStarted] = useState(false);
   const [showVideoCallScheduler, setShowVideoCallScheduler] = useState(false);
@@ -1179,6 +1190,7 @@ function ChatThread({ match, onBack }) {
     onConfirm: handleConfirmDate,
     onDecline: handleDeclineDate,
     onCancel: handleCancelDate,
+    onInfo: openDateInfo,
     onReschedule: () => setShowDateBuilder(true),
     onAskReschedule: async () => {
       try {
@@ -1193,6 +1205,27 @@ function ChatThread({ match, onBack }) {
     themName: profile.name,
   };
 
+  const planBar = (() => {
+    if (friendChat) return null;
+    const gold = { color: C.primary, bg: C.primarySoft, Icon: Clock, onClick: openTimeInfo };
+    const red = { ...gold, color: "#B91C1C", bg: "#FEF2F2" };
+    if (chatLocked) return { ...red, Icon: Lock, title: "Chat closed", sub: "No date was planned in time · tap for details" };
+    if (confirmedDate && !datePassed) return { date: true, color: "#15803D", bg: "#F0FDF4", Icon: Calendar, onClick: () => openDateInfo(confirmedDate), title: `${longDay(confirmedDate.confirmed_time?.date)} · ${confirmedDate.confirmed_time?.time || ""}`, sub: "Your date is set · tap for details" };
+    if (openInvite) {
+      return {
+        ...gold, Icon: Calendar, sub: "The countdown is paused · tap for details",
+        title: openInvite.status === "pending"
+          ? (isMale ? "Plan sent · waiting for her times" : "He planned a date · when are you free?")
+          : (isMale ? "She's free · pick one of her times" : "Times sent · waiting for him to pick"),
+      };
+    }
+    if (hasVideoCall) return { ...gold, Icon: Video, title: "Video call scheduled", sub: "The countdown is paused · tap for details" };
+    if (firstMessageTime && !timerStopped && timeLeftMs !== null) return { ...(timeLeftMs < 24 * 3600e3 ? red : gold), title: `${formatTimeLeft(timeLeftMs)} left`, sub: `${isMale ? "to plan a date" : "for him to plan a date"} · tap for details` };
+    return null;
+  })();
+  const canRose = !isMale && !nudgeSent && !openInvite && !confirmedDate && !chatLocked;
+  const canPlan = isMale && !openInvite && !confirmedDate && !chatLocked;
+
   return (
     <div className="thread-panel" style={{ background: C.bg }}>
       {blockFlash && (
@@ -1202,18 +1235,7 @@ function ChatThread({ match, onBack }) {
       )}
       {/* Header */}
       {(() => {
-        let status = profile.denomination || "";
-        let statusColor = C.sub;
-        if (friendChat) { status = [profile.denomination, profile.location].filter(Boolean).join(" · "); }
-        else if (chatLocked) { status = "Chat closed · no date was planned in time"; statusColor = "#B91C1C"; }
-        else if (confirmedDate && !datePassed) { status = `Date set · ${longDay(confirmedDate.confirmed_time?.date)} · ${confirmedDate.confirmed_time?.time || ""}`; statusColor = "#15803D"; }
-        else if (openInvite) {
-          status = openInvite.status === "pending"
-            ? (isMale ? "Plan sent · waiting for her times" : "He planned a date · tell him when you're free")
-            : (isMale ? "She's free · pick one of her times" : "Times sent · waiting for him to pick one");
-        }
-        else if (hasVideoCall) status = "Video call scheduled";
-        else if (firstMessageTime && !timerStopped && timeLeftMs !== null) status = isMale ? `${formatTimeLeft(timeLeftMs)} to plan a date` : `${formatTimeLeft(timeLeftMs)} for him to plan a date`;
+        const status = [profile.denomination, profile.location].filter(Boolean).join(" · ");
         return (
           <div style={{ flexShrink: 0, padding: "max(44px, env(safe-area-inset-top, 44px)) 12px 10px", background: C.bg, borderBottom: `1px solid ${C.border}`, display: "flex", alignItems: "center", gap: 10 }}>
             <button onClick={onBack} aria-label="Back" style={{ width: 36, height: 36, borderRadius: 18, background: "none", border: "none", cursor: "pointer", color: C.text, display: "flex", alignItems: "center", justifyContent: "center", marginLeft: -6 }}>
@@ -1225,15 +1247,28 @@ function ChatThread({ match, onBack }) {
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{profile.name}</span>
                 {profile.isVerified && <VerifiedBadge size={18} />}
               </p>
-              <p style={{ fontSize: 12, color: statusColor, fontFamily: FONT, margin: "2px 0 0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{status}</p>
+              <p style={{ fontSize: 12, color: C.sub, fontFamily: FONT, margin: "2px 0 0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{status}</p>
             </div>
-            {!friendChat && <CompatibilityRing profile={profile} size={36} style={{ marginRight: 4 }} />}
+            {!friendChat && <CompatibilityRing profile={profile} size={54} />}
             <button onClick={() => setShowReportMenu(true)} aria-label="Safety options" style={{ width: 36, height: 36, borderRadius: 18, background: "none", border: "none", cursor: "pointer", color: C.sub, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Shield size={19} strokeWidth={1.7} />
             </button>
           </div>
         );
       })()}
+
+      {/* Where the planning stands: a bar you can tap for the countdown's rules or for the date itself */}
+      {planBar && (
+        <button onClick={planBar.onClick} aria-label={`${planBar.date ? "Date set" : "Time left"}: ${planBar.title}. ${planBar.sub}`}
+          style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 12, margin: "10px 12px 0", padding: "10px 12px", minHeight: 60, borderRadius: 16, textAlign: "left", cursor: "pointer", fontFamily: FONT, background: planBar.bg, border: `1.5px solid ${planBar.color}` }}>
+          <span style={{ width: 38, height: 38, borderRadius: 19, background: planBar.color, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><planBar.Icon size={20} color="#fff" strokeWidth={2} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontSize: 17, fontWeight: 700, color: C.text, lineHeight: 1.25 }}>{planBar.title}</span>
+            <span style={{ display: "block", fontSize: 13, color: "#6F6A62", marginTop: 1, lineHeight: 1.35 }}>{planBar.sub}</span>
+          </span>
+          <ChevronRight size={20} color={planBar.color} style={{ flexShrink: 0 }} />
+        </button>
+      )}
 
       {/* Timeline */}
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", WebkitOverflowScrolling: "touch", padding: "18px 16px 20px", display: "flex", flexDirection: "column", gap: 6 }}>
@@ -1591,6 +1626,17 @@ function ChatThread({ match, onBack }) {
       {/* The chat tips wait while the date builder is open, so they never cover it */}
       <TutorialOverlay screen={friendChat ? "chat-friends" : "chat"} paused={showDateBuilder} />
 
+      {showTimeInfo && (
+        <TimeLeftSheet isMale={isMale} themName={profile.name} timeLeft={timeLeftMs !== null ? formatTimeLeft(timeLeftMs) : ""} timeLeftMs={timeLeftMs} deadlineMs={deadlineMs}
+          locked={chatLocked} paused={timerStopped} hasRose={nudgeSent || !!match.nudgeAt} onClose={() => setShowTimeInfo(false)}
+          action={canPlan ? { label: "Plan a date", onClick: () => { track("plan_date_tapped", { from: "time_left" }); setShowTimeInfo(false); setShowDateBuilder(true); } }
+            : canRose ? { label: "Send a rose", disabled: nudgeSending, onClick: () => { setShowTimeInfo(false); handleNudge(); } } : null} />
+      )}
+      {dateInfo && (
+        <DateInfoSheet invitation={dateInfo} type={DATE_TYPES.find((d) => d.id === dateInfo.date_type)} dress={dateInfo.wardrobe ? WARDROBE_LABELS[dateInfo.wardrobe] || dateInfo.wardrobe : ""}
+          themName={profile.name} plannedByMe={dateInfo.from_user === currentUserId} onClose={() => setDateInfo(null)} />
+      )}
+
       {lightbox && (
         <div data-dismiss onClick={() => setLightbox(null)} style={{ position: "fixed", inset: 0, zIndex: 10001, background: "rgba(0,0,0,0.94)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <button onClick={() => setLightbox(null)} aria-label="Close" style={{ position: "absolute", top: "calc(env(safe-area-inset-top, 0px) + 14px)", right: 14, width: 40, height: 40, borderRadius: 20, background: "rgba(255,255,255,0.15)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
@@ -1612,7 +1658,7 @@ function ChatThread({ match, onBack }) {
 
       {/* Report / Block menu */}
       {showReportMenu && (
-        <div data-dismiss onClick={() => { if (!reportDone) setShowReportMenu(false); }} style={{ position: "fixed", inset: 0, maxWidth: 430, margin: "0 auto", zIndex: 400, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+        <div data-dismiss onClick={() => { if (!reportDone) closeReportMenu(); }} style={{ position: "fixed", inset: 0, maxWidth: 430, margin: "0 auto", zIndex: 400, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
           <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", borderRadius: "24px 24px 0 0", background: C.bg, padding: "20px 16px 32px" }}>
             {reportDone ? (
               <div style={{ textAlign: "center", padding: "20px 0" }}>
@@ -1629,8 +1675,10 @@ function ChatThread({ match, onBack }) {
               <>
                 <div style={{ width: 36, height: 4, borderRadius: 2, background: C.border, margin: "0 auto 16px" }} />
                 <p style={{ fontSize: 17, fontWeight: 600, color: C.text, fontFamily: SERIF, textAlign: "center", marginBottom: 16 }}>{profile.name}</p>
-                {[
-                  { icon: <Flag size={18} strokeWidth={1.8} color="#EF4444" />, label: "Report", desc: "Flag inappropriate behaviour", color: "#EF4444", action: async () => { track("profile_reported", { source: "chat" }); try { await actions.reportProfile(profile, "Inappropriate behaviour", "chat"); setReportDone("report"); } catch (err) { setMediaError(err.message); setShowReportMenu(false); } } },
+                {pickReason ? REPORT_REASONS.map((reason) => (
+                  <button key={reason} onClick={async () => { track("profile_reported", { source: "chat", reason }); try { await actions.reportProfile(profile, reason, "chat"); setReportDone("report"); setPickReason(false); } catch (err) { setMediaError(err.message); closeReportMenu(); } }} style={{ width: "100%", padding: "14px 12px", borderRadius: 12, background: C.surface, border: "none", cursor: "pointer", textAlign: "left", marginBottom: 8, fontSize: 14, fontWeight: 600, fontFamily: FONT, color: C.text }}>{reason}</button>
+                )) : [
+                  { icon: <Flag size={18} strokeWidth={1.8} color="#EF4444" />, label: "Report", desc: "Flag inappropriate behaviour", color: "#EF4444", action: () => setPickReason(true) },
                   { icon: <Ban size={18} strokeWidth={1.8} color="#EF4444" />, label: "Block", desc: "They won't be able to see you", color: "#EF4444", action: async () => { track("profile_blocked", { source: "chat" }); setShowReportMenu(false); setBlockFlash(true); try { await actions.blockProfile(profile); await actions.unmatch(match.id); } catch (err) { console.error("Block failed:", err); } setTimeout(() => { setBlockFlash(false); setShowReportMenu(true); setReportDone("block"); }, 1500); } },
                   { icon: <UserMinus size={18} strokeWidth={1.8} color={C.text} />, label: "Unmatch", desc: "Remove this match", color: C.text, action: async () => { track("unmatch_from_chat"); try { await actions.unmatch(match.id); } catch (_) {} setReportDone("unmatch"); } },
                 ].map((item) => (
@@ -1643,7 +1691,7 @@ function ChatThread({ match, onBack }) {
                     <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={C.sub} strokeWidth={2}><polyline points="9 18 15 12 9 6" /></svg>
                   </button>
                 ))}
-                <button onClick={() => setShowReportMenu(false)} style={{ width: "100%", padding: "14px 0", borderRadius: 12, fontSize: 14, fontWeight: 600, background: C.surface, color: C.sub, border: "none", cursor: "pointer", marginTop: 8 }}>Cancel</button>
+                <button onClick={closeReportMenu} style={{ width: "100%", padding: "14px 0", borderRadius: 12, fontSize: 14, fontWeight: 600, background: C.surface, color: C.sub, border: "none", cursor: "pointer", marginTop: 8 }}>Cancel</button>
               </>
             )}
           </div>
@@ -1661,7 +1709,7 @@ function ChatThread({ match, onBack }) {
                 <span style={{ color: "white", fontSize: 28, fontWeight: 600, fontFamily: SERIF }}>{profile.name}</span>
                 <span style={{ color: "rgba(255,255,255,0.8)", fontSize: 22, fontWeight: 300 }}>{profile.age}</span>
                 {profile.isVerified && <VerifiedBadge size={20} label />}
-                {!friendChat && <CompatibilityRing profile={profile} size={44} light style={{ marginLeft: "auto" }} />}
+                {!friendChat && <CompatibilityRing profile={profile} size={68} light style={{ marginLeft: "auto" }} />}
               </div>
               <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 12, marginTop: 4 }}>{profile.denomination && <DenominationIcon denomination={profile.denomination} size={12} style={{ marginRight: 4 }} />}{profile.denomination}{profile.location ? ` · ${profile.location}` : ""}</p>
               {profile.reliability?.dates > 0 && <div style={{ marginTop: 8 }}><ReliabilityBadge reliability={profile.reliability} light /></div>}
@@ -1704,6 +1752,7 @@ function ChatThread({ match, onBack }) {
 export default function Matches() {
   const { state, actions, dispatch } = useApp();
   const [activeChat, setActiveChat] = useState(null);
+  const [filter, setFilter] = useState("all"); // "all" | "date" | "friend"
 
   // Opened from a rose pop-up or a notification
   useEffect(() => {
@@ -1721,7 +1770,10 @@ export default function Matches() {
     return <ChatThread match={activeMatch} onBack={() => setActiveChat(null)} />;
   }
 
-  const sortedMatches = [...state.matches].sort((a, b) => {
+  // With chats of both kinds, each row says which one it is and the list can be narrowed down
+  const bothKinds = state.matches.some((m) => m.kind === "friend") && state.matches.some((m) => m.kind !== "friend");
+  const shown = bothKinds && filter !== "all" ? state.matches.filter((m) => (m.kind === "friend") === (filter === "friend")) : state.matches;
+  const sortedMatches = [...shown].sort((a, b) => {
     const aConvo = state.conversations[a.id];
     const bConvo = state.conversations[b.id];
     const aTime = aConvo?.lastActivity || a.timestamp;
@@ -1743,7 +1795,15 @@ export default function Matches() {
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", background: C.bg }}>
       <div style={{ padding: "max(64px, calc(env(safe-area-inset-top, 0px) + 60px)) 20px 16px" }}>
-        <h1 style={{ color: C.text, fontFamily: FONT, fontSize: 24, fontWeight: 700, letterSpacing: "-0.4px", margin: 0 }}>{state.mode === "friends" ? "Friends" : "Messages"}</h1>
+        <h1 style={{ color: C.text, fontFamily: FONT, fontSize: 24, fontWeight: 700, letterSpacing: "-0.4px", margin: 0 }}>Messages</h1>
+        {bothKinds && (
+          <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+            {[["all", "All"], ["date", "Dating"], ["friend", "Friends"]].map(([id, label]) => (
+              <button key={id} onClick={() => { track("messages_filter", { filter: id }); setFilter(id); }} aria-pressed={filter === id}
+                style={{ padding: "9px 16px", borderRadius: 9999, fontSize: 13.5, fontWeight: 600, fontFamily: FONT, cursor: "pointer", border: `1px solid ${filter === id ? C.text : C.border}`, background: filter === id ? C.text : C.bg, color: filter === id ? "#fff" : C.text }}>{label}</button>
+            ))}
+          </div>
+        )}
       </div>
 
       <NotificationPrompt />
@@ -1752,7 +1812,7 @@ export default function Matches() {
         {sortedMatches.length === 0 ? (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", padding: "60px 20px", textAlign: "center" }}>
             <Pip pose={state.mode === "friends" ? "lookback" : "curious"} size={160} float style={{ marginBottom: 12 }} />
-            <h2 style={{ color: C.text, fontFamily: FONT, fontSize: 20, fontWeight: 700 }}>{state.mode === "friends" ? "No friends yet" : "No messages yet"}</h2>
+            <h2 style={{ color: C.text, fontFamily: FONT, fontSize: 20, fontWeight: 700 }}>No messages yet</h2>
             <p style={{ color: C.sub, fontSize: 14, marginTop: 4 }}>{state.mode === "friends" ? "When someone waves back, you can chat here." : "When you match with someone, you can chat here."}</p>
           </div>
         ) : (
@@ -1799,8 +1859,13 @@ export default function Matches() {
                           if (t.startsWith("🗓️")) return `${who} ${t.includes("cancelled") ? "cancelled the date" : t.includes("new time") ? "asked to reschedule" : "withdrew the plan"}`;
                           return (lastMsg.sender === currentUserId ? "You: " : "") + t.slice(0, 35) + (t.length > 35 ? "…" : "");
                         })()
-                      : "New match · say hello"}
+                      : m.kind === "friend" ? "New friend · say hello" : "New match · say hello"}
                   </p>
+                  {bothKinds && (
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, marginTop: 6, padding: "3px 9px", borderRadius: 9999, fontSize: 11.5, fontWeight: 600, fontFamily: FONT, color: m.kind === "friend" ? C.sub : C.primary, background: m.kind === "friend" ? C.surface : C.primarySoft, border: hasUnread ? `1px solid ${C.border}` : "1px solid transparent" }}>
+                      {m.kind === "friend" ? <Users size={12} strokeWidth={2} /> : <Heart size={12} strokeWidth={2} />} {m.kind === "friend" ? "Friend" : "Dating"}
+                    </span>
+                  )}
                 </div>
                 {hasUnread && <div style={{ width: 12, height: 12, borderRadius: "50%", background: C.primary, flexShrink: 0 }} />}
               </button>

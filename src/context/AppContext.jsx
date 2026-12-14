@@ -86,8 +86,9 @@ function reducer(state, action) {
       const mode = action.payload === "friends" ? "friends" : "date";
       if (mode === state.mode) return state;
       try { localStorage.setItem("agape_mode", mode); } catch {}
-      // The lists belong to one side; they are reloaded for the other. Seek shows its last list meanwhile.
-      return { ...state, mode, profiles: state.seekLists[mode] || [], seekStatus: "loading", likesReceived: [], matches: [], conversations: {}, matchesLoaded: false, openChatId: null, activeTab: ["standouts", "community"].includes(state.activeTab) ? "discover" : state.activeTab };
+      // Seek and the likes belong to one side and are reloaded for the other; Seek shows its last list
+      // meanwhile. The chats of both sides are always in one list and stay.
+      return { ...state, mode, profiles: state.seekLists[mode] || [], seekStatus: "loading", likesReceived: [], openChatId: null, activeTab: ["standouts", "community"].includes(state.activeTab) ? "discover" : state.activeTab };
     }
 
     // Signed in (e.g. via Google/Apple) but the profile row was never created — resume onboarding
@@ -113,7 +114,7 @@ function reducer(state, action) {
         onboardingComplete: true,
       };
 
-    // The three lists carry the side they were loaded for: an answer that arrives after switching
+    // These lists carry the side they were loaded for: an answer that arrives after switching
     // between dating and friends belongs to the other side and is dropped
     case "SET_PROFILES":
       if (action.mode && action.mode !== state.mode) return state;
@@ -134,7 +135,6 @@ function reducer(state, action) {
       };
 
     case "SET_MATCHES": {
-      if (action.mode && action.mode !== state.mode) return state;
       // A partner's profile can be missing for one load (network hiccup, a view timing out); keep the
       // last one we had so the chat does not disappear from the list for a polling interval
       const prev = new Map((state.matches || []).map((m) => [m.id, m]));
@@ -464,7 +464,6 @@ export function AppProvider({ children }) {
     if (!state.onboardingComplete || !state.currentUser) return;
     loadDiscover();
     loadLikesReceived();
-    loadMatches();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.mode]);
 
@@ -608,11 +607,23 @@ export function AppProvider({ children }) {
     let raw = null;
     try { raw = localStorage.getItem(key); } catch (_) {}
     if (raw === null) {
-      try { localStorage.setItem(key, JSON.stringify(real.map((m) => m.id))); } catch (_) {}
+      try { localStorage.setItem(key, JSON.stringify(real.map((m) => m.id))); localStorage.setItem(`agape_seen_both_${uid}`, "1"); } catch (_) {}
       return;
     }
     let seen = [];
     try { seen = JSON.parse(raw) || []; } catch (_) {}
+    // Messages used to load one side at a time: chats of the other side are not new, so they are
+    // recorded silently the first time both sides are loaded together
+    const bothKey = `agape_seen_both_${uid}`;
+    let both = "1";
+    try { both = localStorage.getItem(bothKey); } catch (_) {}
+    if (!both) {
+      try {
+        localStorage.setItem(key, JSON.stringify([...new Set([...seen, ...real.map((m) => m.id)])].slice(-500)));
+        localStorage.setItem(bothKey, "1");
+      } catch (_) {}
+      return;
+    }
     const fresh = real.find((m) => !seen.includes(m.id));
     if (!fresh) return;
     try { localStorage.setItem(key, JSON.stringify([...seen, fresh.id].slice(-500))); } catch (_) {}
@@ -635,9 +646,8 @@ export function AppProvider({ children }) {
 
   const loadMatches = useCallback(async () => {
     try {
-      const mode = modeRef.current;
-      const matches = await api.getMatches(mode);
-      dispatch({ type: "SET_MATCHES", payload: matches, mode });
+      const matches = await api.getMatches();
+      dispatch({ type: "SET_MATCHES", payload: matches });
     } catch (err) {
       console.error("Failed to load matches:", err);
     }
@@ -758,10 +768,9 @@ export function AppProvider({ children }) {
       let matchData = null;
       if (res.matched) {
         track(friends ? "friend_connected" : "match_created", { fromDiscover: true });
-        const mode = modeRef.current;
-        const matches = await api.getMatches(mode);
-        dispatch({ type: "SET_MATCHES", payload: matches, mode });
-        matchData = matches.find((m) => m.profileId === profileId) || null;
+        const matches = await api.getMatches();
+        dispatch({ type: "SET_MATCHES", payload: matches });
+        matchData = matches.find((m) => m.profileId === profileId && m.kind === kind) || null;
         api.notifyUser(profileId, friends
           ? { title: "You're friends now", body: `You and ${state.currentUser?.name || "someone"} waved at each other. Say hello.`, url: "/?tab=matches", tag: "match" }
           : { title: "It's a match", body: `You and ${state.currentUser?.name || "someone"} liked each other. Say hello and plan a date together.`, url: "/?tab=matches", tag: "match" });
@@ -821,14 +830,14 @@ export function AppProvider({ children }) {
           ? { title: "You're friends now", body: `${state.currentUser?.name || "Someone"} waved back. Say hello.`, url: "/?tab=matches", tag: "match" }
           : { title: "It's a match", body: `${state.currentUser?.name || "Someone"} liked you back. Say hello and plan a date together.`, url: "/?tab=matches", tag: "match" });
         try {
-          const mode = modeRef.current;
-          const matches = await api.getMatches(mode);
-          dispatch({ type: "SET_MATCHES", payload: matches, mode });
+          const matches = await api.getMatches();
+          dispatch({ type: "SET_MATCHES", payload: matches });
         } catch (_) {
-          const alreadyMatched = state.matches.some((m) => m.profileId === like.fromId);
+          const alreadyMatched = state.matches.some((m) => m.profileId === like.fromId && m.kind === kind);
           if (!alreadyMatched) {
             const newMatch = {
               id: res.matchId || `temp-${Date.now()}`,
+              kind,
               profileId: like.fromId,
               profile: like.profile,
               timestamp: Date.now(),
@@ -859,7 +868,7 @@ export function AppProvider({ children }) {
       const unread = messages.some((m) => m.sender !== myId && !m.read && !m.isComment);
       dispatch({
         type: "SET_CONVERSATIONS",
-        payload: { [matchId]: { messages: unread ? messages.map((m) => (m.sender !== myId ? { ...m, read: true } : m)) : messages, lastActivity: Date.now() } },
+        payload: { [matchId]: { messages: unread ? messages.map((m) => (m.sender !== myId ? { ...m, read: true } : m)) : messages, lastActivity: messages.at(-1)?.timestamp } }, // opening a chat does not move it up
       });
       if (unread) {
         dispatch({ type: "MARK_READ", payload: matchId });

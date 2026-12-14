@@ -8,3 +8,14 @@ body {
   margin: 0;
   min-height: 100vh;
 }
+
+/* Photos can't be saved by a long press, dragged out, marked or printed (see utils/photoGuard.js) */
+img {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@media print {
+  img { visibility: hidden !important; }
+}

@@ -26,14 +26,14 @@ function MemberProfile({ profile, onClose }) {
   const [note, setNote] = useState("");
   const myId = state.currentUser?.id;
   if (!profile || profile.id === myId) return null;
-  const alreadyFriends = (state.matches || []).some((m) => m.profileId === profile.id);
+  const alreadyFriends = (state.matches || []).some((m) => m.profileId === profile.id && m.kind === "friend");
   const wave = async () => {
     if (busy || waved) return;
     setBusy(true);
     try {
       const res = await actions.likeProfile(profile.id, "profile", 0, null, false);
       setWaved(true);
-      setNote(res?.matched ? "You are friends now. Find them under Friends." : "Wave sent");
+      setNote(res?.matched ? "You are friends now. Find them under Messages." : "Wave sent");
     } catch (e) {
       const dup = /Already liked/.test(e.message || "");
       setNote(dup ? "You already waved at them" : e.message);

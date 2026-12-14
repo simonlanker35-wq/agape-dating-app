@@ -379,7 +379,9 @@ async function run() {
   check("waving back makes friends", back?.matched && back.matchId);
   const fm = await api.getMatches("friends");
   check("friend listed under Friends with kind", fm.some((m) => m.id === back?.matchId && m.kind === "friend" && m.profileId === idOf(121)));
-  check("friend not listed under dating Messages", !(await api.getMatches("date")).some((m) => m.id === back?.matchId));
+  const both = await api.getMatches();
+  check("Messages lists friends too, next to dates", both.some((m) => m.id === back?.matchId && m.kind === "friend") && both.length === fm.length + (await api.getMatches("date")).length);
+  check("friend not listed when only dates are asked for", !(await api.getMatches("date")).some((m) => m.id === back?.matchId));
   await safe("friend chat message", () => api.sendMessage(back.matchId, "Hi friend"));
   be.setUser(idOf(121));
   check("other side sees the friend too", (await api.getMatches("friends")).some((m) => m.id === back?.matchId));
@@ -391,6 +393,25 @@ async function run() {
   check("intent saved", nf.intent === "friends");
   as(1);
   check("friends-only person gone from dating seek", !(await api.getDiscover("date")).some((p) => p.id === idOf(121)));
+
+  // ── Ideas board ──
+  await safe("add an idea", () => api.createIdea({ title: "  Events near me ", body: "Walks" }));
+  let board = await api.getIdeas();
+  check("idea on the board", board.length === 1 && board[0].title === "Events near me" && board[0].votes === 0 && !board[0].voted);
+  as(2);
+  await safe("vote", () => api.voteIdea(board[0].id, true));
+  await safe("a second vote changes nothing", () => api.voteIdea(board[0].id, true));
+  board = await api.getIdeas();
+  check("one vote counted", board[0].votes === 1 && board[0].voted);
+  await api.deleteIdea(board[0].id);
+  check("someone else's idea can't be deleted", (await api.getIdeas()).length === 1);
+  await api.voteIdea(board[0].id, false);
+  as(1);
+  check("vote taken back", (await api.getIdeas())[0].votes === 0);
+  for (let i = 0; i < 4; i++) await api.createIdea({ title: `Idea ${i}`, body: "" });
+  await expectThrow("the sixth idea in a day is refused", () => api.createIdea({ title: "One more", body: "" }), /5 ideas a day/);
+  await api.deleteIdea(board[0].id);
+  check("my own idea is deleted", !(await api.getIdeas()).some((i) => i.id === board[0].id));
 
   // ── Phase 10: logged-out access ──
   be.setUser(null);

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import IdeasBoard from "../components/IdeasBoard";
 import DenominationIcon from "../components/DenominationIcon";
 import { initialsAvatar } from "../utils/avatar";
 import { useApp } from "../context/AppContext";
@@ -568,6 +569,7 @@ function SettingsScreen({ onBack, initialSection = null }) {
       guidelines: "Community guidelines",
       billing: "Billing & payments",
       help: "Help & feedback",
+      ideas: "Ideas board",
       terms: "Terms of Service",
       privacypolicy: "Privacy Policy",
     };
@@ -828,6 +830,7 @@ function SettingsScreen({ onBack, initialSection = null }) {
           {section === "billing" && (
             <BillingSection onViewPlans={() => setSection("subscription")} initialStatus={currentUser?.subscriptionStatus} />
           )}
+          {section === "ideas" && <IdeasBoard />}
           {section === "help" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <div style={{ borderRadius: 16, overflow: "hidden", background: C.card }}>
@@ -837,7 +840,7 @@ function SettingsScreen({ onBack, initialSection = null }) {
                 <SettingsRow icon={I.bug} label="Report a bug" sub="Help us improve the app" onPress={() => { track("help_report_bug_tapped"); window.location.href = "mailto:agape_dating@outlook.com?subject=Bug%20Report"; }} />
               </div>
               <div style={{ borderRadius: 16, overflow: "hidden", background: C.card }}>
-                <SettingsRow icon={I.bulb} label="Suggest a feature" sub="We'd love to hear your ideas" onPress={() => { track("help_suggest_feature_tapped"); window.location.href = "mailto:agape_dating@outlook.com?subject=Feature%20Suggestion"; }} />
+                <SettingsRow icon={I.bulb} label="Suggest a feature" sub="We'd love to hear your ideas" onPress={() => { track("help_suggest_feature_tapped"); setSection("ideas"); }} />
               </div>
               <div style={{ borderRadius: 16, overflow: "hidden", background: C.card }}>
                 <SettingsRow icon={I.star} label="Send feedback" sub="Tell us what you think — it helps us improve" onPress={() => { track("help_rate_app_tapped"); window.location.href = "mailto:agape_dating@outlook.com?subject=My%20thoughts%20on%20Agape"; }} />
@@ -1040,6 +1043,7 @@ function SettingsScreen({ onBack, initialSection = null }) {
         <div>
           <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: C.sub, padding: "0 4px", marginBottom: 8 }}>Support</p>
           <div style={{ borderRadius: 16, overflow: "hidden", background: C.card }}>
+            <SettingsRow icon={I.bulb} label="Ideas board" sub="Suggest improvements and vote" onPress={() => { track("ideas_board_opened"); setSection("ideas"); }} />
             <SettingsRow icon={I.msg} label="Help & feedback" onPress={() => setSection("help")} />
             <SettingsRow icon={I.sparkle} label="Show the tips again" sub={tipsReset ? "Done — open a tab to see them" : "Replay the short tour on each tab"} onPress={() => { track("tour_reset"); resetTours(); setTipsReset(true); }} />
             <SettingsRow icon={I.file} label="Terms of service" onPress={() => setSection("terms")} />

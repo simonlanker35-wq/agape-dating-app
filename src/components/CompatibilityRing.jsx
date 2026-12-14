@@ -59,6 +59,7 @@ export default function CompatibilityRing({ profile, size = 44, light = false, s
         </svg>
         <span style={{ position: "absolute", fontFamily: FONT, fontWeight: 700, fontSize: Math.round(size * 0.3), color: textColor, lineHeight: 1, letterSpacing: "-0.02em" }}>
           {pct}<span style={{ fontSize: Math.round(size * 0.18), fontWeight: 600 }}>%</span>
+          {size >= 60 && <span style={{ display: "block", marginTop: 3, fontSize: Math.round(size * 0.15), fontWeight: 600, letterSpacing: 0, textAlign: "center" }}>match</span>}
         </span>
       </span>
 

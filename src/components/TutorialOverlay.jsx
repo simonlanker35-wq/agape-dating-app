@@ -7,7 +7,7 @@ import Pip from "./Pip";
 // Which pose of the dove goes with a tip
 const POSE_FOR_TITLE = {
   "How well you match": "curious", "Like": "love", "Send a Dove": "fly", "Like a prompt": "sprig", "Not for you?": "sleepy",
-  "Safety": "angry", "Safety options": "angry", "Filters": "curious", "Plan a date": "sprig", "Send a rose": "love", "Video call": "lookback",
+  "Safety": "angry", "Safety options": "angry", "Filters": "curious", "Plan a date": "sprig", "Time left": "curious", "Send a rose": "love", "Video call": "lookback",
   "Chosen": "sprig", "Sparks": "love", "Messages": "curious", "Meet Christian friends": "lookback", "Waves": "love", "Friends": "fly", "Community": "sprig",
 };
 
@@ -27,6 +27,7 @@ const TOURS = {
     { selector: 'button[aria-label="Filters"]', title: "Filters", text: "Set the age range, distance and denominations you want to see, and preferences such as children or church attendance." },
   ],
   chat: [
+    { selector: 'button[aria-label^="Time left"]', title: "Time left", text: "How long there is to plan a date. Tap it any time to see how the countdown, roses and the date planner work." },
     { selector: 'button[aria-label="Safety options"]', title: "Safety options", text: "Report, block or unmatch from here — anytime." },
     { selector: 'button[aria-label="Plan a date"]', for: "male", title: "Plan a date", text: "Pick what and where. She then says which hours she's free and you choose one of them. You have 5 days after the first message." },
     { selector: 'button[aria-label="Send a rose"]', for: "female", title: "Send a rose", text: "Tell him you'd love to go on a date — it gives him 36 extra hours to plan one." },
@@ -48,7 +49,7 @@ const TOURS = {
     { full: true, title: "Waves", text: "People who waved at you land here. Wave back to become friends." },
   ],
   "matches-friends": [
-    { full: true, title: "Friends", text: "Your friendships live here. No clock and no date plans — just conversation." },
+    { full: true, title: "Messages", text: "All your chats are here, friends and dates together. Friend chats have no clock and no date plans." },
   ],
   "chat-friends": [
     { selector: 'button[aria-label="Safety options"]', title: "Safety options", text: "Report, block or unfriend from here — anytime." },
