@@ -205,6 +205,23 @@ const fmtDate = (unix) => new Date(unix * 1000).toLocaleDateString("en-GB", { da
 
 // Active subscription: which plan, when it was bought, when it renews or ends, and a way to stop or keep it
 // The invite link with copy and share, and how many friends came through it
+// Opens the public ideas board on agapeapp.net
+function IdeasCard({ source }) {
+  return (
+    <button onClick={() => { track("ideas_board_opened", { source }); openWebPage(IDEAS_URL); }}
+      style={{ width: "100%", flexShrink: 0, borderRadius: 16, border: "1px solid #EFE3C4", background: C.primarySoft, padding: "14px 16px", display: "flex", alignItems: "center", gap: 12, textAlign: "left", cursor: "pointer", fontFamily: FONT }}>
+      <span style={{ width: 38, height: 38, borderRadius: "50%", background: C.primary, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <svg width={19} height={19} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4" /><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" /></svg>
+      </span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: C.text }}>What should we build next?</span>
+        <span style={{ display: "block", fontSize: 12.5, color: "#6F6A62", marginTop: 2, lineHeight: 1.4 }}>Vote for an idea or add your own</span>
+      </span>
+      <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={C.primary} strokeWidth={2.4} aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+    </button>
+  );
+}
+
 function InviteSection({ user }) {
   const link = api.inviteLink(user?.referralCode);
   const [copied, setCopied] = useState(false);
@@ -1002,6 +1019,7 @@ function SettingsScreen({ onBack, initialSection = null }) {
         <h1 style={{ fontSize: 20, fontWeight: 700, color: C.text, fontFamily: FONT, margin: 0 }}>Settings</h1>
       </div>
       <div style={{ flex: 1, overflowY: "auto", padding: "0 16px 32px", display: "flex", flexDirection: "column", gap: 20 }}>
+        <IdeasCard source="settings" />
         <div>
           <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: C.sub, padding: "0 4px", marginBottom: 8 }}>Account</p>
           <div style={{ borderRadius: 16, overflow: "hidden", background: C.card }}>
@@ -1041,7 +1059,6 @@ function SettingsScreen({ onBack, initialSection = null }) {
         <div>
           <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: C.sub, padding: "0 4px", marginBottom: 8 }}>Support</p>
           <div style={{ borderRadius: 16, overflow: "hidden", background: C.card }}>
-            <SettingsRow icon={I.bulb} label="Ideas board" sub="Suggest improvements and vote" onPress={() => { track("ideas_board_opened"); openWebPage(IDEAS_URL); }} />
             <SettingsRow icon={I.msg} label="Help & feedback" onPress={() => setSection("help")} />
             <SettingsRow icon={I.sparkle} label="Show the tips again" sub={tipsReset ? "Done — open a tab to see them" : "Replay the short tour on each tab"} onPress={() => { track("tour_reset"); resetTours(); setTipsReset(true); }} />
             <SettingsRow icon={I.file} label="Terms of service" onPress={() => setSection("terms")} />
@@ -1522,6 +1539,8 @@ export default function Profile() {
               </div>
             );
           })()}
+
+          <IdeasCard source="profile" />
 
           {/* Agape+ banner (not for subscribers) */}
           {currentUser.subscriptionStatus !== "active" && (
