@@ -1699,54 +1699,105 @@ function ChatThread({ match, onBack }) {
         </div>
       )}
 
-      {viewProfile && (
-        <div style={{ position: "fixed", inset: 0, maxWidth: 430, margin: "0 auto", zIndex: 300, background: C.bg, overflowY: "auto" }}>
-          <PhotoCarousel photos={profile.photos} name={profile.name} maxHeight="56vh">
-            <button aria-label="Close" onClick={() => setViewProfile(false)} style={{ zIndex: 3, position: "absolute", top: 44, left: 16, width: 36, height: 36, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.4)", backdropFilter: "blur(10px)", border: "none", cursor: "pointer" }}>
-              <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2.5}><polyline points="15 18 9 12 15 6" /></svg>
-            </button>
-            <div style={{ position: "absolute", zIndex: 2, bottom: 20, left: 16, right: 16 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ color: "white", fontSize: 28, fontWeight: 600, fontFamily: SERIF }}>{profile.name}</span>
-                <span style={{ color: "rgba(255,255,255,0.8)", fontSize: 22, fontWeight: 300 }}>{profile.age}</span>
-                {profile.isVerified && <VerifiedBadge size={20} label />}
-                {!friendChat && <CompatibilityRing profile={profile} size={68} light style={{ marginLeft: "auto" }} />}
-              </div>
-              <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 12, marginTop: 4 }}>{profile.denomination && <DenominationIcon denomination={profile.denomination} size={12} style={{ marginRight: 4 }} />}{profile.denomination}{profile.location ? ` · ${profile.location}` : ""}</p>
-              {profile.reliability?.dates > 0 && <div style={{ marginTop: 8 }}><ReliabilityBadge reliability={profile.reliability} light /></div>}
-            </div>
-          </PhotoCarousel>
-          <div style={{ padding: "20px 16px", display: "flex", flexDirection: "column", gap: 12 }}>
-            <AboutMe profile={profile} />
-            {(profile.prompts || []).filter((p) => p.prompt && (p.answer || p.voice?.url)).map((p, i) => (
-              <div key={i} style={{ borderRadius: 16, overflow: "hidden", background: C.primarySoft }}>
-                <div style={{ display: "flex" }}>
-                  <div style={{ width: 4, flexShrink: 0, background: C.primary }} />
-                  <div style={{ flex: 1, padding: "14px" }}>
-                    <p style={{ fontSize: 10, fontWeight: 600, color: C.primary, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 8 }}>{p.prompt}</p>
-                    {p.answer && <p style={{ fontSize: 16, fontWeight: 600, color: C.text, marginBottom: p.voice?.url ? 10 : 0 }}>{p.answer}</p>}
-                    {p.voice?.url && <AudioPlayer src={p.voice.url} duration={p.voice.duration} compact />}
-                  </div>
+      {viewProfile && (() => {
+        // The same layout as Seek, without like buttons (you're already matched), and with the chat's own actions
+        const prompts = (profile.prompts || []).filter((p) => p.prompt && (p.answer || p.voice?.url));
+        const details = DETAIL_FIELDS.filter((f) => profile.details?.[f.key]);
+        const planDate = isMale && !friendChat && !openInvite && !confirmedDate && !chatLocked;
+        const sendRose = !isMale && !friendChat && !nudgeSent && !openInvite && !confirmedDate && !chatLocked;
+        const close = () => setViewProfile(false);
+        return (
+          <div role="dialog" aria-label={`${profile.name}'s profile`} style={{ position: "fixed", inset: 0, maxWidth: 430, margin: "0 auto", zIndex: 300, background: "var(--bg)", display: "flex", flexDirection: "column" }}>
+            <div className="discover" style={{ flex: 1, minHeight: 0 }}>
+              <div className="hero-section" style={{ paddingTop: "max(12px, env(safe-area-inset-top, 12px))" }}>
+                <div style={{ position: "relative", borderRadius: 20, overflow: "hidden" }}>
+                  <PhotoCarousel photos={profile.photos} name={profile.name} maxHeight="56vh" topOffset={16}>
+                    <div className="hero-top-gradient" />
+                    <div className="photo-overlay-icons">
+                      <button className="photo-overlay-btn" aria-label="Back to chat" onClick={close} style={{ width: 40, height: 40 }}>
+                        <ChevronLeft size={20} strokeWidth={2.5} />
+                      </button>
+                      <button className="photo-overlay-btn" aria-label="Safety options" onClick={() => { close(); setShowReportMenu(true); }}>
+                        <Shield size={15} strokeWidth={2.5} />
+                      </button>
+                    </div>
+                    <div className="hero-gradient" />
+                    <div className="id-block">
+                      <div className="id-info">
+                        {(!friendChat || profile.isVerified) && (
+                          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                            {!friendChat && <CompatibilityRing profile={profile} size={76} light />}
+                            {profile.isVerified && <VerifiedBadge size={18} label />}
+                          </div>
+                        )}
+                        <div className="id-line1">
+                          <span className="id-name">{profile.name},</span>
+                          <span className="id-age">{profile.age}</span>
+                        </div>
+                        <div className="id-line2">
+                          {profile.location && <span className="id-detail">{profile.location}</span>}
+                          {profile.location && profile.denomination && <span className="id-dot">·</span>}
+                          {profile.denomination && <span className="id-detail" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><DenominationIcon denomination={profile.denomination} size={14} /> {profile.denomination}</span>}
+                          {profile.reliability?.dates > 0 && <span className="id-dot">·</span>}
+                          {profile.reliability?.dates > 0 && <ReliabilityBadge reliability={profile.reliability} light />}
+                        </div>
+                      </div>
+                    </div>
+                  </PhotoCarousel>
                 </div>
               </div>
-            ))}
-            {DETAIL_FIELDS.some((f) => profile.details?.[f.key]) && (
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "4px 0" }}>
-                {DETAIL_FIELDS.filter((f) => profile.details?.[f.key]).map((f) => (
-                  <span key={f.key} style={{ fontSize: 12, fontWeight: 600, padding: "6px 12px", borderRadius: 9999, background: C.bg, border: `1px solid ${C.border}`, color: C.text }}><span style={{ color: C.sub, fontWeight: 500 }}>{f.label} · </span>{profile.details[f.key]}</span>
+
+              <div className="prompts-sheet" style={{ paddingBottom: 32 }}>
+                <AboutMe profile={profile} style={{ marginBottom: 16 }} />
+                {prompts.map((p, i) => (
+                  <div key={i} className="hinge-prompt-card">
+                    <div className="hinge-prompt-inner">
+                      <div className="hinge-prompt-accent" />
+                      <div className="hinge-prompt-content">
+                        <div className="hinge-prompt-label">{p.prompt}</div>
+                        {p.answer && <div className="hinge-prompt-answer" style={{ marginBottom: p.voice?.url ? 10 : 0 }}>{p.answer}</div>}
+                        {p.voice?.url && <AudioPlayer src={p.voice.url} duration={p.voice.duration} />}
+                      </div>
+                    </div>
+                  </div>
                 ))}
+                {details.length > 0 && (
+                  <div className="profile-interests-section">
+                    <div className="interests-label">Good to know</div>
+                    <div className="interests-wrap">
+                      {details.map((f) => <span key={f.key} className="interest-chip"><span style={{ opacity: 0.6 }}>{f.label} · </span>{profile.details[f.key]}</span>)}
+                    </div>
+                  </div>
+                )}
+                {profile.interests?.length > 0 && (
+                  <div className="profile-interests-section">
+                    <div className="interests-label">Interests</div>
+                    <div className="interests-wrap">
+                      {profile.interests.map((v) => <span key={v} className="interest-chip">{v}</span>)}
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
-            {profile.interests?.length > 0 && (
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "8px 0" }}>
-                {profile.interests.map((v) => (
-                  <span key={v} style={{ fontSize: 12, fontWeight: 600, padding: "6px 12px", borderRadius: 9999, background: C.surface, color: C.sub }}>{v}</span>
-                ))}
-              </div>
-            )}
+            </div>
+
+            <div style={{ display: "flex", gap: 10, padding: "12px 16px max(16px, env(safe-area-inset-bottom, 16px))", background: "var(--bg)", borderTop: `1px solid ${C.border}`, flexShrink: 0 }}>
+              <button onClick={close} style={{ flex: 1, padding: "14px 0", borderRadius: 14, border: `1px solid ${C.border}`, background: C.bg, color: C.text, fontSize: 15, fontWeight: 600, fontFamily: FONT, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+                <MessageCircle size={17} strokeWidth={2} /> Back to chat
+              </button>
+              {planDate && (
+                <button onClick={() => { track("plan_date_tapped", { from: "profile" }); close(); setShowDateBuilder(true); }} style={{ flex: 1.3, padding: "14px 0", borderRadius: 14, border: "none", background: C.primary, color: "#fff", fontSize: 15, fontWeight: 700, fontFamily: FONT, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+                  <Calendar size={17} strokeWidth={2} /> {lastCancelled ? "Reschedule" : lastDeclined ? "Plan another date" : "Plan a date"}
+                </button>
+              )}
+              {sendRose && (
+                <button onClick={() => { close(); handleNudge(); }} disabled={nudgeSending} style={{ flex: 1.3, padding: "14px 0", borderRadius: 14, border: "none", background: C.primary, color: "#fff", fontSize: 15, fontWeight: 700, fontFamily: FONT, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+                  <Flower2 size={17} strokeWidth={2} /> Send a rose
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
