@@ -4,7 +4,7 @@ workflows:
   # Test build for Android: an installable APK, signed with a throwaway debug key. No store account needed.
   android-test:
     name: Android test APK
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
     max_build_duration: 30
     environment:
       node: 22
@@ -24,7 +24,7 @@ workflows:
   # Store build for Google Play. Needs the upload key saved in Codemagic as "agape_upload_key".
   android-release:
     name: Android release (Google Play)
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
     max_build_duration: 40
     environment:
       android_signing:
