@@ -30,7 +30,7 @@ export default function PhotoCarousel({ photos = [], name = "", maxHeight = "60v
   const arrow = (dir) => ({
     position: "absolute", top: "50%", [dir < 0 ? "left" : "right"]: 10, transform: "translateY(-50%)",
     width: 34, height: 34, borderRadius: 17, border: "none", background: "rgba(0,0,0,0.35)", color: "#fff",
-    display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", zIndex: 2,
+    display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", zIndex: 6,
   });
 
   return (

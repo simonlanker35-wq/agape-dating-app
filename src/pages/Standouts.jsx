@@ -4,12 +4,12 @@ import DenominationIcon from "../components/DenominationIcon";
 import { initialsAvatar } from "../utils/avatar";
 import { useApp } from "../context/AppContext";
 import { pressable } from "../utils/a11y";
-import { Heart, X, MessageCircle, Ban, Flag, Star } from "lucide-react";
+import { Heart, X, MessageCircle, Ban, Flag, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import AgapeCross from "../components/AgapeCross";
 import DoveIcon from "../components/DoveIcon";
 import ReliabilityBadge from "../components/ReliabilityBadge";
 import WaveformBar from "../components/WaveformBar";
-import { mostCompatible } from "../utils/algorithm";
+import { rankProfiles } from "../utils/algorithm";
 import AudioPlayer from "../components/AudioPlayer";
 import VerifiedBadge from "../components/VerifiedBadge";
 import CompatibilityRing from "../components/CompatibilityRing";
@@ -45,6 +45,8 @@ export default function Standouts() {
   const [cardEnter, setCardEnter] = useState(true);
   const [showReport, setShowReport] = useState(false);
   const [localLikes, setLocalLikes] = useState(new Set());
+  // the one of the three whose full profile is open; null shows the three side by side
+  const [openId, setOpenId] = useState(null);
   const cardRef = useRef(null);
 
   const userLat = state.currentUser?.location?.lat;
@@ -66,7 +68,7 @@ export default function Standouts() {
     return null;
   });
 
-  const weeklyPick = useMemo(() => {
+  const weeklyPicks = useMemo(() => {
     const matching = state.profiles.filter((p) => {
       if (state.likes.some((l) => l.profileId === p.id)) return false;
       if (localLikes.has(p.id)) return false;
@@ -83,29 +85,33 @@ export default function Standouts() {
       }
       return true;
     });
-    // The most compatible person who fits the filters (see utils/algorithm.js). The first pick of the
-    // week is pinned on this device, so activity changes or profile edits during the day cannot swap
-    // it. It only moves on if that person leaves the pool (liked, blocked, filtered out, deactivated).
+    // The three most compatible people who fit the filters (see utils/algorithm.js), best first.
+    // The first three of the week are pinned on this device, so profile edits during the day cannot
+    // swap them. Someone who is skipped, liked or blocked drops out and is not replaced, so the
+    // choice stays between these three.
+    const ranked = rankProfiles(matching, state.currentUser, filters)
+      .sort((x, y) => y.compatibilityScore - x.compatibilityScore || new Date(y.lastActive || 0) - new Date(x.lastActive || 0));
     const uid = state.currentUser?.id || "";
-    const pinKey = `agape_chosen_${uid}_${weekKey}`;
-    let pinnedId = null;
-    try { pinnedId = localStorage.getItem(pinKey); } catch (_) {}
-    const pinned = pinnedId ? matching.find((p) => p.id === pinnedId) : null;
-    const pick = pinned
-      ? mostCompatible([pinned], state.currentUser, filters)
-      : mostCompatible(matching, state.currentUser, filters);
-    if (pick && pick.id !== pinnedId) { try { localStorage.setItem(pinKey, pick.id); } catch (_) {} }
-    return pick;
+    const pinKey = `agape_chosen3_${uid}_${weekKey}`;
+    let pinned = null;
+    try { pinned = JSON.parse(localStorage.getItem(pinKey) || "null"); } catch (_) {}
+    if (!Array.isArray(pinned) || !pinned.length) {
+      pinned = ranked.slice(0, 3).map((p) => p.id);
+      if (pinned.length) { try { localStorage.setItem(pinKey, JSON.stringify(pinned)); } catch (_) {} }
+    }
+    return pinned.map((id) => ranked.find((p) => p.id === id)).filter(Boolean);
   }, [state.profiles, state.likes, state.blocked, localLikes, filters, userLat, userLng, weekKey, state.currentUser]);
 
-  const profile = isWednesday ? weeklyPick : null;
+  const picks = isWednesday ? weeklyPicks : [];
 
+  const profile = picks.find((p) => p.id === openId) || null;
   useEffect(() => {
     setCardEnter(true);
     setPhotoIdx(0);
+    cardRef.current?.closest(".discover")?.scrollTo?.(0, 0);
     const t = setTimeout(() => setCardEnter(false), 400);
     return () => clearTimeout(t);
-  }, [idx]);
+  }, [idx, openId]);
 
   // Hooks must come before any early return
   const isPremium = state.currentUser?.subscriptionStatus === "active";
@@ -135,24 +141,70 @@ export default function Standouts() {
             {daysLeft > 0 ? `${daysLeft}d ${hoursLeft}h remaining` : `${hoursLeft}h remaining`}
           </p>
         </div>
-        <p style={{ color: C.sub, fontSize: 12, marginTop: 16 }}>Every Wednesday you get the one profile that matches you best</p>
+        <p style={{ color: C.sub, fontSize: 12, marginTop: 16 }}>Every Wednesday you get the three people who match you best</p>
+      </div>
+    );
+  }
+
+  if (!picks.length) {
+    const nextWed = new Date(now);
+    nextWed.setDate(now.getDate() + ((3 - now.getDay() + 7) % 7 || 7));
+    const dayName = nextWed.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+    // this week's three were shown already and have all been passed on
+    let seenAll = false;
+    try { seenAll = isWednesday && (JSON.parse(localStorage.getItem(`agape_chosen3_${state.currentUser?.id || ""}_${weekKey}`) || "[]") || []).length > 0; } catch (_) {}
+    return (
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", padding: "60px 20px", textAlign: "center" }}>
+        <Pip pose="sprig" size={160} float style={{ marginBottom: 12 }} />
+        <h2 style={{ color: C.text, fontFamily: FONT, fontSize: 20, fontWeight: 700 }}>{seenAll ? "That's all for this week" : isWednesday ? "No pick this week" : "Your next pick arrives Wednesday"}</h2>
+        <p style={{ color: C.sub, fontSize: 14, marginTop: 4 }}>
+          {seenAll
+            ? `You passed on this week's picks. Your next three arrive ${dayName}.`
+            : isWednesday
+            ? "Nobody new matches your filters right now. Widen your age range or distance in Seek and check back — the next pick comes next Wednesday."
+            : `Every Wednesday we show you the three people who match you best on faith, values and what you're both looking for, and you pick one. Come back ${dayName}.`}
+        </p>
       </div>
     );
   }
 
   if (!profile) {
-    const nextWed = new Date(now);
-    nextWed.setDate(now.getDate() + ((3 - now.getDay() + 7) % 7 || 7));
-    const dayName = nextWed.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
     return (
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", padding: "60px 20px", textAlign: "center" }}>
-        <Pip pose="sprig" size={160} float style={{ marginBottom: 12 }} />
-        <h2 style={{ color: C.text, fontFamily: FONT, fontSize: 20, fontWeight: 700 }}>{isWednesday ? "No pick this week" : "Your next pick arrives Wednesday"}</h2>
-        <p style={{ color: C.sub, fontSize: 14, marginTop: 4 }}>
-          {isWednesday
-            ? "Nobody new matches your filters right now. Widen your age range or distance in Seek and check back — the next pick comes next Wednesday."
-            : `Every Wednesday we show you the one person who matches you best on faith, values and what you're both looking for. Come back ${dayName}.`}
-        </p>
+      <div className="discover" style={{ background: C.bg }}>
+        <div style={{ padding: "calc(env(safe-area-inset-top, 0px) + 72px) 16px 120px", maxWidth: 520, margin: "0 auto" }}>
+          <p style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: C.primary, margin: 0 }}>✦ CHOSEN FOR YOU</p>
+          <h2 style={{ fontFamily: "'Lora', Georgia, serif", fontSize: 26, fontWeight: 600, color: C.text, margin: "6px 0 4px", lineHeight: 1.2 }}>{picks.length === 1 ? "Your best match this week" : `Your ${picks.length === 2 ? "two" : "three"} best matches this week`}</h2>
+          <p style={{ fontSize: 14, color: C.sub, margin: "0 0 18px", lineHeight: 1.5 }}>
+            {picks.length > 1 ? "Look at each one, then pick one and send them a Dove. Once you've picked, the others are gone until next Wednesday." : "Have a look, and send them a Dove if you like what you see."}
+          </p>
+          {standoutLikesLeft <= 0 && (
+            <p style={{ fontSize: 13, color: C.text, background: C.primarySoft, borderRadius: 12, padding: "10px 12px", margin: "0 0 14px", lineHeight: 1.5 }}>You've used your Dove for this week, so you can look but not pick. With Agape+ you get 3 Doves a week.</p>
+          )}
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {picks.map((p, i) => (
+              <button key={p.id} onClick={() => { track("chosen_opened", { rank: i + 1 }); setOpenId(p.id); }}
+                aria-label={`See ${p.name}'s profile`}
+                style={{ display: "flex", gap: 14, alignItems: "stretch", width: "100%", padding: 10, borderRadius: 18, border: `1px solid ${i === 0 ? "#EFE3C4" : C.border}`, background: i === 0 ? C.primarySoft : C.card, cursor: "pointer", textAlign: "left", fontFamily: FONT }}>
+                <img src={(p.photos || [])[0] || initialsAvatar(p.name)} alt="" onError={(e) => { e.target.src = initialsAvatar(p.name); }}
+                  style={{ width: 104, height: 138, borderRadius: 12, objectFit: "cover", objectPosition: "50% 20%", flexShrink: 0, background: C.surface }} />
+                <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4, padding: "4px 0" }}>
+                  <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <span style={{ fontFamily: "'Lora', Georgia, serif", fontSize: 21, fontWeight: 600, color: C.text }}>{p.name}, <span style={{ fontFamily: FONT, fontWeight: 400 }}>{p.age}</span></span>
+                    {p.isVerified && <VerifiedBadge size={16} />}
+                  </span>
+                  <span style={{ fontSize: 12.5, color: C.sub, display: "inline-flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
+                    {p.denomination && <><DenominationIcon denomination={p.denomination} size={12} /> {p.denomination}</>}
+                    {p.denomination && p.location && <span>·</span>}
+                    {p.location}
+                  </span>
+                  <span style={{ alignSelf: "flex-start", fontSize: 12, fontWeight: 700, color: C.primary, background: C.bg, border: "1px solid #EFE3C4", borderRadius: 999, padding: "3px 10px", marginTop: 2 }}>{p.compatibilityScore}% match</span>
+                  {p.compatibilityReason && <span style={{ fontSize: 12.5, color: C.text, lineHeight: 1.4, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{p.compatibilityReason}</span>}
+                  <span style={{ marginTop: "auto", fontSize: 13, fontWeight: 600, color: C.primary, display: "inline-flex", alignItems: "center", gap: 2 }}>See profile <ChevronRight size={15} /></span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
@@ -192,7 +244,14 @@ export default function Standouts() {
     track("chosen_skipped");
     setPhotoIdx(0);
     setComposer(null);
+    setOpenId(null);
     setLocalLikes((prev) => new Set(prev).add(profile.id));
+    // drop them from this week's three on this device too, so a reload does not bring them back
+    try {
+      const pinKey = `agape_chosen3_${state.currentUser?.id || ""}_${weekKey}`;
+      const left = (JSON.parse(localStorage.getItem(pinKey) || "[]") || []).filter((id) => id !== profile.id);
+      localStorage.setItem(pinKey, JSON.stringify(left.length ? left : ["none"]));
+    } catch (_) {}
     actions.skipProfile(profile.id).catch(() => {});
   };
 
@@ -273,13 +332,16 @@ export default function Standouts() {
             )}
 
             {/* CHOSEN FOR YOU badge */}
-            <div className="chosen-badge">
+            <div className="chosen-badge" style={{ left: 60 }}>
               <span style={{ fontSize: 11 }}>✦</span>
               <span>CHOSEN FOR YOU</span>
             </div>
 
             {/* Shield icon */}
             <div className="photo-overlay-icons">
+              <button aria-label="Back to all three" className="photo-overlay-btn" onClick={() => setOpenId(null)} style={{ width: 38, height: 38 }}>
+                <ChevronLeft size={20} strokeWidth={2.5} color="white" />
+              </button>
               <button aria-label="Report" className="photo-overlay-btn" onClick={() => setShowReport(true)}>
                 <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2.5}>
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />

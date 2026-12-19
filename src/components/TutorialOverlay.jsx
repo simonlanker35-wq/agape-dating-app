@@ -34,7 +34,7 @@ const TOURS = {
     { selector: 'button[aria-label="Video call"]', title: "Video call", text: "Rather meet on a call first? Schedule one here — the planning clock pauses until after the call." },
   ],
   standouts: [
-    { full: true, title: "Chosen", text: "Every Wednesday we pick the one profile that matches you best on faith, what you both want, lifestyle and shared interests. Tap the ring to see why. Send them a Dove, with your picks and a comment, if you like what you see." },
+    { full: true, title: "Chosen", text: "Every Wednesday we pick the three people who match you best on faith, what you both want, lifestyle and shared interests. Open each one, then pick one and send them a Dove, with your picks and a comment." },
   ],
   likes: [
     { full: true, title: "Sparks", text: "People who liked you land here. Your first 10 reveals are free, then one a week — with Agape+ you see everyone. Open one, pick 3 to 5 things you like about them and like back. You see their photos in the chat, by opening their profile." },
