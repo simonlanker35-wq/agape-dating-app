@@ -24,7 +24,7 @@ function mapProfile(p) {
   const loc = parseLocation(p);
   return {
     id: p.id,
-    name: p.name,
+    name: p.name?.trim(),
     age: p.age,
     gender: p.gender,
     height: p.height ? `${p.height} cm` : null,
@@ -134,7 +134,7 @@ export async function createProfile(data) {
   const profile = {
     id: user.id,
     email: data.email || user.email || null,
-    name: data.name,
+    name: data.name?.trim(),
     age: data.age,
     height: data.height || null,
     gender: data.gender,
@@ -1215,7 +1215,7 @@ function mapProfileToUser(p, authPhone) {
     id: p.id,
     email: p.email && String(p.email).includes("@") ? p.email : "", // a placeholder for "no email" never shows
     phone: authPhone || "",
-    name: p.name,
+    name: p.name?.trim(),
     age: p.age,
     height: p.height,
     gender: p.gender,

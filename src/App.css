@@ -1490,14 +1490,16 @@ input[type="range"] {
 
 .id-line2 {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 3px 5px;
   margin-top: 3px;
 }
 
 .id-detail {
   display: flex;
   align-items: center;
+  white-space: nowrap;
   gap: 3px;
   font-size: 12px;
   color: rgba(255,255,255,0.65);
