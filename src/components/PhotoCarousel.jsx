@@ -34,7 +34,7 @@ export default function PhotoCarousel({ photos = [], name = "", maxHeight = "60v
   });
 
   return (
-    <div style={{ position: "relative", width: "100%", aspectRatio: "3/4", maxHeight, background: "#F4F2EE", overflow: "hidden" }}>
+    <div style={{ position: "relative", width: "100%", height: maxHeight, maxHeight: "min(133vw, 573px)", background: "#F4F2EE", overflow: "hidden" }}>
       <div
         ref={scroller}
         onScroll={onScroll}
@@ -48,7 +48,7 @@ export default function PhotoCarousel({ photos = [], name = "", maxHeight = "60v
             alt={i === 0 ? name : `${name}, photo ${i + 1}`}
             draggable={false}
             loading={i === 0 ? "eager" : "lazy"}
-            style={{ flex: "0 0 100%", width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 20%", scrollSnapAlign: "start", scrollSnapStop: "always", display: "block", userSelect: "none", filter: blurred ? "blur(26px)" : "none", transform: blurred ? "scale(1.15)" : "none", transition: "filter 0.6s ease, transform 0.6s ease" }}
+            style={{ flex: "0 0 100%", minWidth: "100%", width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 20%", scrollSnapAlign: "start", scrollSnapStop: "always", display: "block", userSelect: "none", filter: blurred ? "blur(26px)" : "none", transform: blurred ? "scale(1.15)" : "none", transition: "filter 0.6s ease, transform 0.6s ease" }}
             onError={(e) => { if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback; }}
           />
         ))}
