@@ -716,7 +716,7 @@ export function AppProvider({ children }) {
       const user = await api.createProfile(data);
       dispatch({ type: "COMPLETE_ONBOARDING", payload: user });
       identify(user.id, { gender: user.gender });
-      track("signup_completed", { gender: user.gender, denomination: user.denomination });
+      track("signup_completed", { gender: user.gender });
       // Signed up through a friend's link: both get their gift
       let code = null;
       try { code = localStorage.getItem("agape_ref"); } catch {}

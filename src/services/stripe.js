@@ -1,6 +1,8 @@
+import { offersPlus } from "../utils/native";
 import { supabase } from "./supabase";
 
 export async function redirectToCheckout(priceId) {
+  if (!offersPlus) throw new Error("Agape+ can't be bought in this version of the app yet.");
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) throw new Error("Not authenticated");
 

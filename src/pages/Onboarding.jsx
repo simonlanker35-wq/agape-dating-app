@@ -12,6 +12,7 @@ import NumberField from "../components/NumberField";
 import { ABOUT_MAX } from "../components/AboutMe";
 import { downscaleDataUrl, savePhotoOriginals } from "../services/api";
 import { track } from "../services/posthog";
+import { nativePlatform } from "../utils/native";
 
 const STEPS = [
   "welcome",
@@ -676,7 +677,7 @@ export default function Onboarding() {
 
   const selectDenomination = (d) => {
     if (d === "Different") return;
-    track("onboarding_denomination_selected", { denomination: d });
+    track("onboarding_denomination_selected");
     setForm({ ...form, denomination: d });
     setTimeout(goNext, 300);
   };
@@ -1436,7 +1437,8 @@ export default function Onboarding() {
           setGpsError("denied");
           setGpsLoading(false);
         },
-        { enableHighAccuracy: true, timeout: 10000 }
+        // The Android app only asks for the approximate location, which is all a town needs
+        { enableHighAccuracy: nativePlatform !== "android", timeout: 10000 }
       );
     };
 

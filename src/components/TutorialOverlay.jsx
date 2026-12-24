@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { track } from "../services/posthog";
+import { offersPlus } from "../utils/native";
 import { useApp } from "../context/AppContext";
 import Pip from "./Pip";
 
@@ -19,8 +20,8 @@ const C = { primary: "#B8912A", text: "#1A1612", sub: "#8C857C", border: "#E8E4D
 const TOURS = {
   discover: [
     { selector: 'button[aria-label$="Tap to see why."]', title: "How well you match", text: "The ring shows your compatibility in percent, based on faith, what you both want, lifestyle and shared interests. Tap it to see what stands out." },
-    { selector: 'button[aria-label="Like"]', title: "Like", text: "Like this person: pick 3 to 5 things you like about them, then write a comment of at least 3 words. You have 8 likes a day — 15 with Agape+. The number on the button is what's left today." },
-    { selector: 'button[aria-label="Send a Dove"]', title: "Send a Dove", text: "A Dove says you're serious: you're revealed to them instantly, ahead of everyone else. Like a like, it comes with your picks and a comment. 1 per week, 3 with Agape+." },
+    { selector: 'button[aria-label="Like"]', title: "Like", text: `Like this person: pick 3 to 5 things you like about them, then write a comment of at least 3 words. You have 8 likes a day${offersPlus ? " — 15 with Agape+" : ""}. The number on the button is what's left today.` },
+    { selector: 'button[aria-label="Send a Dove"]', title: "Send a Dove", text: `A Dove says you're serious: you're revealed to them instantly, ahead of everyone else. Like a like, it comes with your picks and a comment. 1 per week${offersPlus ? ", 3 with Agape+" : ""}.` },
     { selector: ".prompt-heart", title: "Like a prompt", text: "Tap the heart on a prompt to like that exact thing. Your comment answers it, so they have something to reply to." },
     { selector: ".discover-skip-btn", title: "Not for you?", text: "Skip and move on — they won't know." },
     { selector: 'button[aria-label="Safety"]', title: "Safety", text: "Report or block anyone, at any time. Reports reach our team." },
@@ -37,7 +38,7 @@ const TOURS = {
     { full: true, title: "Chosen", text: "Every Wednesday we pick the three people who match you best on faith, what you both want, lifestyle and shared interests. Open each one, then pick one and send them a Dove, with your picks and a comment." },
   ],
   likes: [
-    { full: true, title: "Sparks", text: "People who liked you land here. Your first 10 reveals are free, then one a week — with Agape+ you see everyone. Open one, pick 3 to 5 things you like about them and like back. You see their photos in the chat, by opening their profile." },
+    { full: true, title: "Sparks", text: `People who liked you land here. Your first 10 reveals are free, then one a week${offersPlus ? " — with Agape+ you see everyone" : ""}. Open one, pick 3 to 5 things you like about them and like back. You see their photos in the chat, by opening their profile.` },
   ],
   "discover-friends": [
     { full: true, title: "Meet Christian friends", text: "Seek now shows people who are here for friendship — men and women near you. Wave at someone you'd like to know; if they wave back, you're friends and can chat." },

@@ -50,7 +50,7 @@ import AudioPlayer from "../components/AudioPlayer";
 import VoiceRecorder from "../components/VoiceRecorder";
 import { extForMime } from "../services/media";
 import { redirectToCheckout, getSubscriptionStatus, cancelSubscription, resumeSubscription, restorePurchases } from "../services/stripe";
-import { isNative, openWebPage, IDEAS_URL } from "../utils/native";
+import { isNative, offersPlus, openWebPage, IDEAS_URL } from "../utils/native";
 import { PRIVACY_POLICY, PRIVACY_UPDATED } from "../data/privacyPolicy";
 import { getDovesRemaining } from "../services/limits";
 import * as api from "../services/api";
@@ -373,14 +373,14 @@ function SubscriptionPlans({ initialStatus }) {
         <div style={{ padding: 20, background: C.primary }}>
           <p style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: "rgba(255,255,255,0.6)", marginBottom: 4 }}>Agape+</p>
           <p style={{ color: "white", fontWeight: 700, fontSize: 20, lineHeight: 1.3, marginBottom: 4 }}>15 likes a day · 3 Doves a week · see everyone who likes you</p>
-          <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 14 }}>From CHF 6.99/month</p>
+          {offersPlus && <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 14 }}>From CHF 6.99/month</p>}
         </div>
       </div>
       {subStatus?.status === "active" && <SubscriptionStatusCard subStatus={subStatus} onChange={setSubStatus} />}
       {subStatus?.status !== "active" && state.currentUser?.premiumUntil > Date.now() && (
         <div style={{ borderRadius: 16, padding: 16, background: "#E8F5E9", marginTop: 4 }}>
           <p style={{ fontSize: 15, fontWeight: 700, color: "#2E7D32", margin: 0 }}>Agape+ gift active</p>
-          <p style={{ fontSize: 13, color: "#3C8D40", marginTop: 6, lineHeight: 1.5 }}>From an invite. You have Agape+ until {new Date(state.currentUser.premiumUntil).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Invite more friends under Settings → Invite a friend to extend it, or subscribe to keep it for good.</p>
+          <p style={{ fontSize: 13, color: "#3C8D40", marginTop: 6, lineHeight: 1.5 }}>From an invite. You have Agape+ until {new Date(state.currentUser.premiumUntil).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Invite more friends under Settings → Invite a friend to extend it{offersPlus ? ", or subscribe to keep it for good" : ""}.</p>
         </div>
       )}
       {error && (
@@ -870,9 +870,9 @@ function SettingsScreen({ onBack, initialSection = null }) {
               <p style={{ fontSize: 14, lineHeight: 1.7, color: C.text, marginTop: 12 }}>
                 You must be 18 or older and use your real name, age and recent photos of yourself. You are responsible for what you post and for keeping your login to yourself. We may suspend or remove accounts that break the guidelines or put others at risk.
               </p>
-              <p style={{ fontSize: 14, lineHeight: 1.7, color: C.text, marginTop: 12 }}>
+              {(offersPlus || currentUser?.subscriptionStatus === "active") && <p style={{ fontSize: 14, lineHeight: 1.7, color: C.text, marginTop: 12 }}>
                 Agape+ is a subscription that renews automatically until you stop it under Settings → Agape+. Your plan stays active until the end of the period you paid for. Payments are handled by Stripe; refunds follow Stripe's rules and the law in your country.
-              </p>
+              </p>}
               <p style={{ fontSize: 14, lineHeight: 1.7, color: C.text, marginTop: 12 }}>
                 What you post stays yours. You allow Agape to show it to other members inside the app. We do not sell your data.
               </p>
@@ -1053,7 +1053,7 @@ function SettingsScreen({ onBack, initialSection = null }) {
           <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: C.sub, padding: "0 4px", marginBottom: 8 }}>Subscription</p>
           <div style={{ borderRadius: 16, overflow: "hidden", background: C.card }}>
             <SettingsRow icon={I.sparkle} label="Agape+" sub={state.currentUser?.subscriptionStatus === "active" ? "Active" : "Not subscribed"} onPress={() => setSection("subscription")} />
-            <SettingsRow icon={I.card} label="Billing & payments" onPress={() => setSection("billing")} />
+            {(offersPlus || state.currentUser?.subscriptionStatus === "active") && <SettingsRow icon={I.card} label="Billing & payments" onPress={() => setSection("billing")} />}
           </div>
         </div>
         <div>
@@ -1543,7 +1543,7 @@ export default function Profile() {
           <IdeasCard source="profile" />
 
           {/* Agape+ banner (not for subscribers) */}
-          {currentUser.subscriptionStatus !== "active" && (
+          {offersPlus && currentUser.subscriptionStatus !== "active" && (
           <div
             style={{
               borderRadius: 16,

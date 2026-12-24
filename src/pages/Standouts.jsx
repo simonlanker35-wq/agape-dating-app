@@ -17,6 +17,7 @@ import Pip from "../components/Pip";
 import ReportSheet from "../components/ReportSheet";
 import { getDovesRemaining, recordDove } from "../services/limits";
 import { track } from "../services/posthog";
+import { offersPlus } from "../utils/native";
 import LikeComposer from "../components/LikeComposer";
 
 function haversine(lat1, lon1, lat2, lon2) {
@@ -178,7 +179,7 @@ export default function Standouts() {
             {picks.length > 1 ? "Look at each one, then pick one and send them a Dove. Once you've picked, the others are gone until next Wednesday." : "Have a look, and send them a Dove if you like what you see."}
           </p>
           {standoutLikesLeft <= 0 && (
-            <p style={{ fontSize: 13, color: C.text, background: C.primarySoft, borderRadius: 12, padding: "10px 12px", margin: "0 0 14px", lineHeight: 1.5 }}>You've used your Dove for this week, so you can look but not pick. With Agape+ you get 3 Doves a week.</p>
+            <p style={{ fontSize: 13, color: C.text, background: C.primarySoft, borderRadius: 12, padding: "10px 12px", margin: "0 0 14px", lineHeight: 1.5 }}>You've used your Dove for this week, so you can look but not pick.{offersPlus && " With Agape+ you get 3 Doves a week."}</p>
           )}
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {picks.map((p, i) => (

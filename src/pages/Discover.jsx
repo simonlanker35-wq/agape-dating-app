@@ -20,6 +20,7 @@ import ReportSheet from "../components/ReportSheet";
 import { getLikesRemaining, getDovesRemaining, recordLike, recordDove, getWavesRemaining, recordWave, LIMITS } from "../services/limits";
 import * as api from "../services/api";
 import { track } from "../services/posthog";
+import { offersPlus } from "../utils/native";
 import LikeComposer from "../components/LikeComposer";
 
 function haversine(lat1, lon1, lat2, lon2) {
@@ -120,7 +121,7 @@ export default function Discover() {
   }, []);
 
   const handleApplyFilters = async (newFilters) => {
-    track("filters_applied", { maxAge: newFilters.maxAge, maxDistance: newFilters.maxDistance, denominations: newFilters.denominations });
+    track("filters_applied", { maxAge: newFilters.maxAge, maxDistance: newFilters.maxDistance, denominationCount: (newFilters.denominations || []).length });
     dispatch({ type: "UPDATE_FILTERS", payload: newFilters });
     await actions.updateProfile({ filters: { ...state.currentUser?.filters, ...newFilters } });
     actions.refreshDiscover();
@@ -146,7 +147,7 @@ export default function Discover() {
             You still have {dovesLeft} Dove{dovesLeft === 1 ? "" : "s"} this week · keep browsing
           </button>
         )}
-        {!isPremium && (
+        {!isPremium && offersPlus && (
           <button className="filter-apply-btn" style={{ marginTop: 16, flex: "none", background: "#B8912A" }} onClick={() => { track("upgrade_tapped", { source: "no_likes_left" }); dispatch({ type: "SET_TAB", payload: "profile" }); }}>
             Get Agape+ for {LIMITS.PREMIUM.dailyLikes} likes/day
           </button>

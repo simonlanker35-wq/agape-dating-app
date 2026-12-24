@@ -15,6 +15,7 @@ import { highlightsNeeded, HIGHLIGHTS_MAX } from "../utils/highlights";
 import { getRevealsRemaining, recordReveal } from "../services/limits";
 import * as api from "../services/api";
 import { track } from "../services/posthog";
+import { offersPlus } from "../utils/native";
 import PhotoCarousel from "../components/PhotoCarousel";
 
 const C = { bg: "#FFFFFF", card: "#FAFAF8", surface: "#F4F2EE", primary: "#B8912A", primarySoft: "#FBF5E6", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF" };
@@ -128,7 +129,7 @@ export default function LikesYou() {
         </p>
         {!isPremium && !friends && (
           <p style={{ color: C.primary, fontSize: 12, fontWeight: 600, marginTop: 6, fontFamily: FONT, lineHeight: 1.4 }}>
-            Your first 10 reveals are free, then one a week. With Agape+ you see everyone right away.
+            Your first 10 reveals are free, then one a week.{offersPlus && " With Agape+ you see everyone right away."}
           </p>
         )}
       </div>
@@ -177,6 +178,8 @@ export default function LikesYou() {
                       <button onClick={() => handleReveal(like)} style={{ padding: "6px 14px", borderRadius: 10, fontSize: 12, fontWeight: 700, fontFamily: FONT, background: C.primary, color: "white", border: "none", cursor: "pointer" }}>
                         Reveal ({revealsLeft} left)
                       </button>
+                    ) : !offersPlus ? (
+                      <span style={{ fontSize: 13, color: C.sub, fontFamily: FONT }}>You get a new reveal every week</span>
                     ) : (
                       <button onClick={() => { track("upgrade_tapped", { source: "sparks_locked" }); dispatch({ type: "SET_TAB", payload: "profile" }); }}
                         style={{ padding: "6px 14px", borderRadius: 10, fontSize: 12, fontWeight: 700, fontFamily: FONT, background: C.primarySoft, color: C.primary, border: `1px solid #EFE3C4`, cursor: "pointer" }}>

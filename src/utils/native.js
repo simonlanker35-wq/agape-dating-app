@@ -4,6 +4,10 @@ import { Capacitor } from "@capacitor/core";
 export const isNative = Capacitor.isNativePlatform();
 export const nativePlatform = Capacitor.getPlatform(); // "ios" | "android" | "web"
 
+// Google Play only allows its own billing for digital subscriptions. Until that is built in, the Android
+// app sells nothing: no prices, no upgrade buttons, no way into the Stripe checkout.
+export const offersPlus = nativePlatform !== "android";
+
 // Links that leave the app (email confirmation, password reset) must point at the website:
 // inside the app the page's own origin is capacitor://localhost or https://localhost.
 const WEB_ORIGIN = "https://agape-dating-app-frontend.onrender.com";

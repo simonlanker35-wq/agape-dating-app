@@ -32,7 +32,7 @@ export default function FilterSheet({ filters, onApply, onClose }) {
   const [popup, setPopup] = useState(null);
 
   const toggleDenom = (d) => {
-    track("filter_denomination_toggled", { denomination: d });
+    track("filter_denomination_toggled");
     setDenominations((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]));
   };
 
@@ -48,7 +48,7 @@ export default function FilterSheet({ filters, onApply, onClose }) {
   };
 
   const handleApply = () => {
-    track("filter_applied", { maxAge, maxDistance, denominations, details: Object.keys(details) });
+    track("filter_applied", { maxAge, maxDistance, denominationCount: denominations.length, details: Object.keys(details) });
     const lo = Math.min(minAge, maxAge), hi = Math.max(minAge, maxAge);
     onApply({ minAge: lo, maxAge: hi, maxDistance, denominations, details });
     onClose();
