@@ -9,6 +9,9 @@ import { compressPhoto, sendTestPush, getPhotoOriginals, savePhotoOriginals, dow
 import { PROMPT_CATEGORIES, TRAITS_POOL, LOOKING_FOR_POOL, DETAIL_FIELDS } from "../data/profiles";
 import { SHADOW, SHADOW_BTN } from "../styles/ui";
 
+// Most profile photos a member can have (sign-up has the same six slots)
+const MAX_PHOTOS = 6;
+
 // Details editable on the profile page (lifestyle ones are answered in onboarding and required there)
 const DETAIL_ROWS = [
   { label: "Children", keys: ["wantsChildren", "hasChildren"] },
@@ -1295,8 +1298,8 @@ export default function Profile() {
     }
     // Several photos at once: add them centred, as many as there is room for.
     // Each can still be tapped afterwards to crop it.
-    const regularPhotos = photos.slice(0, 4);
-    const room = 4 - regularPhotos.length;
+    const regularPhotos = photos.slice(0, MAX_PHOTOS);
+    const room = MAX_PHOTOS - regularPhotos.length;
     if (room <= 0) return;
     const picked = files.slice(0, room);
     setUploading(true);
@@ -1308,7 +1311,7 @@ export default function Profile() {
         } catch { return null; }
       }))).filter(Boolean);
       if (added.length) {
-        await actions.updateProfile({ photos: [...regularPhotos, ...added.map((a) => a.cropped), ...photos.slice(4)] });
+        await actions.updateProfile({ photos: [...regularPhotos, ...added.map((a) => a.cropped), ...photos.slice(MAX_PHOTOS)] });
         const o = await ensureOriginals();
         const next = [...o];
         next.splice(regularPhotos.length, 0, ...(await Promise.all(added.map((a) => downscaleDataUrl(a.original)))));
@@ -1366,9 +1369,9 @@ export default function Profile() {
           persistOriginals(next);
         }
       } else {
-        const regularPhotos = photos.slice(0, 4);
-        if (regularPhotos.length >= 4) return;
-        const verifiedPhotos = photos.slice(4);
+        const regularPhotos = photos.slice(0, MAX_PHOTOS);
+        if (regularPhotos.length >= MAX_PHOTOS) return;
+        const verifiedPhotos = photos.slice(MAX_PHOTOS);
         await actions.updateProfile({ photos: [...regularPhotos, dataUrl, ...verifiedPhotos] });
         const o = await ensureOriginals();
         const next = [...o];
@@ -1394,7 +1397,7 @@ export default function Profile() {
   const handleCropPointerUp = () => setCropDragging(false);
 
   const handleRemovePhoto = async (idx) => {
-    if (idx >= 4) return;
+    if (idx >= MAX_PHOTOS) return;
     track("photo_removed", { photoIndex: idx });
     const updated = photos.filter((_, i) => i !== idx);
     await actions.updateProfile({ photos: updated });
@@ -1404,7 +1407,7 @@ export default function Profile() {
 
   const handleMovePhoto = async (idx, dir) => {
     const newIdx = idx + dir;
-    if (newIdx < 0 || newIdx >= Math.min(photos.length, 4)) return;
+    if (newIdx < 0 || newIdx >= Math.min(photos.length, MAX_PHOTOS)) return;
     track("photo_moved", { from: idx, to: newIdx });
     const updated = [...photos];
     [updated[idx], updated[newIdx]] = [updated[newIdx], updated[idx]];
@@ -1629,7 +1632,7 @@ export default function Profile() {
           <div ref={photosRef} style={{ borderRadius: 16, padding: 16, background: C.card, border: "none", boxShadow: SHADOW }}>
             <p style={{ fontSize: 10, fontWeight: 600, color: C.primary, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 12 }}>My photos</p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
-              {photos.slice(0, 4).map((url, i) => (
+              {photos.slice(0, MAX_PHOTOS).map((url, i) => (
                 <div key={i} style={{ position: "relative", aspectRatio: "3/4", borderRadius: 12, overflow: "hidden", border: i === 0 ? `2px solid ${C.primary}` : `1px solid ${C.border}` }}>
                   <img src={url} alt={`Photo ${i + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} onError={(e) => { e.target.src = initialsAvatar(currentUser.name); }} />
                   {i === 0 && (
@@ -1649,7 +1652,7 @@ export default function Profile() {
                             <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={3}><path d="M15 18l-6-6 6-6" /></svg>
                           </button>
                         )}
-                        {i < Math.min(photos.length, 4) - 1 && (
+                        {i < Math.min(photos.length, MAX_PHOTOS) - 1 && (
                           <button aria-label="Move photo right" onClick={() => handleMovePhoto(i, 1)} style={{ width: 22, height: 22, borderRadius: "50%", background: "rgba(0,0,0,0.6)", color: "white", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
                             <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={3}><path d="M9 18l6-6-6-6" /></svg>
                           </button>
@@ -1667,7 +1670,7 @@ export default function Profile() {
                   )}
                 </div>
               ))}
-              {photos.slice(0, 4).length < 4 && (
+              {photos.slice(0, MAX_PHOTOS).length < MAX_PHOTOS && (
                 <button
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
