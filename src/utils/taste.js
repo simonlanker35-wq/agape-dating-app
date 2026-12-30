@@ -1,11 +1,14 @@
 import { DETAIL_FIELDS } from "../data/profiles";
 
 // Before someone's photos unlock in "Your week", you rate their prompts and the essentials
-// (denomination, church, what they're looking for, children): love it / fine / not for me. Those ratings teach the ranking
+// (denomination, church, what they're looking for, children) on a slider from not for me to love it. Those ratings teach the ranking
 // what you care about, so later weeks lean towards people with more of what you loved.
 // v1 keeps what it learns on the device.
 
-export const RATING = { love: 1, fine: 0.25, no: -1 };
+export const RATING = { love: 1, fine: 0.25, no: -1 }; // older saved ratings
+export const LOVED_AT = 0.6; // from here on the slider counts as "love it"
+// A rating is the slider's value from -1 (not for me) to 1 (love it); older ratings were words
+export const ratingValue = (r) => (typeof r === "number" ? Math.max(-1, Math.min(1, r)) : r in RATING ? RATING[r] : null);
 const MAX_BONUS = 10; // at most this many points up or down on top of the compatibility score
 
 // What to rate on one profile, in the order shown: their prompts, then the essentials —
@@ -35,12 +38,13 @@ export function loadTaste(uid) {
   return { w: {}, n: {}, rated: 0 };
 }
 
-// ratings: { [itemKey]: "love" | "fine" | "no" }
+// ratings: { [itemKey]: slider value -1 … 1 } (older: "love" | "fine" | "no")
 export function learn(uid, ratings) {
   const t = loadTaste(uid);
   for (const [key, r] of Object.entries(ratings || {})) {
-    if (key.startsWith("Prompt:") || !(r in RATING)) continue;
-    t.w[key] = (t.w[key] || 0) + RATING[r];
+    const v = ratingValue(r);
+    if (key.startsWith("Prompt:") || v == null) continue;
+    t.w[key] = (t.w[key] || 0) + v;
     t.n[key] = (t.n[key] || 0) + 1;
   }
   t.rated = (t.rated || 0) + 1;

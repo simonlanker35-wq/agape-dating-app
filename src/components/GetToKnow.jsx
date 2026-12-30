@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, X, Heart, Lock } from "lucide-react";
-import { rateItems } from "../utils/taste";
+import { rateItems, ratingValue, LOVED_AT } from "../utils/taste";
 import AudioPlayer from "./AudioPlayer";
 import PhotoCarousel from "./PhotoCarousel";
 import { SHADOW, SHADOW_BTN } from "../styles/ui";
@@ -10,11 +10,44 @@ const C = { bg: "#FFFFFF", surface: "#F4F2EE", primary: "#B8912A", primarySoft: 
 const FONT = "'Outfit', system-ui, sans-serif";
 const SERIF = "'Lora', Georgia, serif";
 
-const CHOICES = [
-  { id: "no", label: "Not for me" },
-  { id: "fine", label: "Fine" },
-  { id: "love", label: "Love it" },
-];
+// What the slider says at each position (value -1 … 1)
+const verdict = (v) => (v <= -0.6 ? "Not for me" : v < -0.15 ? "Not really" : v <= 0.15 ? "Neutral" : v < LOVED_AT ? "I like it" : "Love it");
+
+// Drag from "Not for me" (left) to "Love it" (right). Arrow keys work too.
+function RateSlider({ value, onChange }) {
+  const track = useRef(null);
+  const set = (clientX) => {
+    const r = track.current.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (clientX - r.left - 22) / (r.width - 44))); // the handle's centre runs 22px inside each end
+    onChange(Math.round((x * 2 - 1) * 100) / 100);
+  };
+  const x = value == null ? 0.5 : (value + 1) / 2;
+  const love = value != null && value >= LOVED_AT;
+  return (
+    <div>
+      <div ref={track} role="slider" tabIndex={0} aria-label="How much do you like this?" aria-valuemin={-100} aria-valuemax={100}
+        aria-valuenow={Math.round((value ?? 0) * 100)} aria-valuetext={value == null ? "Not rated yet" : verdict(value)}
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); set(e.clientX); }}
+        onPointerMove={(e) => { if (e.buttons || e.pointerType === "touch") { if (e.currentTarget.hasPointerCapture(e.pointerId)) set(e.clientX); } }}
+        onKeyDown={(e) => {
+          const step = e.key === "ArrowRight" || e.key === "ArrowUp" ? 0.1 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -0.1 : 0;
+          if (step) { e.preventDefault(); onChange(Math.round(Math.min(1, Math.max(-1, (value ?? 0) + step)) * 100) / 100); }
+        }}
+        style={{ position: "relative", height: 56, touchAction: "none", cursor: "pointer", outline: "none" }}>
+        <div style={{ position: "absolute", left: 22, right: 22, top: 22, height: 12, borderRadius: 6, background: "linear-gradient(90deg, #D9D4CC 0%, #EFE6CF 50%, #B8912A 100%)" }} />
+        <div style={{ position: "absolute", top: 6, left: `calc((100% - 44px) * ${x})`, width: 44, height: 44, borderRadius: 22, background: value == null ? "#fff" : love ? C.primary : "#fff",
+          border: value == null ? `2px dashed ${C.primary}` : `2px solid ${C.primary}`, boxShadow: love ? SHADOW_BTN : SHADOW,
+          display: "flex", alignItems: "center", justifyContent: "center", transition: "background 0.15s" }}>
+          <Heart size={18} color={love ? "#fff" : C.primary} fill={love ? "#fff" : value != null && value > 0.15 ? C.primary : "none"} />
+        </div>
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 700, margin: "2px 0 0" }}>
+        <span style={{ color: C.sub }}>Not for me</span>
+        <span style={{ color: C.primary }}>Love it</span>
+      </div>
+    </div>
+  );
+}
 
 // Personality before photos: rate someone's prompts and the essentials (denomination, church,
 // what they're looking for, children) one by one. Their photos unlock when everything is rated.
@@ -26,14 +59,20 @@ export default function GetToKnow({ profile, initialRatings = null, onRated, onC
   const done = i >= items.length;
   const item = items[i];
 
-  const rate = (r) => {
-    const next = { ...ratings, [item.key]: r };
-    setRatings(next);
-    if (i + 1 >= items.length) onRated?.(next);
+  // the slider's position for this item: what was rated before (when going back), else not moved yet
+  const [draft, setDraft] = useState({});
+  const value = done ? null : (draft[item.key] ?? ratingValue(ratings[item.key]));
+  const setValue = (v) => setDraft((d) => ({ ...d, [item.key]: v }));
+
+  const next = () => {
+    if (value == null) return;
+    const all = { ...ratings, [item.key]: value };
+    setRatings(all);
+    if (i + 1 >= items.length) onRated?.(all);
     setI(i + 1);
   };
 
-  const loved = items.filter((it) => ratings[it.key] === "love");
+  const loved = items.filter((it) => (ratingValue(ratings[it.key]) ?? -1) >= LOVED_AT);
 
   return createPortal(
     <div style={{ position: "fixed", inset: 0, maxWidth: 430, margin: "0 auto", zIndex: 800, background: done ? C.bg : C.primarySoft, display: "flex", flexDirection: "column", fontFamily: FONT }}>
@@ -71,15 +110,17 @@ export default function GetToKnow({ profile, initialRatings = null, onRated, onC
             </p>
           </div>
 
-          <div style={{ display: "flex", gap: 8, padding: "12px 16px max(20px, env(safe-area-inset-bottom, 20px))" }}>
-            {CHOICES.map((c) => (
-              <button key={c.id} onClick={() => rate(c.id)}
-                style={{ flex: c.id === "love" ? 1.3 : 1, padding: "18px 0", borderRadius: 16, border: "none", cursor: "pointer", fontSize: 16, fontWeight: 700, fontFamily: FONT,
-                  background: c.id === "love" ? C.primary : "#fff", color: c.id === "love" ? "#fff" : c.id === "no" ? C.sub : C.text,
-                  boxShadow: c.id === "love" ? SHADOW_BTN : SHADOW, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
-                {c.id === "love" && <Heart size={17} fill="#fff" />}{c.label}
-              </button>
-            ))}
+          <div style={{ padding: "8px 16px max(20px, env(safe-area-inset-bottom, 20px))" }}>
+            <p style={{ textAlign: "center", fontSize: 17, fontWeight: 700, color: value == null ? C.sub : C.text, margin: "0 0 4px", minHeight: 24 }}>
+              {value == null ? "Drag to rate" : verdict(value)}
+            </p>
+            <RateSlider value={value} onChange={setValue} />
+            <button onClick={next} disabled={value == null}
+              style={{ width: "100%", marginTop: 14, padding: "18px 0", borderRadius: 16, border: "none", fontSize: 17, fontWeight: 700, fontFamily: FONT,
+                cursor: value == null ? "default" : "pointer", background: value == null ? C.border : C.primary, color: value == null ? C.sub : "#fff",
+                boxShadow: value == null ? "none" : SHADOW_BTN, transition: "background 0.15s" }}>
+              {i + 1 >= items.length ? "Unlock photos" : "Next"}
+            </button>
           </div>
         </>
       ) : (

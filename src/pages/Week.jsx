@@ -8,7 +8,7 @@ import { loadWeek, saveWeek, needsNewRound, buildRound, slotState, ymd, parseYmd
 import ProfileSheet from "../components/ProfileSheet";
 import LikeComposer from "../components/LikeComposer";
 import GetToKnow from "../components/GetToKnow";
-import { loadTaste, learn, tasteBonus, rateItems } from "../utils/taste";
+import { loadTaste, learn, tasteBonus, rateItems, ratingValue, LOVED_AT } from "../utils/taste";
 import FilterSheet from "../components/FilterSheet";
 import ReportSheet from "../components/ReportSheet";
 import VerifiedBadge from "../components/VerifiedBadge";
@@ -100,7 +100,7 @@ export default function Week() {
   const onRated = (ratings) => {
     patch(openId, { ratings });
     setTaste(learn(uid, ratings));
-    track("week_rated", { items: Object.keys(ratings).length, loved: Object.values(ratings).filter((r) => r === "love").length });
+    track("week_rated", { items: Object.keys(ratings).length, loved: Object.values(ratings).filter((r) => (ratingValue(r) ?? -1) >= LOVED_AT).length });
   };
 
   const slots = needsNewRound(data, today) ? [] : (data.round?.slots || []);
