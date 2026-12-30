@@ -10,7 +10,7 @@ import { SHADOW_BTN } from "../styles/ui";
 const POSE_FOR_TITLE = {
   "How well you match": "curious", "Like": "love", "Send a Dove": "fly", "Like a prompt": "sprig", "Not for you?": "sleepy",
   "Safety": "angry", "Safety options": "angry", "Filters": "curious", "Plan a date": "sprig", "Time left": "curious", "Send a rose": "love", "Video call": "lookback",
-  "Chosen": "sprig", "Sparks": "love", "Messages": "curious", "Meet Christian friends": "lookback", "Waves": "love", "Friends": "fly", "Community": "sprig",
+  "Chosen": "sprig", "Your week": "sprig", "Sparks": "love", "Messages": "curious", "Meet Christian friends": "lookback", "Waves": "love", "Friends": "fly", "Community": "sprig",
 };
 
 const FONT = "'Outfit', system-ui, sans-serif";
@@ -34,6 +34,9 @@ const TOURS = {
     { selector: 'button[aria-label="Plan a date"]', for: "male", title: "Plan a date", text: "Pick what and where. She then says which hours she's free and you choose one of them. You have 5 days after the first message." },
     { selector: 'button[aria-label="Send a rose"]', for: "female", title: "Send a rose", text: "Tell him you'd love to go on a date — it gives him 36 extra hours to plan one." },
     { selector: 'button[aria-label="Video call"]', title: "Video call", text: "Rather meet on a call first? Schedule one here — the planning clock pauses until after the call." },
+  ],
+  week: [
+    { full: true, title: "Your week", text: "No endless feed here. Every week you get three people, one a day, chosen for you on faith, values and what you both want. Get to know today's person first: rate their answers, values and interests — love it, fine or not for me. Then their photos unlock and you can reach out, but only on their day. Your ratings teach Agape what you're looking for. Sunday is a day of rest." },
   ],
   standouts: [
     { full: true, title: "Chosen", text: "Every Wednesday we pick the three people who match you best on faith, what you both want, lifestyle and shared interests. Open each one, then pick one and send them a Dove, with your picks and a comment." },

@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect } from "react";
-import {  } from "../styles/ui";
 
 export default function LocationPicker({ value, onChange, onSelect, placeholder = "Search city...", className = "", style = {}, inputStyle = {}, dropdownStyle = {}, itemStyle = {} }) {
   const [query, setQuery] = useState(value || "");

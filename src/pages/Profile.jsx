@@ -671,7 +671,7 @@ function SettingsScreen({ onBack, initialSection = null }) {
               <div>
                 <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: C.sub, padding: "0 4px", marginBottom: 8 }}>Visibility</p>
                 <div style={{ borderRadius: 16, overflow: "hidden", background: C.card }}>
-                  <SettingsRow icon={I.pause} label="Pause my profile" sub={paused ? "Hidden from Seek and Chosen. Your matches can still write to you." : "Hide me from Seek and Chosen for a while"} toggle={{ on: paused, onToggle: () => setPaused(!paused) }} />
+                  <SettingsRow icon={I.pause} label="Pause my profile" sub={paused ? "Hidden from other people's weeks and Seek. Your matches can still write to you." : "Hide me from Seek and Chosen for a while"} toggle={{ on: paused, onToggle: () => setPaused(!paused) }} />
 
                 </div>
                 {pauseMsg && <p style={{ fontSize: 12, color: "#DC2626", padding: "8px 4px 0" }}>{pauseMsg}</p>}

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { checkForUpdate } from "../services/version";
 import { track } from "../services/posthog";
-import {  } from "../styles/ui";
 
 const FONT = "'Outfit', system-ui, sans-serif";
 const CHECK_EVERY = 5 * 60 * 1000;      // while the app is open

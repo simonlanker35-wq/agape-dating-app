@@ -1,7 +1,6 @@
 import { Calendar, Clock, Flower2, Video } from "lucide-react";
 import Sheet from "./Sheet";
 import { FIVE_DAYS, NUDGE_BONUS } from "../utils/deadline";
-import {  } from "../styles/ui";
 
 const C = { primary: "#B8912A", soft: "#FBF5E6", text: "#1A1612", sub: "#6F6A62", border: "#E8E4DF", card: "#FAFAF8" };
 

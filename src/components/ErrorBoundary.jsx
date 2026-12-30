@@ -1,6 +1,5 @@
 import { Component } from "react";
 import { track } from "../services/posthog";
-import {  } from "../styles/ui";
 
 const FONT = "'Outfit', system-ui, sans-serif";
 const SERIF = "'Lora', Georgia, serif";

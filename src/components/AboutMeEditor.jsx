@@ -2,7 +2,6 @@ import { useState } from "react";
 import Sheet from "./Sheet";
 import { ABOUT_MAX } from "./AboutMe";
 import { track } from "../services/posthog";
-import {  } from "../styles/ui";
 
 // Write or change the "About me" text from the profile. Saving an empty text removes it.
 export default function AboutMeEditor({ value, onSave, onClose }) {

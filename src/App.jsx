@@ -10,6 +10,7 @@ import Discover from "./pages/Discover";
 import LikesYou from "./pages/LikesYou";
 import Matches from "./pages/Matches";
 import Standouts from "./pages/Standouts";
+import Week from "./pages/Week";
 import Profile from "./pages/Profile";
 import Community from "./pages/Community";
 import PasswordInput from "./components/PasswordInput";
@@ -161,20 +162,21 @@ function AppContent() {
 
   const renderPage = () => {
     switch (state.activeTab) {
+      // Dating: the weekly lineup replaces the Seek feed and Chosen. Friends keep Seek.
       case "discover":
-        return <Discover />;
+        return state.mode === "friends" ? <Discover /> : <Week />;
       case "likes":
         return <LikesYou />;
       case "matches":
         return <Matches />;
       case "standouts":
-        return <Standouts />;
+        return state.mode === "friends" ? <Discover /> : <Week />;
       case "community":
         return <Community />;
       case "profile":
         return <Profile />;
       default:
-        return <Discover />;
+        return state.mode === "friends" ? <Discover /> : <Week />;
     }
   };
 
@@ -186,7 +188,7 @@ function AppContent() {
       </main>
       <Navigation />
       <ModeSwitch />
-      <TutorialOverlay screen={state.mode === "friends" && ["discover", "likes", "matches", "community"].includes(state.activeTab) ? `${state.activeTab}-friends` : state.activeTab} />
+      <TutorialOverlay screen={state.mode === "friends" && ["discover", "likes", "matches", "community"].includes(state.activeTab) ? `${state.activeTab}-friends` : ["discover", "standouts"].includes(state.activeTab) ? "week" : state.activeTab} />
       <RecoveryModal />
       <MatchAlert />
       <RoseAlert />

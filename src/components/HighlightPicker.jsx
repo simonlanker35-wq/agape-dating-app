@@ -1,6 +1,5 @@
 import { Check } from "lucide-react";
 import { highlightGroups, HIGHLIGHTS_MAX } from "../utils/highlights";
-import {  } from "../styles/ui";
 
 const C = { surface: "#F4F2EE", primary: "#B8912A", primarySoft: "#FBF5E6", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF" };
 const FONT = "'Outfit', system-ui, sans-serif";

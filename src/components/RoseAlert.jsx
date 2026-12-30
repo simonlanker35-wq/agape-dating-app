@@ -2,7 +2,6 @@ import { Flower2 } from "lucide-react";
 import { initialsAvatar } from "../utils/avatar";
 import { useApp } from "../context/AppContext";
 import { track } from "../services/posthog";
-import {  } from "../styles/ui";
 
 const FONT = "'Outfit', system-ui, sans-serif";
 const SERIF = "'Lora', Georgia, serif";

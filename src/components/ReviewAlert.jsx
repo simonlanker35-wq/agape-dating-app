@@ -1,7 +1,6 @@
 import { Check, X } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { track } from "../services/posthog";
-import {  } from "../styles/ui";
 
 const FONT = "'Outfit', system-ui, sans-serif";
 const SERIF = "'Lora', Georgia, serif";

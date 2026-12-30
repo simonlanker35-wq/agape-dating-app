@@ -4,7 +4,6 @@ import { ChevronLeft, X } from "lucide-react";
 import DoveIcon from "./DoveIcon";
 import HighlightPicker from "./HighlightPicker";
 import { highlightsNeeded, wordCount, COMMENT_MIN_WORDS, HIGHLIGHTS_MAX } from "../utils/highlights";
-import {  } from "../styles/ui";
 
 const C = { bg: "#FFFFFF", surface: "#F4F2EE", primary: "#B8912A", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF" };
 const FONT = "'Outfit', system-ui, sans-serif";
@@ -13,10 +12,11 @@ const SERIF = "'Lora', Georgia, serif";
 // A dating like is always sent with picks and a comment:
 // step 1, pick 3 to 5 things you like about them; step 2, write at least 3 words.
 // dove: start as a Dove. doveLocked: always a Dove (Chosen). dovesLeft: offer switching to a Dove.
-export default function LikeComposer({ profile, target = { type: "profile", index: 0 }, dove = false, doveLocked = false, dovesLeft = 0, onSend, onClose }) {
+// initialPicks: chips to start with already picked (e.g. what you loved in "Get to know")
+export default function LikeComposer({ profile, target = { type: "profile", index: 0 }, dove = false, doveLocked = false, dovesLeft = 0, initialPicks = [], onSend, onClose }) {
   const needed = highlightsNeeded(profile);
   const [step, setStep] = useState(needed > 0 ? 1 : 2);
-  const [picks, setPicks] = useState([]);
+  const [picks, setPicks] = useState(() => initialPicks.slice(0, HIGHLIGHTS_MAX));
   const [comment, setComment] = useState("");
   const [isDove, setIsDove] = useState(dove || doveLocked);
   const words = wordCount(comment);

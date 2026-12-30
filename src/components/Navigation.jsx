@@ -5,9 +5,9 @@ import DoveIcon from "./DoveIcon";
 import AgapeCross from "./AgapeCross";
 import { track } from "../services/posthog";
 
+// Dating: one weekly lineup instead of a feed (pages/Week.jsx)
 const TABS = [
-  { id: "discover", label: "Seek" },
-  { id: "standouts", label: "Chosen" },
+  { id: "discover", label: "Week", icon: "week" },
   { id: "likes", label: "Sparks" },
   { id: "matches", label: "Messages" },
   { id: "profile", label: "Me" },
@@ -31,6 +31,13 @@ function NavIcon({ id, active }) {
         <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw}>
           <circle cx="12" cy="12" r="10" />
           <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill={active ? "white" : "none"} />
+        </svg>
+      );
+    case "week":
+      return (
+        <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="3" fill={active ? "white" : "none"} />
+          <path d="M16 2v4M8 2v4M3 10h18" stroke={active ? "#B8912A" : color} />
         </svg>
       );
     case "standouts":
@@ -84,7 +91,7 @@ export default function Navigation() {
   return (
     <nav className="bottom-nav">
       <div className="bottom-nav-pill">
-        {(state.mode === "friends" ? FRIEND_TABS : TABS).map(({ id, label }) => {
+        {(state.mode === "friends" ? FRIEND_TABS : TABS).map(({ id, label, icon }) => {
           const count = unreadCount(id);
           const isActive = activeTab === id;
 
@@ -114,7 +121,7 @@ export default function Navigation() {
               onClick={() => { track("tab_viewed", { tab: id }); dispatch({ type: "SET_TAB", payload: id }); }}
             >
               <div className="nav-icon-wrapper">
-                <NavIcon id={id} active={isActive} />
+                <NavIcon id={icon || id} active={isActive} />
                 {count > 0 && <span className="badge">{count}</span>}
               </div>
               <span className="nav-label">{label}</span>
