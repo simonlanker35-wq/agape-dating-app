@@ -1401,8 +1401,8 @@ input[type="range"] {
 }
 
 .photo-overlay-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: rgba(0,0,0,0.32);
   backdrop-filter: blur(10px);
@@ -1771,13 +1771,13 @@ input[type="range"] {
 .filter-popup-done {
   margin-top: 4px;
   width: 100%;
-  padding: 11px;
+  padding: 16px;
   border: none;
-  border-radius: 12px;
+  border-radius: 14px;
   background: #111111;
   color: #fff;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -1798,8 +1798,8 @@ input[type="range"] {
 
 .filter-close-btn,
 .report-close-btn {
-  width: 32px;
-  height: 32px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   background: var(--surface);
   display: flex;
@@ -1813,7 +1813,7 @@ input[type="range"] {
 }
 
 .filter-label {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text);
   margin-bottom: 10px;
@@ -1872,9 +1872,9 @@ input[type="range"] {
 }
 
 .filter-chip {
-  padding: 8px 14px;
-  border-radius: 20px;
-  font-size: 13px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  font-size: 15px;
   font-weight: 500;
   background: var(--surface);
   color: var(--text-muted);
@@ -1931,7 +1931,7 @@ input[type="range"] {
 }
 
 .report-label {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text);
   margin-bottom: 10px;
@@ -1945,9 +1945,9 @@ input[type="range"] {
 }
 
 .report-reason {
-  padding: 14px 16px;
+  padding: 18px 18px;
   border-radius: 12px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   background: var(--surface);
   color: var(--text);
@@ -1994,9 +1994,9 @@ input[type="range"] {
 
 .report-block-btn {
   width: 100%;
-  padding: 14px;
+  padding: 18px;
   border-radius: 14px;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
   background: var(--surface);
   color: #DC2626;

@@ -26,8 +26,8 @@ export default function ProfileSheet({ profile, onClose, actions = [], onReport,
           </button>
           {(onReport || onBlock) && (
             <div style={{ position: "absolute", zIndex: 3, top: "max(40px, calc(env(safe-area-inset-top, 0px) + 28px))", right: 14, display: "flex", gap: 8 }}>
-              {onReport && <button onClick={onReport} aria-label="Report" style={{ width: 38, height: 38, borderRadius: 19, border: "none", background: "rgba(0,0,0,0.45)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Flag size={17} strokeWidth={2} /></button>}
-              {onBlock && <button onClick={onBlock} aria-label="Block" style={{ width: 38, height: 38, borderRadius: 19, border: "none", background: "rgba(0,0,0,0.45)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Ban size={17} strokeWidth={2} /></button>}
+              {onReport && <button onClick={onReport} aria-label="Report" style={{ width: 44, height: 44, borderRadius: 22, border: "none", background: "rgba(0,0,0,0.45)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Flag size={20} strokeWidth={2} /></button>}
+              {onBlock && <button onClick={onBlock} aria-label="Block" style={{ width: 44, height: 44, borderRadius: 22, border: "none", background: "rgba(0,0,0,0.45)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Ban size={20} strokeWidth={2} /></button>}
             </div>
           )}
           <div style={{ position: "absolute", zIndex: 2, left: 18, right: 18, bottom: 16, color: "#fff" }}>

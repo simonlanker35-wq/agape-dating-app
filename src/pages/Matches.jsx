@@ -1182,7 +1182,7 @@ function ChatThread({ match, onBack }) {
   }, [messages, confirmedDate, openInvite, lastCancelled]);
 
   const chip = (extra = {}) => ({
-    display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 13px", borderRadius: 9999, fontSize: 13, fontWeight: 600, fontFamily: FONT,
+    display: "inline-flex", alignItems: "center", gap: 7, padding: "11px 17px", borderRadius: 9999, fontSize: 15, fontWeight: 600, fontFamily: FONT,
     background: C.bg, color: C.text, border: `1px solid ${C.border}`, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0, ...extra,
   });
 
@@ -1252,8 +1252,8 @@ function ChatThread({ match, onBack }) {
               <p style={{ fontSize: 12, color: C.sub, fontFamily: FONT, margin: "2px 0 0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{status}</p>
             </div>
             {!friendChat && <CompatibilityRing profile={profile} size={54} />}
-            <button onClick={() => setShowReportMenu(true)} aria-label="Safety options" style={{ width: 36, height: 36, borderRadius: 18, background: "none", border: "none", cursor: "pointer", color: C.sub, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <Shield size={19} strokeWidth={1.7} />
+            <button onClick={() => setShowReportMenu(true)} aria-label="Safety options" style={{ width: 44, height: 44, borderRadius: 22, background: "none", border: "none", cursor: "pointer", color: C.sub, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Shield size={23} strokeWidth={1.7} />
             </button>
           </div>
         );
@@ -1542,12 +1542,12 @@ function ChatThread({ match, onBack }) {
             <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 8, scrollbarWidth: "none" }}>
               {isMale && !friendChat && !openInvite && !confirmedDate && (
                 <button aria-label="Plan a date" onClick={() => { track("plan_date_tapped"); setShowDateBuilder(true); }} style={chip({ background: C.text, color: "#fff", border: `1px solid ${C.text}` })}>
-                  <Calendar size={14} color="#fff" strokeWidth={1.8} /> {lastCancelled ? "Reschedule" : lastDeclined ? "Plan another date" : "Plan a date"}
+                  <Calendar size={17} color="#fff" strokeWidth={1.8} /> {lastCancelled ? "Reschedule" : lastDeclined ? "Plan another date" : "Plan a date"}
                 </button>
               )}
               {!isMale && !friendChat && !nudgeSent && !openInvite && !confirmedDate && (
                 <button aria-label="Send a rose" onClick={handleNudge} disabled={nudgeSending} style={chip()}>
-                  <Flower2 size={14} color={C.primary} strokeWidth={1.8} /> {nudgeSending ? "Sending…" : "Send a rose"}
+                  <Flower2 size={17} color={C.primary} strokeWidth={1.8} /> {nudgeSending ? "Sending…" : "Send a rose"}
                 </button>
               )}
               {!isMale && !friendChat && nudgeSent && !openInvite && !confirmedDate && (
@@ -1557,12 +1557,12 @@ function ChatThread({ match, onBack }) {
               )}
               {!hasVideoCall && !showVideoCallScheduler && (
                 <button aria-label="Video call" onClick={() => { track("video_call_scheduler_opened"); setShowVideoCallScheduler(true); }} style={chip()}>
-                  <Video size={14} color={C.sub} strokeWidth={1.8} /> Video call
+                  <Video size={18} color={C.sub} strokeWidth={1.8} /> Video call
                 </button>
               )}
               {hasVideoCall && (
                 <button onClick={() => { track("video_call_joined"); window.open(`https://meet.ffmuc.net/agape-${match.id}`, "_blank"); }} style={chip()}>
-                  <Video size={14} color="#15803D" strokeWidth={1.8} /> Join video call
+                  <Video size={18} color="#15803D" strokeWidth={1.8} /> Join video call
                 </button>
               )}
             </div>
@@ -1589,13 +1589,13 @@ function ChatThread({ match, onBack }) {
                   onClick={() => imageInputRef.current?.click()}
                   disabled={!!uploading}
                   aria-label="Send a photo"
-                  style={{ width: 40, height: 40, borderRadius: 20, display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", cursor: "pointer", flexShrink: 0, opacity: uploading === "image" ? 0.5 : 1 }}
+                  style={{ width: 48, height: 48, borderRadius: 24, display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", cursor: "pointer", flexShrink: 0, opacity: uploading === "image" ? 0.5 : 1 }}
                 >
-                  <ImageIcon size={21} color={C.sub} strokeWidth={1.8} />
+                  <ImageIcon size={26} color={C.sub} strokeWidth={1.8} />
                 </button>
                 <input
                   ref={inputRef}
-                  style={{ flex: 1, fontSize: 15, padding: "11px 16px", borderRadius: 22, background: C.bg, border: `1px solid ${C.border}`, outline: "none", color: C.text, fontFamily: FONT, minWidth: 0 }}
+                  style={{ flex: 1, fontSize: 16, padding: "14px 18px", borderRadius: 26, background: C.bg, border: `1px solid ${C.border}`, outline: "none", color: C.text, fontFamily: FONT, minWidth: 0 }}
                   placeholder={uploading === "image" ? "Sending photo…" : replyTo ? "Write a reply" : "Message"}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
@@ -1605,18 +1605,18 @@ function ChatThread({ match, onBack }) {
                   <button
                     onClick={send}
                     aria-label="Send"
-                    style={{ width: 40, height: 40, borderRadius: 20, display: "flex", alignItems: "center", justifyContent: "center", background: C.text, border: "none", cursor: "pointer", flexShrink: 0 }}
+                    style={{ width: 48, height: 48, borderRadius: 24, display: "flex", alignItems: "center", justifyContent: "center", background: C.text, border: "none", cursor: "pointer", flexShrink: 0 }}
                   >
-                    <ArrowUp size={18} color="#fff" strokeWidth={2} />
+                    <ArrowUp size={22} color="#fff" strokeWidth={2} />
                   </button>
                 ) : (
                   <button
                     onClick={() => { if (!isRecordingSupported()) { failMedia("Voice notes aren't supported in this browser."); return; } setRecording(true); }}
                     disabled={!!uploading}
                     aria-label="Record a voice note"
-                    style={{ width: 40, height: 40, borderRadius: 20, display: "flex", alignItems: "center", justifyContent: "center", background: C.surface, border: "none", cursor: "pointer", flexShrink: 0 }}
+                    style={{ width: 48, height: 48, borderRadius: 24, display: "flex", alignItems: "center", justifyContent: "center", background: C.surface, border: "none", cursor: "pointer", flexShrink: 0 }}
                   >
-                    <Mic size={19} color={C.text} strokeWidth={1.8} />
+                    <Mic size={23} color={C.text} strokeWidth={1.8} />
                   </button>
                 )}
               </div>
@@ -1678,17 +1678,17 @@ function ChatThread({ match, onBack }) {
                 <div style={{ width: 36, height: 4, borderRadius: 2, background: C.border, margin: "0 auto 16px" }} />
                 <p style={{ fontSize: 17, fontWeight: 600, color: C.text, fontFamily: SERIF, textAlign: "center", marginBottom: 16 }}>{profile.name}</p>
                 {pickReason ? REPORT_REASONS.map((reason) => (
-                  <button key={reason} onClick={async () => { track("profile_reported", { source: "chat", reason }); try { await actions.reportProfile(profile, reason, "chat"); setReportDone("report"); setPickReason(false); } catch (err) { setMediaError(err.message); closeReportMenu(); } }} style={{ width: "100%", padding: "16px 12px", borderRadius: 12, background: C.surface, border: "none", cursor: "pointer", textAlign: "left", marginBottom: 8, fontSize: 15, fontWeight: 600, fontFamily: FONT, color: C.text }}>{reason}</button>
+                  <button key={reason} onClick={async () => { track("profile_reported", { source: "chat", reason }); try { await actions.reportProfile(profile, reason, "chat"); setReportDone("report"); setPickReason(false); } catch (err) { setMediaError(err.message); closeReportMenu(); } }} style={{ width: "100%", padding: "18px 14px", borderRadius: 12, background: C.surface, border: "none", cursor: "pointer", textAlign: "left", marginBottom: 8, fontSize: 16.5, fontWeight: 600, fontFamily: FONT, color: C.text }}>{reason}</button>
                 )) : [
-                  { icon: <Flag size={18} strokeWidth={1.8} color="#EF4444" />, label: "Report", desc: "Flag inappropriate behaviour", color: "#EF4444", action: () => setPickReason(true) },
-                  { icon: <Ban size={18} strokeWidth={1.8} color="#EF4444" />, label: "Block", desc: "They won't be able to see you", color: "#EF4444", action: async () => { track("profile_blocked", { source: "chat" }); setShowReportMenu(false); setBlockFlash(true); try { await actions.blockProfile(profile); await actions.unmatch(match.id); } catch (err) { console.error("Block failed:", err); } setTimeout(() => { setBlockFlash(false); setShowReportMenu(true); setReportDone("block"); }, 1500); } },
-                  { icon: <UserMinus size={18} strokeWidth={1.8} color={C.text} />, label: "Unmatch", desc: "Remove this match", color: C.text, action: async () => { track("unmatch_from_chat"); try { await actions.unmatch(match.id); } catch (_) {} setReportDone("unmatch"); } },
+                  { icon: <Flag size={22} strokeWidth={1.8} color="#EF4444" />, label: "Report", desc: "Flag inappropriate behaviour", color: "#EF4444", action: () => setPickReason(true) },
+                  { icon: <Ban size={22} strokeWidth={1.8} color="#EF4444" />, label: "Block", desc: "They won't be able to see you", color: "#EF4444", action: async () => { track("profile_blocked", { source: "chat" }); setShowReportMenu(false); setBlockFlash(true); try { await actions.blockProfile(profile); await actions.unmatch(match.id); } catch (err) { console.error("Block failed:", err); } setTimeout(() => { setBlockFlash(false); setShowReportMenu(true); setReportDone("block"); }, 1500); } },
+                  { icon: <UserMinus size={22} strokeWidth={1.8} color={C.text} />, label: "Unmatch", desc: "Remove this match", color: C.text, action: async () => { track("unmatch_from_chat"); try { await actions.unmatch(match.id); } catch (_) {} setReportDone("unmatch"); } },
                 ].map((item) => (
-                  <button key={item.label} onClick={item.action} style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "14px 12px", borderRadius: 12, background: "none", border: "none", cursor: "pointer", textAlign: "left", marginBottom: 4 }}>
-                    <div style={{ width: 40, height: 40, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", background: C.surface, fontSize: 18 }}>{item.icon}</div>
+                  <button key={item.label} onClick={item.action} style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "16px 12px", borderRadius: 12, background: "none", border: "none", cursor: "pointer", textAlign: "left", marginBottom: 4 }}>
+                    <div style={{ width: 48, height: 48, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", background: C.surface, fontSize: 18 }}>{item.icon}</div>
                     <div style={{ flex: 1 }}>
-                      <p style={{ fontSize: 14, fontWeight: 600, color: item.color, margin: 0 }}>{item.label}</p>
-                      <p style={{ fontSize: 12, color: C.sub, marginTop: 2 }}>{item.desc}</p>
+                      <p style={{ fontSize: 17, fontWeight: 600, color: item.color, margin: 0 }}>{item.label}</p>
+                      <p style={{ fontSize: 13.5, color: C.sub, marginTop: 2 }}>{item.desc}</p>
                     </div>
                     <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={C.sub} strokeWidth={2}><polyline points="9 18 15 12 9 6" /></svg>
                   </button>

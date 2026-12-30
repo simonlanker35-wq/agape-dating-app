@@ -56,12 +56,12 @@ export default function ModeSwitch() {
         aria-pressed={on}
         aria-label={locked ? `${label} (not activated)` : label}
         style={{
-          display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 14px", borderRadius: 9999, border: "none", cursor: "pointer",
-          fontFamily: FONT, fontSize: 14, fontWeight: 700, letterSpacing: "0.01em",
+          display: "inline-flex", alignItems: "center", gap: 7, padding: "11px 20px", borderRadius: 9999, border: "none", cursor: "pointer",
+          fontFamily: FONT, fontSize: 16, fontWeight: 700, letterSpacing: "0.01em",
           background: on ? C.primary : "transparent", color, transition: "background 160ms, color 160ms",
         }}
       >
-        <Icon size={14} strokeWidth={2.2} color={color} fill={on && id === "date" ? "#fff" : "none"} />
+        <Icon size={17} strokeWidth={2.2} color={color} fill={on && id === "date" ? "#fff" : "none"} />
         {label}
       </button>
     );
@@ -73,7 +73,7 @@ export default function ModeSwitch() {
 
   return (
     <>
-      <div style={{ position: "fixed", top: "max(10px, env(safe-area-inset-top, 10px))", left: "50%", transform: "translateX(-50%)", zIndex: 150, display: "inline-flex", padding: 3, borderRadius: 9999, background: "rgba(17,17,17,0.9)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", boxShadow: "0 6px 20px rgba(0,0,0,0.25)" }}>
+      <div style={{ position: "fixed", top: "max(10px, env(safe-area-inset-top, 10px))", left: "50%", transform: "translateX(-50%)", zIndex: 150, display: "inline-flex", padding: 4, borderRadius: 9999, background: "rgba(17,17,17,0.9)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", boxShadow: "0 6px 20px rgba(0,0,0,0.25)" }}>
         {seg("date", "Dating", Heart)}
         {seg("friends", "Friends", Users)}
       </div>
