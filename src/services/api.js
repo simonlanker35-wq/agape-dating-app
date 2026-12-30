@@ -446,7 +446,7 @@ export async function getDiscover(mode = "date") {
     return data;
   };
   const [{ data: me, error: meErr }, { data: likedIds, error: likedErr }, skippedIds, { data: myMatches, error: matchErr }] = await Promise.all([
-    supabase.from("profiles").select("gender, filters, location_lat, location_lng").eq("id", user.id).single(),
+    supabase.from("profiles").select("gender, filters, location_lat, location_lng, details").eq("id", user.id).single(),
     supabase.from("likes").select("to_user").eq("from_user", user.id),
     loadSkips(),
     supabase.from("matches").select("user1, user2").or(`user1.eq.${user.id},user2.eq.${user.id}`),
@@ -474,7 +474,8 @@ export async function getDiscover(mode = "date") {
       .eq("is_active", true)
       .gte("age", minAge)
       .lte("age", maxAge)
-      .limit(40);
+      // generous: the distance filter runs after this, and the week ranks everyone who is left
+      .limit(300);
     // Friends are of either gender; dating shows the other gender
     if (!friends) q = q.eq("gender", targetGender);
     if (withIntent) q = q.in("intent", friends ? ["friends", "both"] : ["date", "both"]);
@@ -491,7 +492,9 @@ export async function getDiscover(mode = "date") {
   if (error && /paused/i.test(error.message || "")) ({ data: profiles, error } = await buildQuery(false, true));
   if (error) throw new Error(error.message);
 
-  let filtered = (profiles || []).map(mapProfile);
+  // Test profiles (details.testProfile) are only shown to test accounts (details.tester), never to real members
+  const tester = !!me.details?.tester;
+  let filtered = (profiles || []).filter((p) => tester || !p.details?.testProfile).map(mapProfile);
   const reliability = await getReliability(filtered.map((p) => p.id));
   filtered.forEach((p) => { p.reliability = reliability[p.id] || null; });
   if (myLat && myLng) {
