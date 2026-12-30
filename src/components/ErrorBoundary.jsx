@@ -1,5 +1,6 @@
 import { Component } from "react";
 import { track } from "../services/posthog";
+import {  } from "../styles/ui";
 
 const FONT = "'Outfit', system-ui, sans-serif";
 const SERIF = "'Lora', Georgia, serif";
@@ -41,14 +42,14 @@ export default class ErrorBoundary extends Component {
         </p>
         <button
           onClick={() => window.location.reload()}
-          style={{ width: "100%", maxWidth: 280, padding: "14px", borderRadius: 14, background: "#111111", color: "#fff", border: "none", fontFamily: FONT, fontSize: 15, fontWeight: 700, cursor: "pointer" }}
+          style={{ width: "100%", maxWidth: 280, padding: "16px", borderRadius: 14, background: "#111111", color: "#fff", border: "none", fontFamily: FONT, fontSize: 16, fontWeight: 700, cursor: "pointer" }}
         >
           Reload Agape
         </button>
         {compact && (
           <button
             onClick={this.reset}
-            style={{ marginTop: 6, padding: "12px", background: "none", border: "none", fontFamily: FONT, fontSize: 14, fontWeight: 600, color: "#8C857C", cursor: "pointer" }}
+            style={{ marginTop: 6, padding: "14px", background: "none", border: "none", fontFamily: FONT, fontSize: 15, fontWeight: 600, color: "#8C857C", cursor: "pointer" }}
           >
             Try again
           </button>

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Heart, Users } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { track } from "../services/posthog";
+import { SHADOW } from "../styles/ui";
 
 const FONT = "'Outfit', system-ui, sans-serif";
 const C = { primary: "#B8912A", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF", surface: "#F4F2EE" };
@@ -56,7 +57,7 @@ export default function ModeSwitch() {
         aria-label={locked ? `${label} (not activated)` : label}
         style={{
           display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 14px", borderRadius: 9999, border: "none", cursor: "pointer",
-          fontFamily: FONT, fontSize: 13, fontWeight: 700, letterSpacing: "0.01em",
+          fontFamily: FONT, fontSize: 14, fontWeight: 700, letterSpacing: "0.01em",
           background: on ? C.primary : "transparent", color, transition: "background 160ms, color 160ms",
         }}
       >
@@ -86,7 +87,7 @@ export default function ModeSwitch() {
             <p style={{ fontSize: 14, color: C.sub, margin: "0 0 16px", lineHeight: 1.5 }}>{offer.text}</p>
             {error && <p style={{ fontSize: 12.5, color: "#EF4444", margin: "0 0 10px" }}>{error}</p>}
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => setAsk(null)} disabled={saving} style={{ flex: 1, padding: "12px 0", borderRadius: 12, border: `1px solid ${C.border}`, background: "#fff", color: C.text, fontWeight: 600, fontFamily: FONT, cursor: "pointer" }}>Not now</button>
+              <button onClick={() => setAsk(null)} disabled={saving} style={{ flex: 1, padding: "12px 0", borderRadius: 12, border: "none", background: "#fff", color: C.text, fontWeight: 600, fontFamily: FONT, cursor: "pointer", boxShadow: SHADOW }}>Not now</button>
               <button onClick={activateBoth} disabled={saving} style={{ flex: 1.4, padding: "12px 0", borderRadius: 12, border: "none", background: C.primary, color: "#fff", fontWeight: 700, fontFamily: FONT, cursor: "pointer" }}>{saving ? "Saving…" : "Activate both"}</button>
             </div>
             <p style={{ fontSize: 12, color: C.sub, margin: "12px 0 0", textAlign: "center" }}>You can change this any time under Settings → Here for.</p>

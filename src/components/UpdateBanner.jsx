@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { checkForUpdate } from "../services/version";
 import { track } from "../services/posthog";
+import {  } from "../styles/ui";
 
 const FONT = "'Outfit', system-ui, sans-serif";
 const CHECK_EVERY = 5 * 60 * 1000;      // while the app is open
@@ -57,7 +58,7 @@ export default function UpdateBanner() {
     <div role="status" style={{ position: "fixed", top: "calc(env(safe-area-inset-top, 0px) + 10px)", left: 0, right: 0, zIndex: 9500, display: "flex", justifyContent: "center", padding: "0 16px", pointerEvents: "none" }}>
       <div style={{ pointerEvents: "auto", display: "flex", alignItems: "center", gap: 12, padding: "8px 8px 8px 16px", borderRadius: 999, background: "#111111", boxShadow: "0 8px 24px rgba(0,0,0,0.28)", fontFamily: FONT, maxWidth: 398 }}>
         <span style={{ fontSize: 13.5, fontWeight: 500, color: "#fff" }}>A new version of Agape is ready</span>
-        <button onClick={update} style={{ padding: "8px 16px", borderRadius: 999, background: "#B8912A", color: "#fff", border: "none", fontFamily: FONT, fontSize: 13.5, fontWeight: 700, cursor: "pointer", flexShrink: 0 }}>
+        <button onClick={update} style={{ padding: "10px 16px", borderRadius: 999, background: "#B8912A", color: "#fff", border: "none", fontFamily: FONT, fontSize: 14.5, fontWeight: 700, cursor: "pointer", flexShrink: 0 }}>
           Update
         </button>
       </div>

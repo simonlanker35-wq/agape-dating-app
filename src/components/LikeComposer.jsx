@@ -4,6 +4,7 @@ import { ChevronLeft, X } from "lucide-react";
 import DoveIcon from "./DoveIcon";
 import HighlightPicker from "./HighlightPicker";
 import { highlightsNeeded, wordCount, COMMENT_MIN_WORDS, HIGHLIGHTS_MAX } from "../utils/highlights";
+import {  } from "../styles/ui";
 
 const C = { bg: "#FFFFFF", surface: "#F4F2EE", primary: "#B8912A", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF" };
 const FONT = "'Outfit', system-ui, sans-serif";
@@ -52,7 +53,7 @@ export default function LikeComposer({ profile, target = { type: "profile", inde
             </div>
             <div style={{ padding: "12px 20px max(20px, env(safe-area-inset-bottom, 20px))", borderTop: `1px solid ${C.border}` }}>
               <button onClick={() => setStep(2)} disabled={!canNext}
-                style={{ width: "100%", padding: 15, borderRadius: 14, border: "none", background: canNext ? C.primary : C.border, color: "#fff", fontSize: 15, fontWeight: 700, fontFamily: FONT, cursor: canNext ? "pointer" : "default" }}>
+                style={{ width: "100%", padding: 17, borderRadius: 14, border: "none", background: canNext ? C.primary : C.border, color: "#fff", fontSize: 16, fontWeight: 700, fontFamily: FONT, cursor: canNext ? "pointer" : "default" }}>
                 {canNext ? "Next" : `Pick ${needed - picks.length} more`}
               </button>
             </div>
@@ -79,7 +80,7 @@ export default function LikeComposer({ profile, target = { type: "profile", inde
               {words >= COMMENT_MIN_WORDS ? "Ready to send" : `${COMMENT_MIN_WORDS - words} more word${COMMENT_MIN_WORDS - words === 1 ? "" : "s"}`}
             </p>
             <button onClick={send} disabled={!canSend}
-              style={{ width: "100%", padding: 15, borderRadius: 14, border: "none", background: canSend ? C.primary : C.border, color: "#fff", fontSize: 15, fontWeight: 700, fontFamily: FONT, cursor: canSend ? "pointer" : "default", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+              style={{ width: "100%", padding: 17, borderRadius: 14, border: "none", background: canSend ? C.primary : C.border, color: "#fff", fontSize: 16, fontWeight: 700, fontFamily: FONT, cursor: canSend ? "pointer" : "default", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
               {isDove && <DoveIcon size={17} strokeWidth={2.2} />}
               Send {isDove ? "Dove" : "like"}
             </button>

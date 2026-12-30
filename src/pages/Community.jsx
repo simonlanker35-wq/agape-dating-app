@@ -10,6 +10,7 @@ import VerifiedBadge from "../components/VerifiedBadge";
 import ProfileSheet from "../components/ProfileSheet";
 import ReportSheet from "../components/ReportSheet";
 import Pip from "../components/Pip";
+import { SHADOW } from "../styles/ui";
 
 function Toast({ text }) {
   return (
@@ -252,7 +253,7 @@ function PostView({ postId, initial, onBack, onChanged }) {
             <p style={{ fontSize: 17, fontWeight: 700, color: C.text, fontFamily: FONT, margin: "0 0 6px" }}>Delete this post?</p>
             <p style={{ fontSize: 13.5, color: C.sub, fontFamily: FONT, margin: "0 0 16px" }}>The replies go with it. This cannot be undone.</p>
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => setConfirmDelete(false)} style={{ flex: 1, padding: "12px 0", borderRadius: 12, border: `1px solid ${C.border}`, background: C.bg, color: C.text, fontWeight: 600, fontFamily: FONT, cursor: "pointer" }}>Keep</button>
+              <button onClick={() => setConfirmDelete(false)} style={{ flex: 1, padding: "12px 0", borderRadius: 12, border: "none", background: C.bg, color: C.text, fontWeight: 600, fontFamily: FONT, cursor: "pointer", boxShadow: SHADOW }}>Keep</button>
               <button onClick={removePost} style={{ flex: 1, padding: "12px 0", borderRadius: 12, border: "none", background: "#B91C1C", color: "#fff", fontWeight: 700, fontFamily: FONT, cursor: "pointer" }}>Delete</button>
             </div>
           </div>
@@ -353,7 +354,7 @@ export default function Community() {
           <p style={{ color: C.sub, fontSize: 13, marginTop: 4, fontFamily: FONT }}>Prayer, questions, meetups — for everyone here for friendship</p>
           <button onClick={() => setPointsInfo(true)} style={{ marginTop: 6, display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px", borderRadius: 9999, border: `1px solid ${C.border}`, background: C.primarySoft, color: C.primary, fontSize: 12, fontWeight: 700, fontFamily: FONT, cursor: "pointer" }}>✦ {state.currentUser?.points || 0} points · how?</button>
         </div>
-        <button onClick={() => load()} aria-label="Refresh" style={{ width: 36, height: 36, borderRadius: 18, border: `1px solid ${C.border}`, background: C.bg, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: C.sub, flexShrink: 0 }}><RefreshCw size={16} /></button>
+        <button onClick={() => load()} aria-label="Refresh" style={{ width: 36, height: 36, borderRadius: 18, border: "none", background: C.bg, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: C.sub, flexShrink: 0, boxShadow: SHADOW }}><RefreshCw size={16} /></button>
       </div>
       <div style={{ display: "flex", gap: 6, overflowX: "auto", scrollbarWidth: "none", padding: "6px 20px 10px", flexShrink: 0 }}>
         {CATEGORIES.map((c) => <button key={c.id} onClick={() => setCategory(c.id)} style={pill(category === c.id)}>{c.label}</button>)}
@@ -376,7 +377,7 @@ export default function Community() {
           </div>
         ) : (
           posts.map((p) => (
-            <button key={p.id} onClick={() => { track("community_post_opened"); setOpen(p.id); }} style={{ display: "block", width: "100%", textAlign: "left", background: C.card, border: `1px solid ${C.border}`, borderRadius: 18, padding: "14px 14px 12px", marginBottom: 10, cursor: "pointer" }}>
+            <button key={p.id} onClick={() => { track("community_post_opened"); setOpen(p.id); }} style={{ display: "block", width: "100%", textAlign: "left", background: C.card, border: "none", borderRadius: 18, padding: "14px 14px 12px", marginBottom: 10, cursor: "pointer", boxShadow: SHADOW }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
                 <span onClick={(e) => { if (p.author?.id !== myId) { e.stopPropagation(); track("community_profile_opened"); setListProfile(p.author); } }} style={{ display: "contents" }}>
                   <Avatar profile={p.author} size={32} />

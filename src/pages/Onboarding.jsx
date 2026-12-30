@@ -13,6 +13,8 @@ import { ABOUT_MAX } from "../components/AboutMe";
 import { downscaleDataUrl, savePhotoOriginals } from "../services/api";
 import { track } from "../services/posthog";
 import { nativePlatform } from "../utils/native";
+import { readFileAsDataUrl, coverCrop } from "../utils/photoCrop";
+import { SHADOW_BTN } from "../styles/ui";
 
 const STEPS = [
   "welcome",
@@ -159,7 +161,7 @@ const BigBtn = ({ onClick, disabled, children, style }) => (
     onClick={onClick}
     disabled={disabled}
     style={{
-      width: "100%", padding: "16px", background: S.primary, color: "#000", borderRadius: 999,
+      width: "100%", padding: "18px", background: S.primary, color: "#000", borderRadius: 999,
       fontSize: 16, fontWeight: 700, border: "none", cursor: disabled ? "not-allowed" : "pointer",
       opacity: disabled ? 0.4 : 1, marginTop: "auto", letterSpacing: 0.2,
       fontFamily: "'Outfit', system-ui, sans-serif", ...style,
@@ -463,13 +465,35 @@ export default function Onboarding() {
     img.src = src;
   };
 
-  const handlePhotoUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file || photoSlotIndex === null) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => startCrop(ev.target.result);
-    reader.readAsDataURL(file);
+  const handlePhotoUpload = async (e) => {
+    const files = [...(e.target.files || [])];
     e.target.value = "";
+    if (!files.length || photoSlotIndex === null) return;
+    if (files.length === 1) {
+      startCrop(await readFileAsDataUrl(files[0]));
+      return;
+    }
+    // Several photos at once: fill the tapped slot, then the next empty ones, centred.
+    // Each can still be tapped afterwards to crop & scale it.
+    const slots = [photoSlotIndex, ...form.photos.map((p, i) => (p ? null : i)).filter((i) => i !== null && i !== photoSlotIndex)];
+    const picked = files.slice(0, slots.length);
+    const added = await Promise.all(picked.map(async (file) => {
+      try {
+        const original = await readFileAsDataUrl(file);
+        return { original, cropped: await coverCrop(original, S.bg) };
+      } catch { return null; }
+    }));
+    setForm((f) => {
+      const photos = [...f.photos];
+      const photoOriginals = [...f.photoOriginals];
+      added.forEach((a, k) => {
+        if (!a) return;
+        photos[slots[k]] = a.cropped;
+        photoOriginals[slots[k]] = a.original;
+      });
+      return { ...f, photos, photoOriginals };
+    });
+    track("photos_added_multiple", { count: added.filter(Boolean).length, skipped: files.length - picked.length });
   };
 
   const openCropForExisting = (index) => {
@@ -784,7 +808,7 @@ export default function Onboarding() {
             <button
               key={m} role="tab" aria-selected={loginMethod === m}
               onClick={() => chooseLoginMethod(m)}
-              style={{ flex: 1, padding: "10px 0", borderRadius: 9, border: "none", cursor: "pointer", fontSize: 15, fontWeight: 700, fontFamily: "'Outfit', system-ui, sans-serif", background: loginMethod === m ? S.primary : "transparent", color: loginMethod === m ? "#1A1612" : S.sub }}
+              style={{ flex: 1, padding: "12px 0", borderRadius: 9, border: "none", cursor: "pointer", fontSize: 16, fontWeight: 700, fontFamily: "'Outfit', system-ui, sans-serif", background: loginMethod === m ? S.primary : "transparent", color: loginMethod === m ? "#1A1612" : S.sub }}
             >{label}</button>
           ))}
         </div>
@@ -904,13 +928,13 @@ export default function Onboarding() {
               <button
                 onClick={handleResetSendOtp}
                 disabled={submitting || resendWait > 0}
-                style={{ width: "100%", marginTop: 14, padding: "12px 0", background: "none", border: "none", color: resendWait > 0 ? S.sub : S.primary, fontSize: 14, fontWeight: 600, cursor: resendWait > 0 ? "default" : "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}
+                style={{ width: "100%", marginTop: 14, padding: "14px 0", background: "none", border: "none", color: resendWait > 0 ? S.sub : S.primary, fontSize: 15, fontWeight: 600, cursor: resendWait > 0 ? "default" : "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}
               >
                 {submitting ? "Sending…" : resendWait > 0 ? `Send again in ${resendWait}s` : "Nothing arrived? Send again"}
               </button>
               <button
                 onClick={() => { setResetPhone(""); setResetError(""); setResetStep("phone"); }}
-                style={{ width: "100%", padding: "8px 0", background: "none", border: "none", color: S.sub, fontSize: 13.5, fontWeight: 500, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}
+                style={{ width: "100%", padding: "10px 0", background: "none", border: "none", color: S.sub, fontSize: 14.5, fontWeight: 500, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}
               >
                 Signed up with your phone number? Get a code by SMS instead
               </button>
@@ -997,11 +1021,11 @@ export default function Onboarding() {
         </div>
         <div style={{ padding: "0 28px 56px", width: "100%" }}>
           <div style={{ height: 1, background: "linear-gradient(to right, transparent, #B8912A, transparent)", marginBottom: 32 }} />
-          <button onClick={() => { track("welcome_phone_tapped"); goNext(); }} style={{ width: "100%", padding: 14, background: "#B8912A", color: "#fff", borderRadius: 999, fontSize: 15, fontWeight: 700, border: "none", cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif", marginBottom: 10 }}>
+          <button onClick={() => { track("welcome_phone_tapped"); goNext(); }} style={{ width: "100%", padding: 16, background: "#B8912A", color: "#fff", borderRadius: 999, fontSize: 16, fontWeight: 700, border: "none", cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif", marginBottom: 10 }}>
             Continue with phone
           </button>
           <ProviderButtons onGoogle={() => startProvider("google")} onApple={() => startProvider("apple")} />
-          <button onClick={() => { track("welcome_email_tapped"); setEmailSignup({ email: "", password: "", confirm: "", error: "", checkInbox: false }); setMode("emailSignup"); }} style={{ width: "100%", marginTop: 10, padding: 14, background: "transparent", color: "#1A1612", border: "1.5px solid #D4C9B8", borderRadius: 999, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}>
+          <button onClick={() => { track("welcome_email_tapped"); setEmailSignup({ email: "", password: "", confirm: "", error: "", checkInbox: false }); setMode("emailSignup"); }} style={{ width: "100%", marginTop: 10, padding: 16, background: "transparent", color: "#1A1612", border: "1.5px solid #D4C9B8", borderRadius: 999, fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}>
             Continue with email
           </button>
           {loginError && <p style={{ fontSize: 13, color: "#e53e3e", marginTop: 10, textAlign: "center" }}>{loginError}</p>}
@@ -1061,7 +1085,7 @@ export default function Onboarding() {
               <button
                 key={c.code}
                 onClick={() => { setCountryCode(c.code); setShowCountryPicker(false); }}
-                style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", background: countryCode === c.code ? S.primarySoft : "transparent", border: "none", borderBottom: `1px solid ${S.border}`, color: S.text, fontSize: 15, cursor: "pointer", textAlign: "left", fontFamily: "'Outfit', system-ui, sans-serif" }}
+                style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", background: countryCode === c.code ? S.primarySoft : "transparent", border: "none", borderBottom: `1px solid ${S.border}`, color: S.text, fontSize: 16, cursor: "pointer", textAlign: "left", fontFamily: "'Outfit', system-ui, sans-serif" }}
               >
                 <span style={{ fontSize: 20 }}>{c.flag}</span>
                 <span style={{ flex: 1 }}>{c.name}</span>
@@ -1217,10 +1241,10 @@ export default function Onboarding() {
             <div style={{ background: S.card, borderRadius: 20, padding: 24, width: "100%", maxWidth: 400 }}>
               <h3 style={{ color: S.text, fontSize: 20, fontWeight: 700, textAlign: "center", marginBottom: 8 }}>Is {form.name} your name?</h3>
               <p style={{ color: S.sub, fontSize: 14, textAlign: "center", marginBottom: 20 }}>You won't be able to change it later</p>
-              <button onClick={() => { setShowNameConfirm(false); goNext(); }} style={{ width: "100%", padding: 14, background: S.primary, color: "#000", borderRadius: 999, fontSize: 16, fontWeight: 700, border: "none", cursor: "pointer", marginBottom: 10, fontFamily: "'Outfit', system-ui, sans-serif" }}>
+              <button onClick={() => { setShowNameConfirm(false); goNext(); }} style={{ width: "100%", padding: 16, background: S.primary, color: "#000", borderRadius: 999, fontSize: 16, fontWeight: 700, border: "none", cursor: "pointer", marginBottom: 10, fontFamily: "'Outfit', system-ui, sans-serif", boxShadow: SHADOW_BTN }}>
                 Yes, that's my name
               </button>
-              <button onClick={() => setShowNameConfirm(false)} style={{ width: "100%", padding: 14, background: "transparent", color: S.sub, borderRadius: 999, fontSize: 16, fontWeight: 600, border: `1.5px solid ${S.border}`, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}>
+              <button onClick={() => setShowNameConfirm(false)} style={{ width: "100%", padding: 16, background: "transparent", color: S.sub, borderRadius: 999, fontSize: 16, fontWeight: 600, border: `1.5px solid ${S.border}`, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}>
                 Edit name
               </button>
             </div>
@@ -1360,7 +1384,7 @@ export default function Onboarding() {
                 selectDenomination(d);
               }}
               style={{
-                padding: "16px 20px", background: form.denomination === d ? S.primarySoft : S.surface,
+                padding: "18px 20px", background: form.denomination === d ? S.primarySoft : S.surface,
                 border: `2px solid ${form.denomination === d ? S.primary : S.border}`, borderRadius: 12,
                 fontSize: 16, fontWeight: 500, color: S.text, cursor: "pointer", textAlign: "left",
                 display: "flex", alignItems: "center", gap: 12,
@@ -1508,7 +1532,7 @@ export default function Onboarding() {
               key={trait}
               onClick={() => toggleTrait(trait, "whoAreYou")}
               style={{
-                padding: "12px 18px", borderRadius: 999, fontSize: 15, fontWeight: 500, minHeight: 44, lineHeight: 1.2,
+                padding: "14px 18px", borderRadius: 999, fontSize: 16, fontWeight: 500, minHeight: 44, lineHeight: 1.2,
                 border: `1.5px solid ${form.whoAreYou.includes(trait) ? S.primary : S.border}`,
                 background: form.whoAreYou.includes(trait) ? S.primary : "transparent",
                 color: form.whoAreYou.includes(trait) ? "#000" : S.text,
@@ -1537,7 +1561,7 @@ export default function Onboarding() {
               key={trait}
               onClick={() => toggleTrait(trait, "traits")}
               style={{
-                padding: "12px 18px", borderRadius: 999, fontSize: 15, fontWeight: 500, minHeight: 44, lineHeight: 1.2,
+                padding: "14px 18px", borderRadius: 999, fontSize: 16, fontWeight: 500, minHeight: 44, lineHeight: 1.2,
                 border: `1.5px solid ${form.traits.includes(trait) ? S.primary : S.border}`,
                 background: form.traits.includes(trait) ? S.primary : "transparent",
                 color: form.traits.includes(trait) ? "#000" : S.text,
@@ -1559,8 +1583,8 @@ export default function Onboarding() {
     return (
       <Wrap {...wrapProps}>
         <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 4, fontFamily: "'Outfit', system-ui, sans-serif" }}>Add photos</h2>
-        <p style={{ color: S.sub, fontSize: 14, marginBottom: 20 }}>Add at least 1 photo to continue</p>
-        <input type="file" accept="image/*" ref={photoInputRef} style={{ display: "none" }} onChange={handlePhotoUpload} />
+        <p style={{ color: S.sub, fontSize: 14, marginBottom: 20 }}>Add at least 1 photo to continue. You can pick several at once.</p>
+        <input type="file" accept="image/*" multiple ref={photoInputRef} style={{ display: "none" }} onChange={handlePhotoUpload} />
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 16 }}>
           {form.photos.map((photo, i) => (
             <div key={i} style={{ position: "relative" }}>
@@ -1641,10 +1665,10 @@ export default function Onboarding() {
             </div>
 
             <div style={{ display: "flex", gap: 16, marginTop: 24 }}>
-              <button onClick={() => setCropImage(null)} style={{ padding: "14px 32px", borderRadius: 999, background: "rgba(255,255,255,0.15)", border: "none", color: "#fff", fontSize: 16, fontWeight: 600, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}>
+              <button onClick={() => setCropImage(null)} style={{ padding: "16px 32px", borderRadius: 999, background: "rgba(255,255,255,0.15)", border: "none", color: "#fff", fontSize: 16, fontWeight: 600, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}>
                 Cancel
               </button>
-              <button onClick={confirmCrop} style={{ padding: "14px 32px", borderRadius: 999, background: S.primary, border: "none", color: "#000", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}>
+              <button onClick={confirmCrop} style={{ padding: "16px 32px", borderRadius: 999, background: S.primary, border: "none", color: "#000", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif", boxShadow: SHADOW_BTN }}>
                 Save
               </button>
             </div>
@@ -1687,7 +1711,7 @@ export default function Onboarding() {
                 key={prompt}
                 onClick={() => selectPromptForStep(prompt)}
                 style={{
-                  display: "block", width: "100%", textAlign: "left", padding: "16px 0",
+                  display: "block", width: "100%", textAlign: "left", padding: "18px 0",
                   fontSize: 17, fontWeight: 500, color: S.text, borderBottom: `1px solid ${S.border}`,
                   background: "none", border: "none", borderBottom: `1px solid ${S.border}`, cursor: "pointer",
                   fontFamily: "'Outfit', system-ui, sans-serif",
@@ -1750,7 +1774,7 @@ export default function Onboarding() {
                     key={opt}
                     onClick={() => setForm({ ...form, lifestyle: { ...form.lifestyle, [cat.label]: form.lifestyle[cat.label] === opt ? undefined : opt } })}
                     style={{
-                      padding: "11px 16px", borderRadius: 999, fontSize: 14, fontWeight: 500, minHeight: 44, lineHeight: 1.2,
+                      padding: "13px 16px", borderRadius: 999, fontSize: 15, fontWeight: 500, minHeight: 44, lineHeight: 1.2,
                       border: `1.5px solid ${form.lifestyle[cat.label] === opt ? S.primary : S.border}`,
                       background: form.lifestyle[cat.label] === opt ? S.primary : "transparent",
                       color: form.lifestyle[cat.label] === opt ? "#000" : S.text,

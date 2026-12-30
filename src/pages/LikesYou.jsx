@@ -17,6 +17,7 @@ import * as api from "../services/api";
 import { track } from "../services/posthog";
 import { offersPlus } from "../utils/native";
 import PhotoCarousel from "../components/PhotoCarousel";
+import { SHADOW, SHADOW_BTN } from "../styles/ui";
 
 const C = { bg: "#FFFFFF", card: "#FAFAF8", surface: "#F4F2EE", primary: "#B8912A", primarySoft: "#FBF5E6", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF" };
 const FONT = "'Outfit', system-ui, sans-serif";
@@ -175,7 +176,7 @@ export default function LikesYou() {
                 {isLocked ? (
                   <div style={{ marginTop: 6 }}>
                     {revealsLeft > 0 ? (
-                      <button onClick={() => handleReveal(like)} style={{ padding: "6px 14px", borderRadius: 10, fontSize: 12, fontWeight: 700, fontFamily: FONT, background: C.primary, color: "white", border: "none", cursor: "pointer" }}>
+                      <button onClick={() => handleReveal(like)} style={{ padding: "6px 14px", borderRadius: 10, fontSize: 12, fontWeight: 700, fontFamily: FONT, background: C.primary, color: "white", border: "none", cursor: "pointer", boxShadow: SHADOW_BTN }}>
                         Reveal ({revealsLeft} left)
                       </button>
                     ) : !offersPlus ? (
@@ -264,7 +265,7 @@ function SparkView({ like, friends, onClose, onDecline, onAccept }) {
 
           <AboutMe profile={profile} />
           {prompts.map((p, i) => (
-            <div key={i} style={{ borderRadius: 16, overflow: "hidden", background: C.card, border: `1px solid ${C.border}` }}>
+            <div key={i} style={{ borderRadius: 16, overflow: "hidden", background: C.card, border: "none", boxShadow: SHADOW }}>
               <div style={{ padding: 14 }}>
                 <p style={{ fontSize: 10, fontWeight: 600, color: C.primary, textTransform: "uppercase", letterSpacing: "0.1em", margin: "0 0 8px" }}>{p.prompt}</p>
                 {p.answer && <p style={{ fontSize: 16, fontWeight: 600, color: C.text, margin: p.voice?.url ? "0 0 10px" : 0 }}>{p.answer}</p>}
@@ -284,9 +285,9 @@ function SparkView({ like, friends, onClose, onDecline, onAccept }) {
       </div>
 
       <div style={{ display: "flex", gap: 10, padding: "12px 16px max(16px, env(safe-area-inset-bottom, 16px))", background: C.bg, borderTop: `1px solid ${C.border}` }}>
-        <button onClick={onDecline} style={{ flex: 1, padding: 14, borderRadius: 14, border: `1px solid ${C.border}`, background: C.bg, color: C.text, fontSize: 15, fontWeight: 600, fontFamily: FONT, cursor: "pointer" }}>Not for me</button>
+        <button onClick={onDecline} style={{ flex: 1, padding: 16, borderRadius: 14, border: "none", background: C.bg, color: C.text, fontSize: 16, fontWeight: 600, fontFamily: FONT, cursor: "pointer", boxShadow: SHADOW }}>Not for me</button>
         <button onClick={() => ready && onAccept(picks)} disabled={!ready}
-          style={{ flex: 2, padding: 14, borderRadius: 14, border: "none", background: ready ? C.primary : C.border, color: "#fff", fontSize: 15, fontWeight: 700, fontFamily: FONT, cursor: ready ? "pointer" : "default", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+          style={{ flex: 2, padding: 16, borderRadius: 14, border: "none", background: ready ? C.primary : C.border, color: "#fff", fontSize: 16, fontWeight: 700, fontFamily: FONT, cursor: ready ? "pointer" : "default", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
           {friends && <UserPlus size={17} strokeWidth={2.3} />}
           {ready ? (friends ? "Wave back" : "Like back") : `Pick ${needed - picks.length} more`}
         </button>

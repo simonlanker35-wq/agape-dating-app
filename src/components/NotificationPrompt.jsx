@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
 import { enablePush, getPermission, isPushEnabled, isPushSupported, needsHomeScreenInstall } from "../services/push";
 import { track } from "../services/posthog";
+import { SHADOW_BTN } from "../styles/ui";
 
 const C = { primary: "#B8912A", primarySoft: "#FBF5E6", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF" };
 const FONT = "'Outfit', system-ui, sans-serif";
@@ -55,7 +56,7 @@ export default function NotificationPrompt() {
         </p>
         {error && <p style={{ fontSize: 12, color: "#EF4444", fontFamily: FONT, margin: "6px 0 0" }}>{error}</p>}
         {!install && (
-          <button onClick={enable} disabled={busy} style={{ marginTop: 10, padding: "9px 16px", borderRadius: 9999, fontSize: 13, fontWeight: 700, fontFamily: FONT, background: C.primary, color: "white", border: "none", cursor: "pointer" }}>
+          <button onClick={enable} disabled={busy} style={{ marginTop: 10, padding: "11px 16px", borderRadius: 9999, fontSize: 14, fontWeight: 700, fontFamily: FONT, background: C.primary, color: "white", border: "none", cursor: "pointer", boxShadow: SHADOW_BTN }}>
             {busy ? "Turning on..." : "Turn on notifications"}
           </button>
         )}

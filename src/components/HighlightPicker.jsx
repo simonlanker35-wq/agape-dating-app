@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { highlightGroups, HIGHLIGHTS_MAX } from "../utils/highlights";
+import {  } from "../styles/ui";
 
 const C = { surface: "#F4F2EE", primary: "#B8912A", primarySoft: "#FBF5E6", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF" };
 const FONT = "'Outfit', system-ui, sans-serif";
@@ -26,7 +27,7 @@ export default function HighlightPicker({ profile, selected, onChange, max = HIG
               const off = !on && full;
               return (
                 <button key={label} type="button" onClick={() => toggle(label)} aria-pressed={on} disabled={off}
-                  style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "8px 13px", borderRadius: 9999, fontSize: 13, fontWeight: 600, fontFamily: FONT, cursor: off ? "default" : "pointer", border: `1.5px solid ${on ? C.primary : C.border}`, background: on ? C.primary : "#fff", color: on ? "#fff" : C.text, opacity: off ? 0.45 : 1, transition: "background 0.15s, border-color 0.15s" }}>
+                  style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "10px 13px", borderRadius: 9999, fontSize: 14, fontWeight: 600, fontFamily: FONT, cursor: off ? "default" : "pointer", border: `1.5px solid ${on ? C.primary : C.border}`, background: on ? C.primary : "#fff", color: on ? "#fff" : C.text, opacity: off ? 0.45 : 1, transition: "background 0.15s, border-color 0.15s" }}>
                   {on && <Check size={13} strokeWidth={3} />}{label}
                 </button>
               );

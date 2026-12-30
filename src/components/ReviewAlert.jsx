@@ -1,6 +1,7 @@
 import { Check, X } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { track } from "../services/posthog";
+import {  } from "../styles/ui";
 
 const FONT = "'Outfit', system-ui, sans-serif";
 const SERIF = "'Lora', Georgia, serif";
@@ -50,10 +51,10 @@ export default function ReviewAlert() {
           </p>
         )}
 
-        <button onClick={goToProfile} style={{ width: "100%", padding: 14, marginTop: 20, borderRadius: 14, background: C.sent, color: "#fff", border: "none", fontFamily: FONT, fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
+        <button onClick={goToProfile} style={{ width: "100%", padding: 16, marginTop: 20, borderRadius: 14, background: C.sent, color: "#fff", border: "none", fontFamily: FONT, fontSize: 16, fontWeight: 700, cursor: "pointer" }}>
           {approved ? "View my profile" : "Upload a new photo"}
         </button>
-        <button onClick={close} style={{ width: "100%", padding: 12, marginTop: 4, background: "none", border: "none", fontFamily: FONT, fontSize: 14, fontWeight: 600, color: C.sub, cursor: "pointer" }}>
+        <button onClick={close} style={{ width: "100%", padding: 14, marginTop: 4, background: "none", border: "none", fontFamily: FONT, fontSize: 15, fontWeight: 600, color: C.sub, cursor: "pointer" }}>
           {approved ? "Close" : "Later"}
         </button>
       </div>

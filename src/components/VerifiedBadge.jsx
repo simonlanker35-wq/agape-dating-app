@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { BadgeCheck } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { track } from "../services/posthog";
+import {  } from "../styles/ui";
 
 const FONT = "'Outfit', system-ui, sans-serif";
 const SERIF = "'Lora', Georgia, serif";
@@ -98,7 +99,7 @@ export default function VerifiedBadge({ size = 20, label = false, empty = false,
                 <p style={{ fontFamily: FONT, fontSize: 13, color: "#8C857C", lineHeight: 1.5, margin: "10px 0 0" }}>
                   Only you can see this empty badge. A gold badge tells others your photos are really you.
                 </p>
-                <button onClick={close} style={{ width: "100%", padding: 14, marginTop: 20, borderRadius: 14, background: "#111111", color: "#fff", border: "none", fontFamily: FONT, fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
+                <button onClick={close} style={{ width: "100%", padding: 16, marginTop: 20, borderRadius: 14, background: "#111111", color: "#fff", border: "none", fontFamily: FONT, fontSize: 16, fontWeight: 700, cursor: "pointer" }}>
                   Got it
                 </button>
               </>
@@ -114,7 +115,7 @@ export default function VerifiedBadge({ size = 20, label = false, empty = false,
 
                 <button
                   onClick={close}
-                  style={{ width: "100%", padding: 14, marginTop: 20, borderRadius: 14, background: "#111111", color: "#fff", border: "none", fontFamily: FONT, fontSize: 15, fontWeight: 700, cursor: "pointer" }}
+                  style={{ width: "100%", padding: 16, marginTop: 20, borderRadius: 14, background: "#111111", color: "#fff", border: "none", fontFamily: FONT, fontSize: 16, fontWeight: 700, cursor: "pointer" }}
                 >
                   {iAmVerified ? "Got it" : "Close"}
                 </button>

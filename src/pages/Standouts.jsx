@@ -19,6 +19,7 @@ import { getDovesRemaining, recordDove } from "../services/limits";
 import { track } from "../services/posthog";
 import { offersPlus } from "../utils/native";
 import LikeComposer from "../components/LikeComposer";
+import { SHADOW } from "../styles/ui";
 
 function haversine(lat1, lon1, lat2, lon2) {
   const R = 6371;
@@ -185,7 +186,7 @@ export default function Standouts() {
             {picks.map((p, i) => (
               <button key={p.id} onClick={() => { track("chosen_opened", { rank: i + 1 }); setOpenId(p.id); }}
                 aria-label={`See ${p.name}'s profile`}
-                style={{ display: "flex", gap: 14, alignItems: "stretch", width: "100%", padding: 10, borderRadius: 18, border: `1px solid ${i === 0 ? "#EFE3C4" : C.border}`, background: i === 0 ? C.primarySoft : C.card, cursor: "pointer", textAlign: "left", fontFamily: FONT }}>
+                style={{ display: "flex", gap: 14, alignItems: "stretch", width: "100%", padding: 10, borderRadius: 18, border: "none", boxShadow: SHADOW, background: i === 0 ? C.primarySoft : "#fff", cursor: "pointer", textAlign: "left", fontFamily: FONT }}>
                 <img src={(p.photos || [])[0] || initialsAvatar(p.name)} alt="" onError={(e) => { e.target.src = initialsAvatar(p.name); }}
                   style={{ width: 104, height: 138, borderRadius: 12, objectFit: "cover", objectPosition: "50% 20%", flexShrink: 0, background: C.surface }} />
                 <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4, padding: "4px 0" }}>

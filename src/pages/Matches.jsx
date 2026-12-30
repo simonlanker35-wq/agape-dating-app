@@ -29,6 +29,7 @@ import { DETAIL_FIELDS } from "../data/profiles";
 import PhotoCarousel from "../components/PhotoCarousel";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { SHADOW, SHADOW_BTN } from "../styles/ui";
 
 const C = { bg: "#FFFFFF", card: "#FAFAF8", surface: "#F4F2EE", primary: "#B8912A", primarySoft: "#FBF5E6", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF", sent: "#111111" };
 const FONT = "'Outfit', system-ui, sans-serif";
@@ -202,7 +203,7 @@ function OfferedTimesList({ rows, chosenKey, onPick, themName, onConfirm, sendin
                 if (!onConfirm || chosenKey !== timeKey(t)) return [el];
                 return [el, (
                   <button key={timeKey(t) + "-confirm"} onClick={onConfirm} disabled={sending}
-                    style={{ width: "100%", padding: "12px 0", borderRadius: 12, fontSize: 14.5, fontWeight: 600, fontFamily: FONT, background: C.primary, color: "white", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+                    style={{ width: "100%", padding: "14px 0", borderRadius: 12, fontSize: 15.5, fontWeight: 600, fontFamily: FONT, background: C.primary, color: "white", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, boxShadow: SHADOW_BTN }}>
                     <CheckCircle size={16} color="white" /> {sending ? "Confirming…" : `Confirm ${slotName(t)}, ${longDay(t.date)}`}
                   </button>
                 )];
@@ -229,7 +230,7 @@ function AvailabilityTable({ rows, mine, theirs, onToggle, themName, highlightKe
         const d = new Date(day.date + "T12:00:00");
         const picked = day.times.filter((t) => mine.has(timeKey(t))).length;
         return (
-          <div key={day.date} style={{ borderRadius: 18, border: `1px solid ${C.border}`, background: C.card, padding: 12 }}>
+          <div key={day.date} style={{ borderRadius: 18, border: "none", background: C.card, padding: 12, boxShadow: SHADOW }}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 10 }}>
               <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
                 <span style={{ fontSize: 17, fontWeight: 600, color: C.text, fontFamily: SERIF }}>{d.toLocaleDateString("en", { weekday: "long" })}</span>
@@ -431,7 +432,7 @@ function DateBuilder({ profileName, userLocation, onSend, onClose }) {
 
         <div style={{ display: "flex", gap: 8, marginTop: 24, position: "sticky", bottom: -32, background: C.bg, padding: "10px 0 32px", marginBottom: -32 }}>
           {step > 1 && (
-            <button onClick={() => setStep(step - 1)} style={{ flex: 1, padding: "14px 0", borderRadius: 14, fontSize: 14, fontWeight: 700, background: C.surface, color: C.sub, border: "none", cursor: "pointer" }}>
+            <button onClick={() => setStep(step - 1)} style={{ flex: 1, padding: "16px 0", borderRadius: 14, fontSize: 15, fontWeight: 700, background: C.surface, color: C.sub, border: "none", cursor: "pointer" }}>
               Back
             </button>
           )}
@@ -440,9 +441,9 @@ function DateBuilder({ profileName, userLocation, onSend, onClose }) {
             disabled={!canProceed}
             style={{
               flex: 2,
-              padding: "14px 0",
+              padding: "16px 0",
               borderRadius: 14,
-              fontSize: 14,
+              fontSize: 15,
               fontWeight: 700,
               background: canProceed ? C.primary : C.border,
               color: "white",
@@ -486,17 +487,17 @@ function DateCard({ invitation, isMe, isMale, onRespond, onConfirm, onDecline, o
   const cancelRow = (label, question) => !onCancel ? null : cancelAsk ? (
     <div style={{ marginTop: 10, padding: "10px 12px", borderRadius: 12, background: "#FEF2F2", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
       <span style={{ flex: 1, minWidth: 140, fontSize: 13, color: "#7F1D1D", fontFamily: FONT }}>{question}</span>
-      <button onClick={() => setCancelAsk(false)} style={{ padding: "8px 12px", borderRadius: 10, border: "none", background: "#fff", color: C.text, fontSize: 13, fontWeight: 600, fontFamily: FONT, cursor: "pointer" }}>Keep it</button>
+      <button onClick={() => setCancelAsk(false)} style={{ padding: "10px 12px", borderRadius: 10, border: "none", background: "#fff", color: C.text, fontSize: 14, fontWeight: 600, fontFamily: FONT, cursor: "pointer" }}>Keep it</button>
       <button
         onClick={async () => { track("date_cancelled"); setSending(true); await onCancel(invitation.id); setSending(false); setCancelAsk(false); }}
         disabled={sending}
-        style={{ padding: "8px 12px", borderRadius: 10, border: "none", background: "#B91C1C", color: "#fff", fontSize: 13, fontWeight: 700, fontFamily: FONT, cursor: "pointer", opacity: sending ? 0.6 : 1 }}
+        style={{ padding: "10px 12px", borderRadius: 10, border: "none", background: "#B91C1C", color: "#fff", fontSize: 14, fontWeight: 700, fontFamily: FONT, cursor: "pointer", opacity: sending ? 0.6 : 1 }}
       >
         {sending ? "..." : "Yes, cancel"}
       </button>
     </div>
   ) : (
-    <button onClick={() => setCancelAsk(true)} style={{ marginTop: 8, width: "100%", padding: "9px", borderRadius: 10, border: "none", background: "none", color: C.sub, fontSize: 13, fontWeight: 600, fontFamily: FONT, cursor: "pointer" }}>
+    <button onClick={() => setCancelAsk(true)} style={{ marginTop: 8, width: "100%", padding: "11px", borderRadius: 10, border: "none", background: "none", color: C.sub, fontSize: 14, fontWeight: 600, fontFamily: FONT, cursor: "pointer" }}>
       {label}
     </button>
   );
@@ -571,7 +572,7 @@ function DateCard({ invitation, isMe, isMale, onRespond, onConfirm, onDecline, o
   };
 
   return (
-    <div style={{ margin: "6px 0 10px", borderRadius: 16, overflow: "hidden", border: `1px solid ${C.border}`, background: C.bg }}>
+    <div style={{ margin: "6px 0 10px", borderRadius: 16, overflow: "hidden", border: "none", background: C.bg, boxShadow: SHADOW }}>
       <div style={{ padding: "14px 16px 12px", display: "flex", alignItems: "center", gap: 12, borderBottom: `1px solid ${C.border}` }}>
         <span style={{ width: 40, height: 40, borderRadius: 12, background: C.surface, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           {dt?.Icon ? <dt.Icon size={19} strokeWidth={1.7} color={C.text} /> : <Calendar size={19} strokeWidth={1.7} color={C.text} />}
@@ -649,7 +650,7 @@ function DateCard({ invitation, isMe, isMale, onRespond, onConfirm, onDecline, o
             {!showDecline ? (
               <button
                 onClick={() => setShowDecline(true)}
-                style={{ width: "100%", marginTop: 8, padding: "10px 0", borderRadius: 14, fontSize: 13, fontWeight: 600, background: "none", color: C.sub, border: "none", cursor: "pointer" }}
+                style={{ width: "100%", marginTop: 8, padding: "12px 0", borderRadius: 14, fontSize: 14, fontWeight: 600, background: "none", color: C.sub, border: "none", cursor: "pointer" }}
               >
                 Decline
               </button>
@@ -686,7 +687,7 @@ function DateCard({ invitation, isMe, isMale, onRespond, onConfirm, onDecline, o
                 <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
                   <button
                     onClick={() => { setShowDecline(false); setDeclineReasons([]); }}
-                    style={{ flex: 1, padding: "10px 0", borderRadius: 14, fontSize: 13, fontWeight: 600, background: C.surface, color: C.sub, border: "none", cursor: "pointer" }}
+                    style={{ flex: 1, padding: "12px 0", borderRadius: 14, fontSize: 14, fontWeight: 600, background: C.surface, color: C.sub, border: "none", cursor: "pointer" }}
                   >
                     Cancel
                   </button>
@@ -695,9 +696,9 @@ function DateCard({ invitation, isMe, isMale, onRespond, onConfirm, onDecline, o
                     disabled={declineReasons.length === 0 || sending}
                     style={{
                       flex: 1,
-                      padding: "10px 0",
+                      padding: "12px 0",
                       borderRadius: 14,
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: 700,
                       background: declineReasons.length > 0 ? "#EF4444" : C.border,
                       color: "white",
@@ -815,12 +816,12 @@ function DateCard({ invitation, isMe, isMale, onRespond, onConfirm, onDecline, o
               </span>
             </div>
             {isMale && onReschedule && (
-              <button onClick={() => { track("date_reschedule_tapped"); onReschedule(); }} style={{ width: "100%", padding: "12px 0", borderRadius: 12, fontSize: 14, fontWeight: 600, fontFamily: FONT, background: C.text, color: "white", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+              <button onClick={() => { track("date_reschedule_tapped"); onReschedule(); }} style={{ width: "100%", padding: "14px 0", borderRadius: 12, fontSize: 15, fontWeight: 600, fontFamily: FONT, background: C.text, color: "white", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
                 <Calendar size={15} color="white" /> Reschedule
               </button>
             )}
             {!isMale && onAskReschedule && (
-              <button onClick={async () => { track("date_reschedule_asked"); setSending(true); await onAskReschedule(); setSending(false); }} disabled={sending} style={{ width: "100%", padding: "12px 0", borderRadius: 12, fontSize: 14, fontWeight: 600, fontFamily: FONT, background: C.text, color: "white", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: sending ? 0.6 : 1 }}>
+              <button onClick={async () => { track("date_reschedule_asked"); setSending(true); await onAskReschedule(); setSending(false); }} disabled={sending} style={{ width: "100%", padding: "14px 0", borderRadius: 12, fontSize: 15, fontWeight: 600, fontFamily: FONT, background: C.text, color: "white", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: sending ? 0.6 : 1 }}>
                 <Calendar size={15} color="white" /> {sending ? "Sending…" : `Ask ${themName} to reschedule`}
               </button>
             )}
@@ -1274,7 +1275,7 @@ function ChatThread({ match, onBack }) {
       {/* Timeline */}
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", WebkitOverflowScrolling: "touch", padding: "18px 16px 20px", display: "flex", flexDirection: "column", gap: 6 }}>
         {timeline.length === 0 && !lastDeclined && (
-          <div style={{ borderRadius: 16, padding: "16px", background: C.card, border: `1px solid ${C.border}`, marginBottom: 8 }}>
+          <div style={{ borderRadius: 16, padding: "16px", background: C.card, border: "none", marginBottom: 8, boxShadow: SHADOW }}>
             <p style={{ fontSize: 15, fontWeight: 600, color: C.text, fontFamily: FONT, margin: "0 0 6px", letterSpacing: "-0.2px" }}>{friendChat ? `You and ${profile.name} are friends now` : `You matched with ${profile.name}`}</p>
             <p style={{ fontSize: 13, color: C.sub, fontFamily: FONT, lineHeight: 1.55, margin: 0 }}>
               {friendChat
@@ -1287,7 +1288,7 @@ function ChatThread({ match, onBack }) {
         )}
 
         {lastDeclined && (
-          <div style={{ borderRadius: 14, padding: "12px 14px", background: C.card, border: `1px solid ${C.border}`, marginBottom: 8 }}>
+          <div style={{ borderRadius: 14, padding: "12px 14px", background: C.card, border: "none", marginBottom: 8, boxShadow: SHADOW }}>
             <p style={{ fontSize: 13, fontWeight: 600, color: C.text, fontFamily: FONT, margin: "0 0 2px" }}>
               {isMale ? "She passed on this plan" : "You passed on this plan"}
             </p>
@@ -1381,7 +1382,7 @@ function ChatThread({ match, onBack }) {
                           <button
                             onClick={() => setReactFor(open ? null : item.id)}
                             aria-label="Reactions"
-                            style={{ position: "absolute", bottom: -13, [isMe ? "left" : "right"]: 10, display: "flex", alignItems: "center", gap: 4, padding: "2px 7px", borderRadius: 999, background: C.bg, border: `1px solid ${mine ? C.primary : C.border}`, boxShadow: "0 1px 4px rgba(0,0,0,0.08)", cursor: "pointer", fontSize: 14, lineHeight: 1.3, fontFamily: FONT }}
+                            style={{ position: "absolute", bottom: -13, [isMe ? "left" : "right"]: 10, display: "flex", alignItems: "center", gap: 4, padding: "2px 7px", borderRadius: 999, background: C.bg, border: `1px solid ${mine ? C.primary : C.border}`, boxShadow: "0 1px 4px rgba(0,0,0,0.08)", cursor: "pointer", fontSize: 15, lineHeight: 1.3, fontFamily: FONT }}
                           >
                             {Object.entries(counts).map(([e, n]) => (
                               <span key={e}>{e}{n > 1 && <span style={{ fontSize: 11, fontWeight: 600, color: C.sub, marginLeft: 2 }}>{n}</span>}</span>
@@ -1446,17 +1447,17 @@ function ChatThread({ match, onBack }) {
         })}
 
         {datePassed && myRating === null && !openInvite && (
-          <div style={{ borderRadius: 16, padding: "16px", background: C.card, border: `1px solid ${C.border}`, marginTop: 8 }}>
+          <div style={{ borderRadius: 16, padding: "16px", background: C.card, border: "none", marginTop: 8, boxShadow: SHADOW }}>
             <p style={{ fontSize: 15, fontWeight: 600, color: C.text, fontFamily: FONT, margin: "0 0 4px", letterSpacing: "-0.2px" }}>Did {profile.name} show up?</p>
             <p style={{ fontSize: 12.5, color: C.sub, fontFamily: FONT, margin: "0 0 12px", lineHeight: 1.5 }}>Your answer becomes part of {profile.name}'s reliability score.</p>
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => handleRate(true)} disabled={rating} style={{ flex: 1, padding: "11px 0", borderRadius: 12, fontSize: 14, fontWeight: 600, fontFamily: FONT, background: C.text, color: "#fff", border: "none", cursor: "pointer" }}>Yes, we met</button>
-              <button onClick={() => handleRate(false)} disabled={rating} style={{ flex: 1, padding: "11px 0", borderRadius: 12, fontSize: 14, fontWeight: 600, fontFamily: FONT, background: C.bg, color: "#B91C1C", border: `1px solid ${C.border}`, cursor: "pointer" }}>No-show</button>
+              <button onClick={() => handleRate(true)} disabled={rating} style={{ flex: 1, padding: "13px 0", borderRadius: 12, fontSize: 15, fontWeight: 600, fontFamily: FONT, background: C.text, color: "#fff", border: "none", cursor: "pointer" }}>Yes, we met</button>
+              <button onClick={() => handleRate(false)} disabled={rating} style={{ flex: 1, padding: "13px 0", borderRadius: 12, fontSize: 15, fontWeight: 600, fontFamily: FONT, background: C.bg, color: "#B91C1C", border: "none", cursor: "pointer", boxShadow: SHADOW }}>No-show</button>
             </div>
           </div>
         )}
         {datePassed && myRating && (
-          <div style={{ borderRadius: 16, padding: "16px", background: C.card, border: `1px solid ${C.border}`, marginTop: 8 }}>
+          <div style={{ borderRadius: 16, padding: "16px", background: C.card, border: "none", marginTop: 8, boxShadow: SHADOW }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
               {myRating.showed_up ? <CheckCircle size={16} color="#15803D" strokeWidth={1.8} /> : <Ban size={16} color="#B91C1C" strokeWidth={1.8} />}
               <p style={{ fontSize: 15, fontWeight: 600, color: C.text, fontFamily: FONT, margin: 0, letterSpacing: "-0.2px" }}>
@@ -1468,11 +1469,11 @@ function ChatThread({ match, onBack }) {
             </p>
             <div style={{ display: "flex", gap: 8 }}>
               {myRating.showed_up && isMale && !openInvite && (
-                <button onClick={() => { track("plan_date_tapped", { again: true }); setShowDateBuilder(true); }} style={{ flex: 1, padding: "11px 0", borderRadius: 12, fontSize: 13.5, fontWeight: 600, fontFamily: FONT, background: C.text, color: "#fff", border: "none", cursor: "pointer" }}>
+                <button onClick={() => { track("plan_date_tapped", { again: true }); setShowDateBuilder(true); }} style={{ flex: 1, padding: "13px 0", borderRadius: 12, fontSize: 14.5, fontWeight: 600, fontFamily: FONT, background: C.text, color: "#fff", border: "none", cursor: "pointer" }}>
                   Plan another date
                 </button>
               )}
-              <button onClick={() => setShowReportMenu(true)} style={{ flex: 1, padding: "11px 0", borderRadius: 12, fontSize: 13.5, fontWeight: 600, fontFamily: FONT, background: C.bg, color: C.sub, border: `1px solid ${C.border}`, cursor: "pointer" }}>
+              <button onClick={() => setShowReportMenu(true)} style={{ flex: 1, padding: "13px 0", borderRadius: 12, fontSize: 14.5, fontWeight: 600, fontFamily: FONT, background: C.bg, color: C.sub, border: "none", cursor: "pointer", boxShadow: SHADOW }}>
                 {"Unmatch, report or block"}
               </button>
             </div>
@@ -1491,12 +1492,12 @@ function ChatThread({ match, onBack }) {
         ) : (
           <>
             {isMale && (nudgeSent || match.nudgeAt) && !showNudgeExplainer && messages.length <= 5 && (
-              <button onClick={() => setShowNudgeExplainer(true)} style={{ width: "100%", padding: "10px 14px", marginBottom: 8, borderRadius: 12, background: C.card, border: `1px solid ${C.border}`, cursor: "pointer", textAlign: "left", fontSize: 13, color: C.text, fontFamily: FONT, display: "flex", alignItems: "center", gap: 8 }}>
+              <button onClick={() => setShowNudgeExplainer(true)} style={{ width: "100%", padding: "12px 14px", marginBottom: 8, borderRadius: 12, background: C.card, border: "none", cursor: "pointer", textAlign: "left", fontSize: 14, color: C.text, fontFamily: FONT, display: "flex", alignItems: "center", gap: 8, boxShadow: SHADOW }}>
                 <Flower2 size={14} color={C.primary} /> She sent you a rose — what it means
               </button>
             )}
             {showNudgeExplainer && (
-              <div style={{ padding: "12px 14px", marginBottom: 8, borderRadius: 12, background: C.card, border: `1px solid ${C.border}` }}>
+              <div style={{ padding: "12px 14px", marginBottom: 8, borderRadius: 12, background: C.card, border: "none", boxShadow: SHADOW }}>
                 <p style={{ fontSize: 13, color: C.text, fontFamily: FONT, lineHeight: 1.5, margin: "0 0 6px" }}>
                   She'd love to go on a date with you — and you've got an extra 36 hours to plan something.
                 </p>
@@ -1505,7 +1506,7 @@ function ChatThread({ match, onBack }) {
             )}
 
             {showVideoCallScheduler && (
-              <div style={{ padding: "14px", marginBottom: 8, borderRadius: 14, background: C.card, border: `1px solid ${C.border}` }}>
+              <div style={{ padding: "14px", marginBottom: 8, borderRadius: 14, background: C.card, border: "none", boxShadow: SHADOW }}>
                 <p style={{ fontSize: 14, fontWeight: 600, color: C.text, fontFamily: FONT, margin: "0 0 2px" }}>Schedule a video call</p>
                 <p style={{ fontSize: 12, color: C.sub, fontFamily: FONT, margin: "0 0 12px" }}>Pick a day and time. The planning clock pauses until after the call.</p>
                 <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 8, marginBottom: 6, scrollbarWidth: "none" }}>
@@ -1523,7 +1524,7 @@ function ChatThread({ match, onBack }) {
                 {vcDay && (
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12, alignItems: "center" }}>
                     {TIME_SLOTS.map((t) => (
-                      <button key={t} onClick={() => setVcTime(vcTime === t ? null : t)} style={{ padding: "8px 14px", borderRadius: 10, cursor: "pointer", fontSize: 13.5, fontWeight: 600, fontFamily: FONT, color: vcTime === t ? "#fff" : C.text, border: `1px solid ${vcTime === t ? C.text : C.border}`, background: vcTime === t ? C.text : C.bg }}>
+                      <button key={t} onClick={() => setVcTime(vcTime === t ? null : t)} style={{ padding: "10px 14px", borderRadius: 10, cursor: "pointer", fontSize: 14.5, fontWeight: 600, fontFamily: FONT, color: vcTime === t ? "#fff" : C.text, border: `1px solid ${vcTime === t ? C.text : C.border}`, background: vcTime === t ? C.text : C.bg }}>
                         {t}
                       </button>
                     ))}
@@ -1531,8 +1532,8 @@ function ChatThread({ match, onBack }) {
                   </div>
                 )}
                 <div style={{ display: "flex", gap: 8 }}>
-                  <button onClick={() => { setShowVideoCallScheduler(false); setVcDay(null); setVcTime(null); }} style={{ flex: 1, padding: "10px 0", borderRadius: 12, fontSize: 13.5, fontWeight: 600, background: C.bg, color: C.sub, border: `1px solid ${C.border}`, cursor: "pointer", fontFamily: FONT }}>Cancel</button>
-                  <button onClick={handleVideoCall} disabled={!vcDay || !vcTime} style={{ flex: 1, padding: "10px 0", borderRadius: 12, fontSize: 13.5, fontWeight: 600, background: vcDay && vcTime ? C.text : C.border, color: "#fff", border: "none", cursor: vcDay && vcTime ? "pointer" : "default", fontFamily: FONT }}>Schedule</button>
+                  <button onClick={() => { setShowVideoCallScheduler(false); setVcDay(null); setVcTime(null); }} style={{ flex: 1, padding: "12px 0", borderRadius: 12, fontSize: 14.5, fontWeight: 600, background: C.bg, color: C.sub, border: "none", cursor: "pointer", fontFamily: FONT, boxShadow: SHADOW }}>Cancel</button>
+                  <button onClick={handleVideoCall} disabled={!vcDay || !vcTime} style={{ flex: 1, padding: "12px 0", borderRadius: 12, fontSize: 14.5, fontWeight: 600, background: vcDay && vcTime ? C.text : C.border, color: "#fff", border: "none", cursor: vcDay && vcTime ? "pointer" : "default", fontFamily: FONT }}>Schedule</button>
                 </div>
               </div>
             )}
@@ -1670,14 +1671,14 @@ function ChatThread({ match, onBack }) {
                 <p style={{ fontSize: 13, color: C.sub, marginBottom: 20 }}>
                   {reportDone === "block" ? "They can no longer see your profile or contact you." : reportDone === "report" ? "Our team will review this. Thank you for keeping Agape safe." : `You and ${profile.name} have been unmatched.`}
                 </p>
-                <button onClick={() => { setShowReportMenu(false); setReportDone(null); if (reportDone === "block" || reportDone === "unmatch") onBack(); }} style={{ padding: "12px 32px", borderRadius: 9999, fontSize: 14, fontWeight: 700, background: C.text, color: "white", border: "none", cursor: "pointer" }}>Done</button>
+                <button onClick={() => { setShowReportMenu(false); setReportDone(null); if (reportDone === "block" || reportDone === "unmatch") onBack(); }} style={{ padding: "14px 32px", borderRadius: 9999, fontSize: 15, fontWeight: 700, background: C.text, color: "white", border: "none", cursor: "pointer" }}>Done</button>
               </div>
             ) : (
               <>
                 <div style={{ width: 36, height: 4, borderRadius: 2, background: C.border, margin: "0 auto 16px" }} />
                 <p style={{ fontSize: 17, fontWeight: 600, color: C.text, fontFamily: SERIF, textAlign: "center", marginBottom: 16 }}>{profile.name}</p>
                 {pickReason ? REPORT_REASONS.map((reason) => (
-                  <button key={reason} onClick={async () => { track("profile_reported", { source: "chat", reason }); try { await actions.reportProfile(profile, reason, "chat"); setReportDone("report"); setPickReason(false); } catch (err) { setMediaError(err.message); closeReportMenu(); } }} style={{ width: "100%", padding: "14px 12px", borderRadius: 12, background: C.surface, border: "none", cursor: "pointer", textAlign: "left", marginBottom: 8, fontSize: 14, fontWeight: 600, fontFamily: FONT, color: C.text }}>{reason}</button>
+                  <button key={reason} onClick={async () => { track("profile_reported", { source: "chat", reason }); try { await actions.reportProfile(profile, reason, "chat"); setReportDone("report"); setPickReason(false); } catch (err) { setMediaError(err.message); closeReportMenu(); } }} style={{ width: "100%", padding: "16px 12px", borderRadius: 12, background: C.surface, border: "none", cursor: "pointer", textAlign: "left", marginBottom: 8, fontSize: 15, fontWeight: 600, fontFamily: FONT, color: C.text }}>{reason}</button>
                 )) : [
                   { icon: <Flag size={18} strokeWidth={1.8} color="#EF4444" />, label: "Report", desc: "Flag inappropriate behaviour", color: "#EF4444", action: () => setPickReason(true) },
                   { icon: <Ban size={18} strokeWidth={1.8} color="#EF4444" />, label: "Block", desc: "They won't be able to see you", color: "#EF4444", action: async () => { track("profile_blocked", { source: "chat" }); setShowReportMenu(false); setBlockFlash(true); try { await actions.blockProfile(profile); await actions.unmatch(match.id); } catch (err) { console.error("Block failed:", err); } setTimeout(() => { setBlockFlash(false); setShowReportMenu(true); setReportDone("block"); }, 1500); } },
@@ -1692,7 +1693,7 @@ function ChatThread({ match, onBack }) {
                     <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={C.sub} strokeWidth={2}><polyline points="9 18 15 12 9 6" /></svg>
                   </button>
                 ))}
-                <button onClick={closeReportMenu} style={{ width: "100%", padding: "14px 0", borderRadius: 12, fontSize: 14, fontWeight: 600, background: C.surface, color: C.sub, border: "none", cursor: "pointer", marginTop: 8 }}>Cancel</button>
+                <button onClick={closeReportMenu} style={{ width: "100%", padding: "16px 0", borderRadius: 12, fontSize: 15, fontWeight: 600, background: C.surface, color: C.sub, border: "none", cursor: "pointer", marginTop: 8 }}>Cancel</button>
               </>
             )}
           </div>
@@ -1781,16 +1782,16 @@ function ChatThread({ match, onBack }) {
             </div>
 
             <div style={{ display: "flex", gap: 10, padding: "12px 16px max(16px, env(safe-area-inset-bottom, 16px))", background: "var(--bg)", borderTop: `1px solid ${C.border}`, flexShrink: 0 }}>
-              <button onClick={close} style={{ flex: 1, padding: "14px 0", borderRadius: 14, border: `1px solid ${C.border}`, background: C.bg, color: C.text, fontSize: 15, fontWeight: 600, fontFamily: FONT, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+              <button onClick={close} style={{ flex: 1, padding: "16px 0", borderRadius: 14, border: "none", background: C.bg, color: C.text, fontSize: 16, fontWeight: 600, fontFamily: FONT, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, boxShadow: SHADOW }}>
                 <MessageCircle size={17} strokeWidth={2} /> Back to chat
               </button>
               {planDate && (
-                <button onClick={() => { track("plan_date_tapped", { from: "profile" }); close(); setShowDateBuilder(true); }} style={{ flex: 1.3, padding: "14px 0", borderRadius: 14, border: "none", background: C.primary, color: "#fff", fontSize: 15, fontWeight: 700, fontFamily: FONT, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+                <button onClick={() => { track("plan_date_tapped", { from: "profile" }); close(); setShowDateBuilder(true); }} style={{ flex: 1.3, padding: "16px 0", borderRadius: 14, border: "none", background: C.primary, color: "#fff", fontSize: 16, fontWeight: 700, fontFamily: FONT, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, boxShadow: SHADOW_BTN }}>
                   <Calendar size={17} strokeWidth={2} /> {lastCancelled ? "Reschedule" : lastDeclined ? "Plan another date" : "Plan a date"}
                 </button>
               )}
               {sendRose && (
-                <button onClick={() => { close(); handleNudge(); }} disabled={nudgeSending} style={{ flex: 1.3, padding: "14px 0", borderRadius: 14, border: "none", background: C.primary, color: "#fff", fontSize: 15, fontWeight: 700, fontFamily: FONT, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+                <button onClick={() => { close(); handleNudge(); }} disabled={nudgeSending} style={{ flex: 1.3, padding: "16px 0", borderRadius: 14, border: "none", background: C.primary, color: "#fff", fontSize: 16, fontWeight: 700, fontFamily: FONT, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, boxShadow: SHADOW_BTN }}>
                   <Flower2 size={17} strokeWidth={2} /> Send a rose
                 </button>
               )}
@@ -1853,7 +1854,7 @@ export default function Matches() {
           <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
             {[["all", "All"], ["date", "Dating"], ["friend", "Friends"]].map(([id, label]) => (
               <button key={id} onClick={() => { track("messages_filter", { filter: id }); setFilter(id); }} aria-pressed={filter === id}
-                style={{ padding: "9px 16px", borderRadius: 9999, fontSize: 13.5, fontWeight: 600, fontFamily: FONT, cursor: "pointer", border: `1px solid ${filter === id ? C.text : C.border}`, background: filter === id ? C.text : C.bg, color: filter === id ? "#fff" : C.text }}>{label}</button>
+                style={{ padding: "11px 16px", borderRadius: 9999, fontSize: 14.5, fontWeight: 600, fontFamily: FONT, cursor: "pointer", border: `1px solid ${filter === id ? C.text : C.border}`, background: filter === id ? C.text : C.bg, color: filter === id ? "#fff" : C.text }}>{label}</button>
             ))}
           </div>
         )}

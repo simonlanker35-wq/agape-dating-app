@@ -1,6 +1,7 @@
 import { Calendar, Clock, Flower2, Video } from "lucide-react";
 import Sheet from "./Sheet";
 import { FIVE_DAYS, NUDGE_BONUS } from "../utils/deadline";
+import {  } from "../styles/ui";
 
 const C = { primary: "#B8912A", soft: "#FBF5E6", text: "#1A1612", sub: "#6F6A62", border: "#E8E4DF", card: "#FAFAF8" };
 
@@ -28,7 +29,7 @@ export default function TimeLeftSheet({ isMale, themName, timeLeft, timeLeftMs, 
   const running = !locked && !paused && timeLeftMs !== null;
   return (
     <Sheet title="Time to plan a date" onClose={onClose}
-      footer={action && <button onClick={action.onClick} disabled={action.disabled} style={{ width: "100%", padding: "15px 0", borderRadius: 14, border: "none", background: C.text, color: "#fff", fontSize: 16, fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}>{action.label}</button>}>
+      footer={action && <button onClick={action.onClick} disabled={action.disabled} style={{ width: "100%", padding: "17px 0", borderRadius: 14, border: "none", background: C.text, color: "#fff", fontSize: 16, fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}>{action.label}</button>}>
       <div style={{ borderRadius: 18, background: locked ? "#FEF2F2" : C.soft, padding: 16, marginBottom: 14 }}>
         <p style={{ fontSize: running ? 30 : 19, fontWeight: 700, color: locked ? "#B91C1C" : C.text, margin: 0, lineHeight: 1.15 }}>{locked ? "This chat has closed" : running ? `${timeLeft} left` : "The countdown is paused"}</p>
         {running && <div style={{ height: 8, borderRadius: 4, background: "#EADFC2", overflow: "hidden", margin: "12px 0 10px" }}><div style={{ width: `${share * 100}%`, height: "100%", borderRadius: 4, background: C.primary }} /></div>}

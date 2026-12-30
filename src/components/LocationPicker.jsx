@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import {  } from "../styles/ui";
 
 export default function LocationPicker({ value, onChange, onSelect, placeholder = "Search city...", className = "", style = {}, inputStyle = {}, dropdownStyle = {}, itemStyle = {} }) {
   const [query, setQuery] = useState(value || "");
@@ -99,8 +100,8 @@ export default function LocationPicker({ value, onChange, onSelect, placeholder 
                 alignItems: "center",
                 gap: 10,
                 width: "100%",
-                padding: "12px 14px",
-                fontSize: 14,
+                padding: "14px 14px",
+                fontSize: 15,
                 fontWeight: 500,
                 color: "#1A1612",
                 background: "none",

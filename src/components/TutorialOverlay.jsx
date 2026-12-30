@@ -4,6 +4,7 @@ import { track } from "../services/posthog";
 import { offersPlus } from "../utils/native";
 import { useApp } from "../context/AppContext";
 import Pip from "./Pip";
+import { SHADOW_BTN } from "../styles/ui";
 
 // Which pose of the dove goes with a tip
 const POSE_FOR_TITLE = {
@@ -309,9 +310,9 @@ export default function TutorialOverlay({ screen, paused = false }) {
           )}
           {steps.length === 1 && <div style={{ flex: 1 }} />}
           {!isLast && (
-            <button onClick={() => finish(true)} style={{ background: "none", border: "none", color: C.sub, fontSize: 13, fontWeight: 600, cursor: "pointer", padding: "8px 4px", fontFamily: FONT }}>Skip</button>
+            <button onClick={() => finish(true)} style={{ background: "none", border: "none", color: C.sub, fontSize: 14, fontWeight: 600, cursor: "pointer", padding: "10px 4px", fontFamily: FONT }}>Skip</button>
           )}
-          <button onClick={next} style={{ padding: "10px 18px", borderRadius: 9999, background: C.primary, color: "#fff", border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: FONT }}>
+          <button onClick={next} style={{ padding: "12px 18px", borderRadius: 9999, background: C.primary, color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: FONT, boxShadow: SHADOW_BTN }}>
             {isLast ? "Got it" : "Next"}
           </button>
         </div>

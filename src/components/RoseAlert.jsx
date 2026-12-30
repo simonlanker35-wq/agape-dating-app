@@ -2,6 +2,7 @@ import { Flower2 } from "lucide-react";
 import { initialsAvatar } from "../utils/avatar";
 import { useApp } from "../context/AppContext";
 import { track } from "../services/posthog";
+import {  } from "../styles/ui";
 
 const FONT = "'Outfit', system-ui, sans-serif";
 const SERIF = "'Lora', Georgia, serif";
@@ -40,10 +41,10 @@ export default function RoseAlert() {
           She'd love to go on a date with you. You have an extra 36 hours to plan one.
         </p>
 
-        <button onClick={open} style={{ width: "100%", padding: "14px", borderRadius: 14, background: C.sent, color: "#fff", border: "none", fontFamily: FONT, fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
+        <button onClick={open} style={{ width: "100%", padding: "16px", borderRadius: 14, background: C.sent, color: "#fff", border: "none", fontFamily: FONT, fontSize: 16, fontWeight: 700, cursor: "pointer" }}>
           Plan a date
         </button>
-        <button onClick={dismiss} style={{ width: "100%", padding: "12px", marginTop: 4, background: "none", border: "none", fontFamily: FONT, fontSize: 14, fontWeight: 600, color: C.sub, cursor: "pointer" }}>
+        <button onClick={dismiss} style={{ width: "100%", padding: "14px", marginTop: 4, background: "none", border: "none", fontFamily: FONT, fontSize: 15, fontWeight: 600, color: C.sub, cursor: "pointer" }}>
           Later
         </button>
       </div>

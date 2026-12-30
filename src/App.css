@@ -23,6 +23,8 @@
   --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
   --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
   --shadow-lg: 0 8px 30px rgba(0,0,0,0.12);
+  --shadow-card: 0 2px 12px rgba(26,22,18,0.08), 0 1px 3px rgba(26,22,18,0.05);
+  --shadow-gold: 0 4px 14px rgba(184,145,42,0.30);
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
@@ -164,7 +166,7 @@ a {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 7px 4px;
+  padding: 9px 4px;
   border-radius: 999px;
   background: transparent;
   transition: background 0.2s;
@@ -1394,13 +1396,13 @@ input[type="range"] {
 }
 
 .discover-skip-btn {
-  width: 44px !important;
-  height: 44px !important;
+  width: 48px !important;
+  height: 48px !important;
 }
 
 .photo-overlay-btn {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: rgba(0,0,0,0.32);
   backdrop-filter: blur(10px);
@@ -1520,8 +1522,8 @@ input[type="range"] {
 }
 
 .id-btn {
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -1565,8 +1567,8 @@ input[type="range"] {
 
 /* Mini round action buttons (prompts) */
 .mini-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -1592,8 +1594,8 @@ input[type="range"] {
 }
 
 .prompt-side-actions .mini-btn {
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
 }
 
 .prompt-skip {
@@ -1902,9 +1904,9 @@ input[type="range"] {
 
 .filter-reset-btn {
   flex: 1;
-  padding: 14px;
+  padding: 16px;
   border-radius: 14px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   background: var(--surface);
   color: var(--text-muted);
@@ -1913,14 +1915,14 @@ input[type="range"] {
 
 .filter-apply-btn {
   flex: 2;
-  padding: 14px;
+  padding: 16px;
   border-radius: 14px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   background: var(--gold);
   color: white;
   border: none;
-  box-shadow: 0 3px 12px rgba(184,145,42,0.35);
+  box-shadow: var(--shadow-gold);
 }
 
 /* === REPORT SHEET === */
@@ -1964,9 +1966,9 @@ input[type="range"] {
 
 .report-submit-btn {
   width: 100%;
-  padding: 14px;
+  padding: 16px;
   border-radius: 14px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   background: #DC2626;
   color: white;
@@ -2154,8 +2156,9 @@ input[type="range"] {
 .hinge-prompt-card {
   border-radius: 16px;
   overflow: hidden;
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: #fff;
+  border: none;
+  box-shadow: var(--shadow-card);
   margin-bottom: 16px;
 }
 
@@ -2203,9 +2206,9 @@ input[type="range"] {
   border-radius: 999px;
   background: var(--surface);
   box-shadow: none;
-  padding: 6px 12px;
+  padding: 8px 14px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -2276,7 +2279,7 @@ input[type="range"] {
 
 .interest-chip,
 .interest-tag {
-  padding: 7px 16px;
+  padding: 8px 16px;
   background: transparent;
   border: 1.5px solid var(--border);
   border-radius: 20px;

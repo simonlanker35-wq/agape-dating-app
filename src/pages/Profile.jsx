@@ -4,8 +4,10 @@ import DenominationIcon from "../components/DenominationIcon";
 import { initialsAvatar } from "../utils/avatar";
 import { useApp } from "../context/AppContext";
 import { pressable } from "../utils/a11y";
+import { readFileAsDataUrl, coverCrop } from "../utils/photoCrop";
 import { compressPhoto, sendTestPush, getPhotoOriginals, savePhotoOriginals, downscaleDataUrl, uploadMedia, deleteAccount } from "../services/api";
 import { PROMPT_CATEGORIES, TRAITS_POOL, LOOKING_FOR_POOL, DETAIL_FIELDS } from "../data/profiles";
+import { SHADOW, SHADOW_BTN } from "../styles/ui";
 
 // Details editable on the profile page (lifestyle ones are answered in onboarding and required there)
 const DETAIL_ROWS = [
@@ -248,7 +250,7 @@ function InviteSection({ user }) {
         <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: C.sub, margin: "0 0 6px" }}>Your link</p>
         <p style={{ fontSize: 14, color: C.text, wordBreak: "break-all", margin: "0 0 12px", fontFamily: "monospace" }}>{link}</p>
         <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={copy} style={{ flex: 1, padding: "12px 0", borderRadius: 12, border: `1px solid ${C.border}`, background: C.bg, color: C.text, fontWeight: 700, cursor: "pointer" }}>{copied ? "Copied" : "Copy link"}</button>
+          <button onClick={copy} style={{ flex: 1, padding: "12px 0", borderRadius: 12, border: "none", background: C.bg, color: C.text, fontWeight: 700, cursor: "pointer", boxShadow: SHADOW }}>{copied ? "Copied" : "Copy link"}</button>
           <button onClick={share} style={{ flex: 1, padding: "12px 0", borderRadius: 12, border: "none", background: C.text, color: "#fff", fontWeight: 700, cursor: "pointer" }}>Share</button>
         </div>
       </div>
@@ -298,11 +300,11 @@ function SubscriptionStatusCard({ subStatus, onChange }) {
       {err && <p style={{ fontSize: 12.5, color: "#D32F2F", marginTop: 8 }}>{err}</p>}
 
       {!end ? null : ending ? (
-        <button onClick={() => run(resumeSubscription, "subscription_resumed")} disabled={busy} style={{ marginTop: 12, width: "100%", padding: 12, borderRadius: 12, background: "#111111", color: "#fff", border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer", opacity: busy ? 0.6 : 1 }}>
+        <button onClick={() => run(resumeSubscription, "subscription_resumed")} disabled={busy} style={{ marginTop: 12, width: "100%", padding: 14, borderRadius: 12, background: "#111111", color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", opacity: busy ? 0.6 : 1 }}>
           {busy ? "One moment…" : "Keep Agape+"}
         </button>
       ) : !confirming ? (
-        <button onClick={() => { track("subscription_cancel_tapped"); setConfirming(true); }} style={{ marginTop: 12, width: "100%", padding: 12, borderRadius: 12, background: "transparent", color: "#B3261E", border: "1.5px solid #E7B4AE", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
+        <button onClick={() => { track("subscription_cancel_tapped"); setConfirming(true); }} style={{ marginTop: 12, width: "100%", padding: 14, borderRadius: 12, background: "transparent", color: "#B3261E", border: "1.5px solid #E7B4AE", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
           Stop Agape+
         </button>
       ) : (
@@ -312,8 +314,8 @@ function SubscriptionStatusCard({ subStatus, onChange }) {
             Your {planName}{started ? ` was purchased on ${started}` : ""} and is paid until <strong>{end}</strong>. If you stop now you keep 15 likes a day, 3 Doves a week and everything else until that date. After {end} you return to the free plan and are not charged again.
           </p>
           <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={() => setConfirming(false)} disabled={busy} style={{ flex: 1, padding: 12, borderRadius: 12, background: "#F4F2EE", color: "#1A1612", border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>Keep it</button>
-            <button onClick={() => run(cancelSubscription, "subscription_cancelled")} disabled={busy} style={{ flex: 1, padding: 12, borderRadius: 12, background: "#B3261E", color: "#fff", border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer", opacity: busy ? 0.6 : 1 }}>
+            <button onClick={() => setConfirming(false)} disabled={busy} style={{ flex: 1, padding: 14, borderRadius: 12, background: "#F4F2EE", color: "#1A1612", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>Keep it</button>
+            <button onClick={() => run(cancelSubscription, "subscription_cancelled")} disabled={busy} style={{ flex: 1, padding: 14, borderRadius: 12, background: "#B3261E", color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", opacity: busy ? 0.6 : 1 }}>
               {busy ? "Stopping…" : "Stop Agape+"}
             </button>
           </div>
@@ -391,7 +393,7 @@ function SubscriptionPlans({ initialStatus }) {
       {/* Store apps: Apple and Google require their own in-app purchase, which comes in a later version.
           Until then the app sells nothing and does not point to the website for buying. */}
       {isNative && subStatus?.status !== "active" && (
-        <div style={{ borderRadius: 16, padding: 16, background: C.card, border: `1px solid ${C.border}`, marginTop: 4 }}>
+        <div style={{ borderRadius: 16, padding: 16, background: C.card, border: "none", marginTop: 4, boxShadow: SHADOW }}>
           <p style={{ fontSize: 14, fontWeight: 700, color: C.text, margin: 0 }}>Coming soon in the app</p>
           <p style={{ fontSize: 13, color: C.sub, marginTop: 6, lineHeight: 1.5 }}>Agape+ can't be bought in this version of the app yet. Everything else works as usual.</p>
         </div>
@@ -436,7 +438,7 @@ function SubscriptionPlans({ initialStatus }) {
         ))}
       </div>}
       {!isNative && subStatus?.status !== "active" && (
-        <button onClick={handleRestore} disabled={restoring} style={{ display: "block", margin: "0 auto", background: "none", border: "none", padding: "10px 12px", fontSize: 13, fontWeight: 700, color: C.primary, cursor: restoring ? "default" : "pointer", opacity: restoring ? 0.6 : 1 }}>
+        <button onClick={handleRestore} disabled={restoring} style={{ display: "block", margin: "0 auto", background: "none", border: "none", padding: "12px 12px", fontSize: 14, fontWeight: 700, color: C.primary, cursor: restoring ? "default" : "pointer", opacity: restoring ? 0.6 : 1 }}>
           {restoring ? "Looking for your purchase…" : "Restore purchase"}
         </button>
       )}
@@ -502,7 +504,7 @@ function BillingSection({ onViewPlans, initialStatus }) {
       <svg width={48} height={48} viewBox="0 0 24 24" fill="none" stroke={C.sub} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
       <p style={{ fontSize: 16, fontWeight: 700, color: C.text, marginTop: 16 }}>No active subscription</p>
       <p style={{ fontSize: 13, color: C.sub, marginTop: 4 }}>Your Agape+ plan and payments will appear here.</p>
-      <button onClick={() => { track("upgrade_tapped", { source: "billing" }); onViewPlans(); }} style={{ marginTop: 16, padding: "12px 24px", borderRadius: 12, fontSize: 14, fontWeight: 700, background: C.primary, color: "white", border: "none", cursor: "pointer" }}>View plans</button>
+      <button onClick={() => { track("upgrade_tapped", { source: "billing" }); onViewPlans(); }} style={{ marginTop: 16, padding: "14px 24px", borderRadius: 12, fontSize: 15, fontWeight: 700, background: C.primary, color: "white", border: "none", cursor: "pointer", boxShadow: SHADOW_BTN }}>View plans</button>
     </div>
   );
 }
@@ -921,7 +923,7 @@ function SettingsScreen({ onBack, initialSection = null }) {
                       inputStyle={{ width: "100%", padding: "12px 14px", fontSize: 16, fontWeight: 600, fontFamily: FONT, borderRadius: 12, border: `1.5px solid ${C.border}`, background: C.surface, outline: "none", color: C.text }}
                     />
                     <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                      <button onClick={() => { track("location_edit_cancelled"); setEditField(null); setEditValue(""); setEditLocationData(null); }} style={{ flex: 1, padding: "10px 0", borderRadius: 12, fontSize: 14, fontWeight: 600, background: C.surface, color: C.sub, border: "none", cursor: "pointer" }}>Cancel</button>
+                      <button onClick={() => { track("location_edit_cancelled"); setEditField(null); setEditValue(""); setEditLocationData(null); }} style={{ flex: 1, padding: "12px 0", borderRadius: 12, fontSize: 15, fontWeight: 600, background: C.surface, color: C.sub, border: "none", cursor: "pointer" }}>Cancel</button>
                       <button onClick={async () => {
                         track("location_saved", { location: editValue });
                         setSaving(true);
@@ -937,7 +939,7 @@ function SettingsScreen({ onBack, initialSection = null }) {
                           setEditField(null); setEditValue(""); setEditLocationData(null);
                         } catch (err) { setSaveError(err.message); }
                         setSaving(false);
-                      }} disabled={saving} style={{ flex: 1, padding: "10px 0", borderRadius: 12, fontSize: 14, fontWeight: 600, background: C.primary, color: "white", border: "none", cursor: "pointer", opacity: saving ? 0.5 : 1 }}>{saving ? "Saving…" : "Save"}</button>
+                      }} disabled={saving} style={{ flex: 1, padding: "12px 0", borderRadius: 12, fontSize: 15, fontWeight: 600, background: C.primary, color: "white", border: "none", cursor: "pointer", opacity: saving ? 0.5 : 1, boxShadow: SHADOW_BTN }}>{saving ? "Saving…" : "Save"}</button>
                     </div>
                   </div>
                 )}
@@ -983,14 +985,14 @@ function SettingsScreen({ onBack, initialSection = null }) {
                   <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
                     <button
                       onClick={() => { track("account_edit_cancelled", { field: editField }); setEditField(null); setEditValue(""); setSaveError(""); }}
-                      style={{ flex: 1, padding: "10px 0", borderRadius: 12, fontSize: 14, fontWeight: 600, background: C.surface, color: C.sub, border: "none", cursor: "pointer" }}
+                      style={{ flex: 1, padding: "12px 0", borderRadius: 12, fontSize: 15, fontWeight: 600, background: C.surface, color: C.sub, border: "none", cursor: "pointer" }}
                     >
                       Cancel
                     </button>
                     <button
                       onClick={saveField}
                       disabled={saving || !editValue.trim()}
-                      style={{ flex: 1, padding: "10px 0", borderRadius: 12, fontSize: 14, fontWeight: 600, background: C.primary, color: "white", border: "none", cursor: "pointer", opacity: saving ? 0.5 : 1 }}
+                      style={{ flex: 1, padding: "12px 0", borderRadius: 12, fontSize: 15, fontWeight: 600, background: C.primary, color: "white", border: "none", cursor: "pointer", opacity: saving ? 0.5 : 1, boxShadow: SHADOW_BTN }}
                     >
                       {saving ? "Saving…" : "Save"}
                     </button>
@@ -1088,8 +1090,8 @@ function SettingsScreen({ onBack, initialSection = null }) {
                     setDeleteError(err.message);
                     setDeleting(false);
                   }
-                }} style={{ padding: "14px 20px", borderRadius: 12, fontSize: 15, fontWeight: 700, background: "#e53e3e", color: "white", border: "none", cursor: "pointer" }}>{deleting ? "Deleting…" : "Delete my account"}</button>
-                <button onClick={() => { track("delete_account_cancelled"); setShowDeleteConfirm(false); }} style={{ padding: "14px 20px", borderRadius: 12, fontSize: 15, fontWeight: 600, background: C.card, color: C.text, border: "none", cursor: "pointer" }}>Cancel</button>
+                }} style={{ padding: "16px 20px", borderRadius: 12, fontSize: 16, fontWeight: 700, background: "#e53e3e", color: "white", border: "none", cursor: "pointer" }}>{deleting ? "Deleting…" : "Delete my account"}</button>
+                <button onClick={() => { track("delete_account_cancelled"); setShowDeleteConfirm(false); }} style={{ padding: "16px 20px", borderRadius: 12, fontSize: 16, fontWeight: 600, background: C.card, color: C.text, border: "none", cursor: "pointer" }}>Cancel</button>
               </div>
             </div>
           </div>
@@ -1283,13 +1285,40 @@ export default function Profile() {
   };
 
   const handleAddPhoto = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    track("photo_add_started");
-    const reader = new FileReader();
-    reader.onload = () => openCropper(reader.result, null);
-    reader.readAsDataURL(file);
+    const files = [...(e.target.files || [])];
     if (fileInputRef.current) fileInputRef.current.value = "";
+    if (!files.length) return;
+    track("photo_add_started", { count: files.length });
+    if (files.length === 1) {
+      openCropper(await readFileAsDataUrl(files[0]), null);
+      return;
+    }
+    // Several photos at once: add them centred, as many as there is room for.
+    // Each can still be tapped afterwards to crop it.
+    const regularPhotos = photos.slice(0, 4);
+    const room = 4 - regularPhotos.length;
+    if (room <= 0) return;
+    const picked = files.slice(0, room);
+    setUploading(true);
+    try {
+      const added = (await Promise.all(picked.map(async (file) => {
+        try {
+          const original = await readFileAsDataUrl(file);
+          return { original, cropped: await coverCrop(original) };
+        } catch { return null; }
+      }))).filter(Boolean);
+      if (added.length) {
+        await actions.updateProfile({ photos: [...regularPhotos, ...added.map((a) => a.cropped), ...photos.slice(4)] });
+        const o = await ensureOriginals();
+        const next = [...o];
+        next.splice(regularPhotos.length, 0, ...(await Promise.all(added.map((a) => downscaleDataUrl(a.original)))));
+        persistOriginals(next);
+      }
+      track("photos_added_multiple", { count: added.length, skipped: files.length - picked.length });
+    } catch (err) {
+      console.error("Save failed:", err);
+    }
+    setUploading(false);
   };
 
   // zoom 1 = the photo covers the 3:4 frame; the export uses exactly the preview's geometry
@@ -1448,11 +1477,11 @@ export default function Profile() {
 
           {editMode ? (
             <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-              <button onClick={cancelEdit} style={{ padding: "11px 14px", borderRadius: 9999, minHeight: 42, fontSize: 14, fontWeight: 600, background: C.bg, color: C.sub, border: `1px solid ${C.border}`, cursor: "pointer", fontFamily: FONT }}>Cancel</button>
-              <button onClick={saveEdit} disabled={saving} style={{ padding: "11px 16px", borderRadius: 9999, minHeight: 42, fontSize: 14, fontWeight: 600, background: C.text, color: "white", border: "none", cursor: "pointer", opacity: saving ? 0.6 : 1, fontFamily: FONT }}>{saving ? "Saving…" : "Save"}</button>
+              <button onClick={cancelEdit} style={{ padding: "13px 14px", borderRadius: 9999, minHeight: 42, fontSize: 15, fontWeight: 600, background: C.bg, color: C.sub, border: `1px solid ${C.border}`, cursor: "pointer", fontFamily: FONT }}>Cancel</button>
+              <button onClick={saveEdit} disabled={saving} style={{ padding: "13px 16px", borderRadius: 9999, minHeight: 42, fontSize: 15, fontWeight: 600, background: C.text, color: "white", border: "none", cursor: "pointer", opacity: saving ? 0.6 : 1, fontFamily: FONT }}>{saving ? "Saving…" : "Save"}</button>
             </div>
           ) : (
-            <button onClick={startEdit} style={{ display: "flex", alignItems: "center", gap: 6, padding: "11px 16px", borderRadius: 9999, minHeight: 42, fontSize: 14, fontWeight: 600, background: C.bg, color: C.text, border: `1px solid ${C.border}`, cursor: "pointer", flexShrink: 0, fontFamily: FONT }}>
+            <button onClick={startEdit} style={{ display: "flex", alignItems: "center", gap: 6, padding: "13px 16px", borderRadius: 9999, minHeight: 42, fontSize: 15, fontWeight: 600, background: C.bg, color: C.text, border: `1px solid ${C.border}`, cursor: "pointer", flexShrink: 0, fontFamily: FONT }}>
               <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke={C.text} strokeWidth={2}><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
               Edit
             </button>
@@ -1477,7 +1506,7 @@ export default function Profile() {
             onClick={() => s === "settings" ? setShowSettings(true) : setSection(s)}
             style={{
               flex: 1,
-              padding: "10px 0",
+              padding: "12px 0",
               borderRadius: 9999,
               fontSize: 12,
               fontWeight: 700,
@@ -1518,7 +1547,7 @@ export default function Profile() {
               else if (m.target === "detail") setEditingDetail(m.row);
             };
             return (
-              <div style={{ borderRadius: 16, padding: 16, background: C.card, border: `1px solid ${C.border}` }}>
+              <div style={{ borderRadius: 16, padding: 16, background: C.card, border: "none", boxShadow: SHADOW }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 }}>
                   <p style={{ fontSize: 14, fontWeight: 700, color: C.text, margin: 0 }}>Complete your profile</p>
                   <span style={{ fontSize: 12, fontWeight: 700, color: C.primary }}>{pct}%</span>
@@ -1529,7 +1558,7 @@ export default function Profile() {
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   {missing.slice(0, 3).map((m) => (
-                    <button key={m.key} onClick={() => go(m)} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px", borderRadius: 12, background: C.bg, border: `1px solid ${C.border}`, cursor: "pointer", textAlign: "left" }}>
+                    <button key={m.key} onClick={() => go(m)} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px", borderRadius: 12, background: C.bg, border: "none", cursor: "pointer", textAlign: "left", boxShadow: SHADOW }}>
                       <span style={{ fontSize: 13, fontWeight: 600, color: C.text, fontFamily: FONT }}>{m.label}</span>
                       <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={C.sub} strokeWidth={2}><polyline points="9 18 15 12 9 6" /></svg>
                     </button>
@@ -1561,7 +1590,7 @@ export default function Profile() {
             <button
               onClick={() => { track("upgrade_tapped", { source: "profile_banner" }); openSettings("subscription"); }}
               style={{
-                padding: "8px 16px",
+                padding: "10px 16px",
                 borderRadius: 9999,
                 fontSize: 12,
                 fontWeight: 700,
@@ -1597,7 +1626,7 @@ export default function Profile() {
 
           {/* Photos — only visible after clicking hero photo */}
           {editPhotos && (
-          <div ref={photosRef} style={{ borderRadius: 16, padding: 16, background: C.card, border: `1px solid ${C.border}` }}>
+          <div ref={photosRef} style={{ borderRadius: 16, padding: 16, background: C.card, border: "none", boxShadow: SHADOW }}>
             <p style={{ fontSize: 10, fontWeight: 600, color: C.primary, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 12 }}>My photos</p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
               {photos.slice(0, 4).map((url, i) => (
@@ -1668,10 +1697,10 @@ export default function Profile() {
               )}
 
             </div>
-            <input ref={fileInputRef} type="file" accept="image/*" onChange={handleAddPhoto} style={{ display: "none" }} />
+            <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleAddPhoto} style={{ display: "none" }} />
             <button
               onClick={() => setEditPhotos(false)}
-              style={{ width: "100%", marginTop: 12, padding: "14px 0", borderRadius: 12, background: C.primary, color: "white", border: "none", cursor: "pointer", fontSize: 15, fontWeight: 700, letterSpacing: "0.02em" }}
+              style={{ width: "100%", marginTop: 12, padding: "16px 0", borderRadius: 12, background: C.primary, color: "white", border: "none", cursor: "pointer", fontSize: 16, fontWeight: 700, letterSpacing: "0.02em", boxShadow: SHADOW_BTN }}
             >
               Done
             </button>
@@ -1680,7 +1709,7 @@ export default function Profile() {
 
           {/* About me */}
           {currentUser.bio ? (
-            <div style={{ borderRadius: 16, padding: 14, background: C.card, border: `1px solid ${C.border}` }}>
+            <div style={{ borderRadius: 16, padding: 14, background: C.card, border: "none", boxShadow: SHADOW }}>
               <p style={{ fontSize: 16, fontWeight: 700, color: C.text, margin: "0 0 6px", lineHeight: 1.4 }}>About me</p>
               <p style={{ fontSize: 15.5, color: C.text, margin: 0, lineHeight: 1.55, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{currentUser.bio}</p>
               <button onClick={() => { track("about_me_opened"); setEditingAbout(true); }} style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, padding: "6px 12px", borderRadius: 9999, background: C.surface, color: C.sub, border: "none", cursor: "pointer" }}>
@@ -1803,8 +1832,7 @@ export default function Profile() {
                   borderRadius: 16,
                   padding: 16,
                   background: C.card,
-                  border: `1px solid ${C.border}`,
-                }}
+                  border: "none", boxShadow: SHADOW }}
               >
                 <p
                   style={{
@@ -1989,9 +2017,9 @@ export default function Profile() {
             onClick={() => { track("sign_out_tapped", { source: "profile" }); actions.logout(); }}
             style={{
               width: "100%",
-              padding: "16px 0",
+              padding: "18px 0",
               borderRadius: 16,
-              fontSize: 14,
+              fontSize: 15,
               fontWeight: 600,
               background: C.card,
               color: "#EF4444",
@@ -2029,7 +2057,7 @@ export default function Profile() {
                     {f.options.map((opt) => {
                       const on = draft[f.key] === opt;
                       return (
-                        <button key={opt} onClick={() => setValue(f.key, opt)} style={{ padding: "10px 14px", borderRadius: 9999, background: on ? C.text : C.bg, color: on ? "#fff" : C.text, border: `1px solid ${on ? C.text : C.border}`, cursor: "pointer", fontSize: 14, fontWeight: 600, fontFamily: FONT }}>
+                        <button key={opt} onClick={() => setValue(f.key, opt)} style={{ padding: "12px 14px", borderRadius: 9999, background: on ? C.text : C.bg, color: on ? "#fff" : C.text, border: `1px solid ${on ? C.text : C.border}`, cursor: "pointer", fontSize: 15, fontWeight: 600, fontFamily: FONT }}>
                           {opt}
                         </button>
                       );
@@ -2037,7 +2065,7 @@ export default function Profile() {
                   </div>
                 </div>
               ))}
-              <button onClick={save} style={{ width: "100%", marginTop: 14, padding: "13px 0", borderRadius: 12, fontSize: 14.5, fontWeight: 600, background: C.text, color: "#fff", border: "none", cursor: "pointer", fontFamily: FONT }}>Done</button>
+              <button onClick={save} style={{ width: "100%", marginTop: 14, padding: "15px 0", borderRadius: 12, fontSize: 15.5, fontWeight: 600, background: C.text, color: "#fff", border: "none", cursor: "pointer", fontFamily: FONT }}>Done</button>
             </div>
           </div>
         );
@@ -2046,9 +2074,9 @@ export default function Profile() {
       {cropSrc && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.9)", zIndex: 9999, display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 16px", paddingTop: "max(16px, env(safe-area-inset-top, 48px))" }}>
-            <button onClick={() => { track("photo_crop_cancelled"); setCropSrc(null); setCropIdx(null); }} style={{ fontSize: 16, fontWeight: 600, color: "white", background: "none", border: "none", cursor: "pointer", padding: "8px 4px" }}>Cancel</button>
+            <button onClick={() => { track("photo_crop_cancelled"); setCropSrc(null); setCropIdx(null); }} style={{ fontSize: 16, fontWeight: 600, color: "white", background: "none", border: "none", cursor: "pointer", padding: "10px 4px" }}>Cancel</button>
             <p style={{ fontSize: 16, fontWeight: 700, color: "white" }}>Crop photo</p>
-            <button onClick={saveCrop} disabled={uploading} style={{ fontSize: 16, fontWeight: 700, color: uploading ? "#666" : "#4ADE80", background: "none", border: "none", cursor: "pointer", padding: "8px 4px" }}>{uploading ? "Saving…" : "Save"}</button>
+            <button onClick={saveCrop} disabled={uploading} style={{ fontSize: 16, fontWeight: 700, color: uploading ? "#666" : "#4ADE80", background: "none", border: "none", cursor: "pointer", padding: "10px 4px" }}>{uploading ? "Saving…" : "Save"}</button>
           </div>
           <div
             style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", touchAction: "none" }}
@@ -2218,7 +2246,7 @@ export default function Profile() {
                   <button
                     key={cat}
                     onClick={() => setEditingPromptData((d) => ({ ...d, category: cat }))}
-                    style={{ flexShrink: 0, padding: "11px 16px", borderRadius: 999, minHeight: 42, fontSize: 14, fontWeight: 600, fontFamily: FONT, cursor: "pointer", border: `1.5px solid ${cat === editingPromptData.category ? C.primary : C.border}`, background: cat === editingPromptData.category ? C.primary : C.card, color: cat === editingPromptData.category ? "#fff" : C.text }}
+                    style={{ flexShrink: 0, padding: "13px 16px", borderRadius: 999, minHeight: 42, fontSize: 15, fontWeight: 600, fontFamily: FONT, cursor: "pointer", border: `1.5px solid ${cat === editingPromptData.category ? C.primary : C.border}`, background: cat === editingPromptData.category ? C.primary : C.card, color: cat === editingPromptData.category ? "#fff" : C.text }}
                   >
                     {cat}
                   </button>
@@ -2230,9 +2258,9 @@ export default function Profile() {
                     key={q}
                     onClick={() => selectPromptQuestion(q)}
                     style={{
-                      padding: "12px 14px",
+                      padding: "14px 14px",
                       borderRadius: 12,
-                      fontSize: 14,
+                      fontSize: 15,
                       fontWeight: 600,
                       fontFamily: FONT,
                       textAlign: "left",
