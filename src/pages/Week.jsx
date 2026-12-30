@@ -91,12 +91,14 @@ export default function Week() {
     const p = full(s.id);
     // nothing to rate on an empty profile: straight to the photos
     if (p && !s.ratings && !rateItems(p).length) patch(s.id, { ratings: {} });
-    setView("know");
+    // once rated, they open straight on the full profile
+    setView(s.ratings || (p && !rateItems(p).length) ? "profile" : "know");
     setOpenId(s.id);
     track("week_opened", { rated: !!s.ratings });
   };
   const onRated = (ratings) => {
     patch(openId, { ratings });
+    setView("profile");
     setTaste(learn(uid, ratings));
     track("week_rated", { items: Object.keys(ratings).length, loved: Object.values(ratings).filter((r) => (ratingValue(r) ?? -1) >= LOVED_AT).length });
   };
@@ -107,6 +109,9 @@ export default function Week() {
   const full = (id) => ranked.find((p) => p.id === id) || (state.profiles || []).find((p) => p.id === id) || null;
   const openProfile = openId ? full(openId) : null;
   const openSlot = openId ? slots.find((s) => s.id === openId) : null;
+
+  // what you rated "love it" on their profile becomes the starting picks when you reach out
+  const lovedChips = (p, ratings) => (ratings ? rateItems(p).filter((it) => it.chip && (ratingValue(ratings[it.key]) ?? -1) >= LOVED_AT).map((it) => it.chip) : []);
 
   const reachOut = async ({ comment, highlights }) => {
     const id = openId;
@@ -274,11 +279,11 @@ export default function Week() {
       {openProfile && !composer && view === "profile" && (
         <ProfileSheet
           profile={openProfile}
-          onClose={() => setView("know")}
+          onClose={() => setOpenId(null)}
           onReport={() => setShowReport(true)}
           actions={[
             { label: "Not for me", onClick: pass },
-            { label: "Reach out", primary: true, onClick: () => { setStartPicks([]); track("week_reach_out_started"); setComposer(true); } },
+            { label: "Reach out", primary: true, onClick: () => { setStartPicks(lovedChips(openProfile, openSlot?.ratings)); track("week_reach_out_started"); setComposer(true); } },
           ]}
         />
       )}
