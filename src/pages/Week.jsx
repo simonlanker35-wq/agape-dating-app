@@ -165,14 +165,14 @@ export default function Week() {
         <div style={{ display: "flex", alignItems: "flex-end", gap: 12 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ fontSize: 14, color: C.sub, margin: 0 }}>{dateLine}</p>
-            <h2 style={{ fontFamily: SERIF, fontSize: 30, fontWeight: 600, color: C.text, margin: "2px 0 0", lineHeight: 1.15 }}>{title}</h2>
+            <h2 style={{ fontFamily: SERIF, fontSize: 30, fontWeight: 600, color: C.text, margin: "6px 0 0", lineHeight: 1.15 }}>{title}</h2>
           </div>
           <button onClick={() => setShowFilter(true)} aria-label="Filters"
             style={{ width: 42, height: 42, borderRadius: 21, border: `1px solid ${C.border}`, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
             <SlidersHorizontal size={18} color={C.text} />
           </button>
         </div>
-        <p style={{ fontSize: 15, color: C.sub, margin: "10px 0 24px", lineHeight: 1.5 }}>
+        <p style={{ fontSize: 15, color: C.sub, margin: "14px 0 32px", lineHeight: 1.55 }}>
           Three people this week. You can write to each of them on their day only.
         </p>
 
@@ -202,8 +202,8 @@ export default function Week() {
               const p = full(s.id);
               const reasons = (p?.compatibilityReasons || []).slice(0, 2);
               return (
-                <div key={s.id} style={{ borderRadius: 18, background: "#fff", border: `1px solid ${C.border}`, boxShadow: SHADOW, padding: 16, marginBottom: 8 }}>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "0 0 14px" }}>
+                <div key={s.id} style={{ borderRadius: 18, background: "#fff", border: `1px solid ${C.border}`, boxShadow: SHADOW, padding: 20, marginBottom: 20 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "0 0 18px" }}>
                     <span style={{ fontSize: 13, fontWeight: 600, color: C.primary }}>Today</span>
                     <span style={{ fontSize: 13, color: C.sub }}>Open until midnight</span>
                   </div>
@@ -219,22 +219,22 @@ export default function Week() {
                         <span style={{ fontFamily: SERIF, fontSize: 24, fontWeight: 600, color: C.text, lineHeight: 1.1 }}>{s.snap.name}{s.snap.age ? <span style={{ fontWeight: 400, color: C.sub }}> {s.snap.age}</span> : null}</span>
                         {p?.isVerified && <VerifiedBadge size={16} />}
                       </span>
-                      {p && <p style={{ fontSize: 14, color: C.sub, margin: "6px 0 0", display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" }}>
+                      {p && <p style={{ fontSize: 14, color: C.sub, margin: "8px 0 0", display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" }}>
                         {p.denomination && <><DenominationIcon denomination={p.denomination} size={13} /> {p.denomination}</>}
                         {p.denomination && p.location && <span>·</span>}{p.location}
                       </p>}
                       {reasons.length > 0 && (
-                        <p style={{ fontSize: 14, color: C.text, margin: "10px 0 0", lineHeight: 1.45 }}>
+                        <p style={{ fontSize: 14, color: C.text, margin: "14px 0 0", lineHeight: 1.5 }}>
                           {reasons.map((r) => r.replace(/\.$/, "")).join(". ")}.
                         </p>
                       )}
-                      {p?.compatibilityScore != null && <p style={{ fontSize: 13, color: C.sub, margin: "8px 0 0" }}>{p.compatibilityScore}% match</p>}
+                      {p?.compatibilityScore != null && <p style={{ fontSize: 13, color: C.sub, margin: "10px 0 0" }}>{p.compatibilityScore}% match</p>}
                     </div>
                   </div>
-                  {!s.ratings && <p style={{ fontSize: 13.5, color: C.sub, margin: "14px 0 0", lineHeight: 1.45 }}>Read what {s.snap.name} wrote first. The photos show once you've rated it.</p>}
+                  {!s.ratings && <p style={{ fontSize: 13.5, color: C.sub, margin: "18px 0 0", lineHeight: 1.5 }}>Read what {s.snap.name} wrote first. The photos show once you've rated it.</p>}
                   {p ? (
                     <button onClick={() => open(s)}
-                      style={{ width: "100%", marginTop: 14, padding: "15px 0", borderRadius: 12, border: "none", background: C.primary, color: "#fff", fontSize: 16, fontWeight: 600, fontFamily: FONT, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 4 }}>
+                      style={{ width: "100%", marginTop: 18, padding: "16px 0", borderRadius: 12, border: "none", background: C.primary, color: "#fff", fontSize: 16, fontWeight: 600, fontFamily: FONT, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 4 }}>
                       {s.ratings ? `See ${s.snap.name}'s profile` : `Get to know ${s.snap.name}`} <ChevronRight size={18} />
                     </button>
                   ) : (
@@ -246,7 +246,7 @@ export default function Week() {
             const label = st === "locked" ? "Someone new" : st === "reached" ? `You wrote to ${s.snap.name}` : st === "passed" ? `${s.snap.name}, not for you` : `${s.snap.name}, missed`;
             const note = st === "locked" ? `Arrives on ${weekdayName(s.day)}` : st === "reached" ? "They'll see it in their Sparks" : st === "missed" ? "Their day has passed" : null;
             return (
-              <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 0", borderTop: idx === 0 || slotState(slots[idx - 1], today) === "today" ? "none" : `1px solid ${C.border}` }}>
+              <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 16, padding: "20px 0", borderTop: idx === 0 || slotState(slots[idx - 1], today) === "today" ? "none" : `1px solid ${C.border}` }}>
                 <Leaf day={s.day} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ fontSize: 16, fontWeight: 500, color: st === "locked" ? C.sub : C.text, margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</p>
@@ -261,7 +261,7 @@ export default function Week() {
         </div>
 
         {slots.length > 0 && !nextSlot && !todaySlot && (
-          <p style={{ fontSize: 14.5, color: C.sub, margin: "20px 0 0", lineHeight: 1.5 }}>
+          <p style={{ fontSize: 14.5, color: C.sub, margin: "28px 0 0", lineHeight: 1.5 }}>
             Sunday is a day of rest. Your next three people arrive on {weekdayName(nextMonday)} {parseYmd(nextMonday).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}.
           </p>
         )}
