@@ -57,6 +57,11 @@ export default function Week() {
     return () => clearInterval(t);
   }, []);
   useEffect(() => { setData(loadWeek(uid)); setTaste(loadTaste(uid)); }, [uid]);
+  // Opening the week with nobody in the list looks for people again (as Seek did)
+  useEffect(() => {
+    if (!(state.profiles || []).length && state.seekStatus !== "loading") actions.refreshDiscover();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const ranked = useMemo(
     // compatibility plus what your ratings so far say you like (utils/taste.js)
@@ -132,7 +137,8 @@ export default function Week() {
     actions.refreshDiscover();
   };
 
-  const loading = state.seekStatus !== "ready" && !slots.length;
+  const loading = state.seekStatus === "loading" && !slots.length;
+  const failed = state.seekStatus === "error" && !slots.length;
   const nextMonday = addDays(mondayOf(today), 7);
   const title = todaySlot
     ? `Today: ${todaySlot.snap.name}`
@@ -163,7 +169,15 @@ export default function Week() {
 
         {loading && <p style={{ fontSize: 15, color: C.sub, textAlign: "center", padding: 40 }}>Preparing your week…</p>}
 
-        {!loading && !slots.length && (
+        {failed && (
+          <div style={{ textAlign: "center", padding: "20px 10px" }}>
+            <h3 style={{ fontSize: 19, fontWeight: 700, color: C.text, margin: "0 0 6px" }}>Couldn't load your week</h3>
+            <p style={{ fontSize: 15, color: C.sub, lineHeight: 1.5, margin: "0 0 16px" }}>Check your connection and try again.</p>
+            <button onClick={() => actions.refreshDiscover()} style={{ padding: "15px 24px", borderRadius: 14, border: "none", background: C.primary, color: "#fff", fontSize: 16, fontWeight: 700, fontFamily: FONT, cursor: "pointer", boxShadow: SHADOW_BTN }}>Try again</button>
+          </div>
+        )}
+
+        {!loading && !failed && !slots.length && (
           <div style={{ textAlign: "center", padding: "20px 10px" }}>
             <Pip pose="sprig" size={140} float style={{ marginBottom: 10 }} />
             <h3 style={{ fontSize: 19, fontWeight: 700, color: C.text, margin: "0 0 6px" }}>Nobody new fits right now</h3>

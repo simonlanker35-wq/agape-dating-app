@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { ChevronLeft, X } from "lucide-react";
 import DoveIcon from "./DoveIcon";
 import HighlightPicker from "./HighlightPicker";
-import { highlightsNeeded, wordCount, COMMENT_MIN_WORDS, HIGHLIGHTS_MAX } from "../utils/highlights";
+import { highlightsNeeded, highlightGroups, wordCount, COMMENT_MIN_WORDS, HIGHLIGHTS_MAX } from "../utils/highlights";
 
 const C = { bg: "#FFFFFF", surface: "#F4F2EE", primary: "#B8912A", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF" };
 const FONT = "'Outfit', system-ui, sans-serif";
@@ -16,7 +16,7 @@ const SERIF = "'Lora', Georgia, serif";
 export default function LikeComposer({ profile, target = { type: "profile", index: 0 }, dove = false, doveLocked = false, dovesLeft = 0, initialPicks = [], onSend, onClose }) {
   const needed = highlightsNeeded(profile);
   const [step, setStep] = useState(needed > 0 ? 1 : 2);
-  const [picks, setPicks] = useState(() => initialPicks.slice(0, HIGHLIGHTS_MAX));
+  const [picks, setPicks] = useState(() => { const chips = highlightGroups(profile).flatMap((g) => g.items); return initialPicks.filter((p) => chips.includes(p)).slice(0, HIGHLIGHTS_MAX); });
   const [comment, setComment] = useState("");
   const [isDove, setIsDove] = useState(dove || doveLocked);
   const words = wordCount(comment);

@@ -36,7 +36,7 @@ const TOURS = {
     { selector: 'button[aria-label="Video call"]', title: "Video call", text: "Rather meet on a call first? Schedule one here — the planning clock pauses until after the call." },
   ],
   week: [
-    { full: true, title: "Your week", text: "No endless feed here. Every week you get three people, one a day, chosen for you on faith, values and what you both want. Get to know today's person first: rate their answers, values and interests — love it, fine or not for me. Then their photos unlock and you can reach out, but only on their day. Your ratings teach Agape what you're looking for. Sunday is a day of rest." },
+    { full: true, title: "Your week", text: "No endless feed here. Every week you get three people, one a day, chosen for you on faith, values and what you both want. Get to know today's person first: rate their answers and the essentials (denomination, church, what they want, children) — love it, fine or not for me. Then their photos unlock and you can reach out, but only on their day. Your ratings teach Agape what you're looking for. Sunday is a day of rest." },
   ],
   standouts: [
     { full: true, title: "Chosen", text: "Every Wednesday we pick the three people who match you best on faith, what you both want, lifestyle and shared interests. Open each one, then pick one and send them a Dove, with your picks and a comment." },

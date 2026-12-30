@@ -14,12 +14,52 @@ for (let i = 1; i <= 40; i++) {
   ids.push(id);
   be.seedProfile({
     id, email: `user${i}@sim.test`, name: ["Anna", "Ben", "Clara", "David", "Elena", "Felix", "Grace", "Hannes"][i % 8] + i, age: 22 + (i % 12), gender: i % 2 ? "male" : "female",
-    denomination: ["Catholic", "Orthodox", "Protestant"][i % 3], job: "Teacher", school: "", location_city: "Schwyz", location_lat: 47.02 + (i % 5) * 0.01, location_lng: 8.65,
+    denomination: ["Catholic", "Orthodox", "Protestant"][i % 3], job: "Teacher", school: "", location_city: "London", location_lat: 51.5 + (i % 5) * 0.01, location_lng: -0.13 + (i % 4) * 0.02,
     photos: [PHOTO], prompts: [{ prompt: "My faith means to me", answer: "Everything" }, { prompt: "I go crazy for", answer: "hiking" }, { prompt: "Prayer", answer: "every morning" }],
     interests: ["Hiking", "Cooking"], details: { kids: "want", church: "weekly" }, filters: { minAge: 18, maxAge: 45, maxDistance: 80, denominations: [], details: {} },
     intent: i % 3 === 0 ? "friends" : i % 3 === 1 ? "both" : "date",
   });
 }
+// Six complete test profiles (women, around London), so "Your week" and "Get to know" have a lot to rate.
+// Placeholder photos with an initial only — no real people.
+const RICH = [
+  { name: "Hannah", age: 27, denomination: "Orthodox", job: "Nurse", city: "Camden", tint: "#7A4B8C", bio: "Nurse on a children's ward, choir on Thursdays, and happiest on a mountain at sunrise. Looking for someone to pray with and laugh with.",
+    prompts: [["What my faith means to me", "It carried me through my father's illness. Now it's the first thing I want to share with someone."], ["A perfect Sunday", "Liturgy, a long lunch with family, then a slow walk along the Thames."], ["I'm looking for someone who", "Takes faith seriously but doesn't take himself too seriously."]],
+    values: ["Faith", "Kindness", "Loyalty", "Humour", "Family-oriented"], interests: ["Hiking", "Worship Music", "Cooking", "Photography"],
+    details: { wantsChildren: "Yes", hasChildren: "No", lookingFor: "Marriage", churchAttendance: "Every week", prayer: "Daily", exercise: "Almost daily", drinking: "On special occasions", smoking: "Non-smoker", pets: "No pets, but I love them", education: "Bachelor's", relocate: "Within my country" } },
+  { name: "Miriam", age: 30, denomination: "Catholic", job: "Primary teacher", city: "Islington", tint: "#3B6E8F", bio: "Teaching 8-year-olds keeps me humble. I read too many novels and bake bread on Saturdays.",
+    prompts: [["The way to my heart", "Remember the small things I told you weeks ago."], ["My favourite Bible verse", "Lamentations 3:22–23 — new every morning."], ["Together we could", "Volunteer at the food bank and then argue about which café is best."]],
+    values: ["Patience", "Honesty", "Generosity", "Prayerful", "Supportive"], interests: ["Reading", "Coffee", "Volunteering", "Board Games"],
+    details: { wantsChildren: "Yes", hasChildren: "No", lookingFor: "Marriage", churchAttendance: "Every week", prayer: "Daily", exercise: "Sometimes", drinking: "Socially", smoking: "Non-smoker", pets: "Cat", education: "Master's", relocate: "Yes" } },
+  { name: "Lea", age: 25, denomination: "Protestant", job: "Physiotherapist", city: "Hackney", tint: "#4C8A5A", bio: "Trail runner, worship team bass player, terrible at keeping plants alive.",
+    prompts: [["What my faith means to me", "Grace I didn't earn, and a reason to keep going on the hard days."], ["I go crazy for", "Long runs on Hampstead Heath that end with a cold swim in the ponds."], ["A green flag for me", "You're kind to waiters and you call your mum."]],
+    values: ["Adventurous", "Joyful", "Faith", "Encouraging", "Discipline"], interests: ["Running", "Music", "Swimming", "Camping", "Fitness"],
+    details: { wantsChildren: "Open to it", hasChildren: "No", lookingFor: "A serious relationship", churchAttendance: "Every week", prayer: "A few times a week", exercise: "Daily", drinking: "Not for me", smoking: "Non-smoker", pets: "Dog", education: "Bachelor's", relocate: "Within my country" } },
+  { name: "Sara", age: 29, denomination: "Orthodox", job: "Architect", city: "Greenwich", tint: "#A3523F", bio: "I design houses and dream about building a home. Big family, bigger dinners.",
+    prompts: [["A perfect Sunday", "Church, then cooking for twelve people who all arrive late."], ["My love language", "Quality time — phones away, conversation on."], ["I'm looking for someone who", "Wants a home full of people, prayer and good food."]],
+    values: ["Family-oriented", "Hardworking", "Creativity", "Respectful", "Faith"], interests: ["Art", "Cooking", "Travel", "Gardening"],
+    details: { wantsChildren: "Yes", hasChildren: "No", lookingFor: "Marriage", churchAttendance: "A few times a month", prayer: "Daily", exercise: "Sometimes", drinking: "Socially", smoking: "Non-smoker", pets: "Pet-free", education: "Master's", relocate: "No" } },
+  { name: "Noemi", age: 24, denomination: "Catholic", job: "Social worker", city: "Clapham", tint: "#B8912A", bio: "Pilgrimage walker, youth group leader and the friend who always brings snacks.",
+    prompts: [["What my faith means to me", "Night prayer walks across London with friends, singing on the way — that's when I feel closest to God."], ["Together we could", "Lead the youth group camp and survive it."], ["The way to my heart", "Pray for me without being asked."]],
+    values: ["Servant-hearted", "Compassion", "Empathy", "Humility", "Joyful"], interests: ["Mission Trips", "Volunteering", "Hiking", "Dancing"],
+    details: { wantsChildren: "Yes", hasChildren: "No", lookingFor: "Marriage", churchAttendance: "Every week", prayer: "Daily", exercise: "Sometimes", drinking: "Not for me", smoking: "Non-smoker", pets: "Bird", education: "Bachelor's", relocate: "Yes" } },
+  { name: "Ruth", age: 31, denomination: "Protestant", job: "Accountant", city: "Richmond", tint: "#5E6B78", bio: "Calm, organised, secretly funny. I cycle to work along the canal and read the Psalms every morning.",
+    prompts: [["My favourite Bible verse", "Ruth 1:16 — obviously. But I mean it."], ["I go crazy for", "A quiet early ride through Richmond Park before the city wakes up."], ["A green flag for me", "You're the same person on Sunday and on Monday."]],
+    values: ["Trustworthy", "Intelligence", "Independent", "Loyalty", "Prayerful"], interests: ["Cycling", "Reading", "Podcasts", "Coffee"],
+    details: { wantsChildren: "Not sure yet", hasChildren: "No", lookingFor: "A serious relationship", churchAttendance: "A few times a month", prayer: "Daily", exercise: "Almost daily", drinking: "On special occasions", smoking: "Non-smoker", pets: "No pets, but I love them", education: "Bachelor's", relocate: "Within my country" } },
+];
+const COORDS = { Camden: [51.539, -0.143], Islington: [51.536, -0.103], Hackney: [51.545, -0.055], Greenwich: [51.483, -0.009], Clapham: [51.462, -0.138], Richmond: [51.461, -0.303] };
+RICH.forEach((r, k) => {
+  const id = `00000000-0000-4000-8000-${String(100 + k).padStart(12, "0")}`;
+  const photo = (n) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><rect width="600" height="800" fill="${r.tint}"/><text x="300" y="470" font-size="260" font-family="Georgia, serif" text-anchor="middle" fill="white" opacity="${n ? 0.75 : 1}">${r.name[0]}</text></svg>`);
+  be.seedProfile({
+    id, email: `${r.name.toLowerCase()}@sim.test`, name: r.name, age: r.age, gender: "female", denomination: r.denomination, job: r.job, school: "",
+    location_city: r.city, location_lat: COORDS[r.city][0], location_lng: COORDS[r.city][1], photos: [photo(0), photo(1), photo(2)], bio: r.bio,
+    prompts: r.prompts.map(([prompt, answer]) => ({ prompt, answer })), traits: r.values, looking_for: r.values, interests: r.interests, details: r.details,
+    filters: { minAge: 18, maxAge: 45, maxDistance: 80, denominations: [], details: {} }, intent: "date", created_at: new Date(Date.now() - (k + 2) * 86400e3).toISOString(),
+  });
+});
+
 // signed in as user 1 (male, here for both)
 be.db.profiles.find((p) => p.id === ids[0]).intent = new URLSearchParams(location.search).get("intent") || "both";
 if (new URLSearchParams(location.search).get("old")) be.db.profiles.find((p) => p.id === ids[0]).created_at = "2026-09-01T10:00:00.000Z";

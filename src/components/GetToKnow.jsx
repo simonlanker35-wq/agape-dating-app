@@ -16,8 +16,8 @@ const CHOICES = [
   { id: "love", label: "Love it" },
 ];
 
-// Personality before photos: rate each of someone's prompts, values, goals, lifestyle details and
-// interests one by one. Their photos unlock when everything is rated.
+// Personality before photos: rate someone's prompts and the essentials (denomination, church,
+// what they're looking for, children) one by one. Their photos unlock when everything is rated.
 // onRated(ratings) is called once at the end; afterwards the reveal screen offers the next steps.
 export default function GetToKnow({ profile, initialRatings = null, onRated, onClose, onReachOut, onPass, onSeeProfile }) {
   const items = rateItems(profile);
@@ -113,7 +113,7 @@ export default function GetToKnow({ profile, initialRatings = null, onRated, onC
           </div>
           <div style={{ display: "flex", gap: 10, padding: "12px 16px max(20px, env(safe-area-inset-bottom, 20px))", borderTop: `1px solid ${C.border}` }}>
             <button onClick={onPass} style={{ flex: 1, padding: "17px 0", borderRadius: 14, border: "none", background: "#fff", boxShadow: SHADOW, color: C.text, fontSize: 16, fontWeight: 600, fontFamily: FONT, cursor: "pointer" }}>Not for me</button>
-            <button onClick={() => onReachOut(loved.filter((it) => it.group !== "Prompt").map((it) => it.label))}
+            <button onClick={() => onReachOut(loved.filter((it) => it.chip).map((it) => it.chip))}
               style={{ flex: 2, padding: "17px 0", borderRadius: 14, border: "none", background: C.primary, boxShadow: SHADOW_BTN, color: "#fff", fontSize: 16.5, fontWeight: 700, fontFamily: FONT, cursor: "pointer" }}>Reach out</button>
           </div>
         </>
