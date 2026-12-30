@@ -1712,18 +1712,18 @@ export default function Profile() {
             <div style={{ borderRadius: 16, padding: 14, background: C.card, border: "none", boxShadow: SHADOW }}>
               <p style={{ fontSize: 16, fontWeight: 700, color: C.text, margin: "0 0 6px", lineHeight: 1.4 }}>About me</p>
               <p style={{ fontSize: 15.5, color: C.text, margin: 0, lineHeight: 1.55, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{currentUser.bio}</p>
-              <button onClick={() => { track("about_me_opened"); setEditingAbout(true); }} style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, padding: "6px 12px", borderRadius: 9999, background: C.surface, color: C.sub, border: "none", cursor: "pointer" }}>
-                <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
+              <button onClick={() => { track("about_me_opened"); setEditingAbout(true); }} style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 8, fontSize: 15, fontWeight: 600, padding: "11px 18px", borderRadius: 9999, background: C.surface, color: C.sub, border: "none", cursor: "pointer" }}>
+                <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
                 Edit
               </button>
             </div>
           ) : (
             <button onClick={() => { track("about_me_opened"); setEditingAbout(true); }}
               style={{ width: "100%", borderRadius: 16, border: `1.5px dashed ${C.primary}`, background: C.primarySoft, padding: "16px 14px", textAlign: "left", cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}>
-              <span style={{ width: 32, height: 32, borderRadius: "50%", background: C.primary, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 600, lineHeight: 1, flexShrink: 0 }}>+</span>
+              <span style={{ width: 38, height: 38, borderRadius: "50%", background: C.primary, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, fontWeight: 600, lineHeight: 1, flexShrink: 0 }}>+</span>
               <span>
-                <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: C.text, fontFamily: FONT }}>About me</span>
-                <span style={{ display: "block", fontSize: 12, color: C.sub, fontFamily: FONT, marginTop: 2 }}>Write a few lines in your own words</span>
+                <span style={{ display: "block", fontSize: 16.5, fontWeight: 700, color: C.text, fontFamily: FONT }}>About me</span>
+                <span style={{ display: "block", fontSize: 14, color: C.sub, fontFamily: FONT, marginTop: 2 }}>Write a few lines in your own words</span>
               </span>
             </button>
           )}
@@ -1816,7 +1816,7 @@ export default function Profile() {
               onClick={openNewPromptEditor}
               style={{ width: "100%", borderRadius: 16, border: `1.5px dashed ${C.primary}`, background: C.primarySoft, padding: "16px 14px", textAlign: "left", cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}
             >
-              <span style={{ width: 32, height: 32, borderRadius: "50%", background: C.primary, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 600, lineHeight: 1, flexShrink: 0 }}>+</span>
+              <span style={{ width: 38, height: 38, borderRadius: "50%", background: C.primary, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, fontWeight: 600, lineHeight: 1, flexShrink: 0 }}>+</span>
               <span>
                 <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: C.text, fontFamily: FONT }}>Add a prompt</span>
                 <span style={{ display: "block", fontSize: 12, color: C.sub, fontFamily: FONT, marginTop: 2 }}>{3 - prompts.length} more to complete your profile</span>
@@ -1836,7 +1836,7 @@ export default function Profile() {
               >
                 <p
                   style={{
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: 600,
                     color: C.primary,
                     textTransform: "uppercase",
@@ -1851,9 +1851,9 @@ export default function Profile() {
                     <span
                       key={v}
                       style={{
-                        padding: "6px 12px",
+                        padding: "9px 15px",
                         borderRadius: 9999,
-                        fontSize: 12,
+                        fontSize: 14.5,
                         fontWeight: 600,
                         background: C.primarySoft,
                         color: C.primary,
@@ -1869,9 +1869,9 @@ export default function Profile() {
                       setEditingChipsData([...items]);
                     }}
                     style={{
-                      padding: "6px 12px",
+                      padding: "10px 20px",
                       borderRadius: 9999,
-                      fontSize: 12,
+                      fontSize: 15,
                       fontWeight: 600,
                       background: C.surface,
                       color: C.sub,
@@ -1893,9 +1893,9 @@ export default function Profile() {
           })()}
 
           {/* Details */}
-          <div style={{ borderRadius: 16, padding: 16, background: C.card }}>
-            <p style={{ fontSize: 10, fontWeight: 600, color: C.primary, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 4 }}>Details</p>
-            <p style={{ fontSize: 12, color: C.sub, marginBottom: 12, lineHeight: 1.5 }}>Shown on your profile and used by others' filters.</p>
+          <div style={{ borderRadius: 16, padding: 16, background: C.card, boxShadow: SHADOW }}>
+            <p style={{ fontSize: 12, fontWeight: 600, color: C.primary, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 4 }}>Details</p>
+            <p style={{ fontSize: 13.5, color: C.sub, marginBottom: 12, lineHeight: 1.5 }}>Shown on your profile and used by others' filters.</p>
             <div style={{ display: "flex", flexDirection: "column" }}>
               {DETAIL_ROWS.map((row, i) => {
                 const values = row.keys.map((k) => currentUser.details?.[k]).filter(Boolean);
@@ -1906,12 +1906,12 @@ export default function Profile() {
                   <button
                     key={row.label}
                     onClick={() => { track("detail_edit_opened", { row: row.label }); setEditingDetail(row); }}
-                    style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 0", background: "none", border: "none", borderBottom: i < DETAIL_ROWS.length - 1 ? `1px solid ${C.border}` : "none", cursor: "pointer", textAlign: "left" }}
+                    style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "17px 0", background: "none", border: "none", borderBottom: i < DETAIL_ROWS.length - 1 ? `1px solid ${C.border}` : "none", cursor: "pointer", textAlign: "left" }}
                   >
-                    <span style={{ fontSize: 14, color: C.text, fontFamily: FONT, flexShrink: 0 }}>{row.label}</span>
-                    <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: summary ? 600 : 500, color: summary ? C.text : C.primary, fontFamily: FONT, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <span style={{ fontSize: 16, color: C.text, fontFamily: FONT, flexShrink: 0 }}>{row.label}</span>
+                    <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 15, fontWeight: summary ? 600 : 500, color: summary ? C.text : C.primary, fontFamily: FONT, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {summary || "Add"}
-                      <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={C.sub} strokeWidth={2} style={{ flexShrink: 0 }}><polyline points="9 18 15 12 9 6" /></svg>
+                      <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={C.sub} strokeWidth={2} style={{ flexShrink: 0 }}><polyline points="9 18 15 12 9 6" /></svg>
                     </span>
                   </button>
                 );
