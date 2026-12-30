@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Lock, SlidersHorizontal, Check, X as XIcon, ChevronRight, Heart } from "lucide-react";
+import { Lock, Check, X as XIcon, ChevronRight, Heart } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { rankProfiles, haversineKm } from "../utils/algorithm";
 import { initialsAvatar } from "../utils/avatar";
@@ -9,7 +9,6 @@ import ProfileSheet from "../components/ProfileSheet";
 import LikeComposer from "../components/LikeComposer";
 import GetToKnow from "../components/GetToKnow";
 import { loadTaste, learn, tasteBonus, rateItems, ratingValue, LOVED_AT } from "../utils/taste";
-import FilterSheet from "../components/FilterSheet";
 import ReportSheet from "../components/ReportSheet";
 import VerifiedBadge from "../components/VerifiedBadge";
 import DenominationIcon from "../components/DenominationIcon";
@@ -47,7 +46,6 @@ export default function Week() {
   const [view, setView] = useState("know"); // "know": rate before photos; "profile": the full profile
   const [startPicks, setStartPicks] = useState([]);
   const [taste, setTaste] = useState(() => loadTaste(uid));
-  const [showFilter, setShowFilter] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const [error, setError] = useState("");
 
@@ -130,12 +128,9 @@ export default function Week() {
     setOpenId(null);
     actions.skipProfile(id).catch(() => {});
   };
-  const applyFilters = async (f) => {
-    track("filters_applied", { from: "week", maxAge: f.maxAge, maxDistance: f.maxDistance });
-    dispatch({ type: "UPDATE_FILTERS", payload: f });
-    await actions.updateProfile({ filters: { ...state.currentUser?.filters, ...f } });
-    actions.refreshDiscover();
-  };
+
+  // who shows up in your week is set in Settings → Who you see
+  const openWhoYouSee = () => { sessionStorage.setItem("agape_open_settings", "who"); dispatch({ type: "SET_TAB", payload: "profile" }); };
 
   const loading = state.seekStatus === "loading" && !slots.length;
   const failed = state.seekStatus === "error" && !slots.length;
@@ -167,10 +162,6 @@ export default function Week() {
             <p style={{ fontSize: 14, color: C.sub, margin: 0 }}>{dateLine}</p>
             <h2 style={{ fontFamily: SERIF, fontSize: 30, fontWeight: 600, color: C.text, margin: "6px 0 0", lineHeight: 1.15 }}>{title}</h2>
           </div>
-          <button onClick={() => setShowFilter(true)} aria-label="Filters"
-            style={{ width: 42, height: 42, borderRadius: 21, border: `1px solid ${C.border}`, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
-            <SlidersHorizontal size={18} color={C.text} />
-          </button>
         </div>
         <p style={{ fontSize: 15, color: C.sub, margin: "14px 0 32px", lineHeight: 1.55 }}>
           Three people this week. You can write to each of them on their day only.
@@ -191,7 +182,7 @@ export default function Week() {
             <Pip pose="sprig" size={130} float style={{ marginBottom: 10 }} />
             <h3 style={{ fontFamily: SERIF, fontSize: 21, fontWeight: 600, color: C.text, margin: "0 0 6px" }}>Nobody new fits right now</h3>
             <p style={{ fontSize: 15, color: C.sub, lineHeight: 1.5, margin: "0 0 16px" }}>Try a wider age range or distance, or come back in a few days. New people join every week.</p>
-            <button onClick={() => setShowFilter(true)} style={{ padding: "14px 22px", borderRadius: 12, border: "none", background: C.primary, color: "#fff", fontSize: 16, fontWeight: 600, fontFamily: FONT, cursor: "pointer" }}>Change filters</button>
+            <button onClick={openWhoYouSee} style={{ padding: "14px 22px", borderRadius: 12, border: "none", background: C.primary, color: "#fff", fontSize: 16, fontWeight: 600, fontFamily: FONT, cursor: "pointer" }}>Change who you see</button>
           </div>
         )}
 
@@ -300,7 +291,6 @@ export default function Week() {
           onReport={async (reason) => { try { await actions.reportProfile(openProfile, reason, "week"); } catch (_) {} }}
           onClose={() => setShowReport(false)} />
       )}
-      {showFilter && <FilterSheet filters={state.filters} onApply={applyFilters} onClose={() => setShowFilter(false)} />}
     </div>
   );
 }

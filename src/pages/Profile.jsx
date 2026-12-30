@@ -51,6 +51,7 @@ import LocationPicker from "../components/LocationPicker";
 import NumberField from "../components/NumberField";
 import VerifiedBadge from "../components/VerifiedBadge";
 import ProfileSheet from "../components/ProfileSheet";
+import FilterSheet from "../components/FilterSheet";
 import AudioPlayer from "../components/AudioPlayer";
 import VoiceRecorder from "../components/VoiceRecorder";
 import { extForMime } from "../services/media";
@@ -548,7 +549,17 @@ function SettingsScreen({ onBack, initialSection = null }) {
   };
   const [deleteError, setDeleteError] = useState("");
   const [deleting, setDeleting] = useState(false);
-  const [section, setSection] = useState(initialSection);
+  // "who" opens Who you see straight away (from the Week tab)
+  const [section, setSection] = useState(initialSection === "who" ? null : initialSection);
+  const [showWho, setShowWho] = useState(initialSection === "who");
+  const f = state.filters || {};
+  const whoSummary = `Age ${f.minAge ?? 18}–${f.maxAge ?? 35} · within ${f.maxDistance ?? 80} km${(f.denominations || []).length ? " · " + f.denominations.join(", ") : ""}`;
+  const applyWho = async (nf) => {
+    track("filters_applied", { from: "settings", maxAge: nf.maxAge, maxDistance: nf.maxDistance });
+    dispatch({ type: "UPDATE_FILTERS", payload: nf });
+    try { await actions.updateProfile({ filters: { ...(currentUser?.filters || {}), ...nf } }); } catch (_) {}
+    actions.refreshDiscover();
+  };
   const [editField, setEditField] = useState(null);
   const [editValue, setEditValue] = useState("");
   const [saving, setSaving] = useState(false);
@@ -733,7 +744,7 @@ function SettingsScreen({ onBack, initialSection = null }) {
                   toggle={myDenom ? { on: sameFaithOnly, onToggle: () => setSameFaithOnly(!sameFaithOnly) } : undefined}
                 />
               </div>
-              <p style={{ fontSize: 12, color: C.sub, padding: "8px 4px 0", lineHeight: 1.5 }}>This is the same as the denomination filter in Seek. You can pick several denominations there.</p>
+              <p style={{ fontSize: 12, color: C.sub, padding: "8px 4px 0", lineHeight: 1.5 }}>This is the same as the denomination choice under Who you see, where you can pick several.</p>
             </div>
           )}
           {section === "safety" && (
@@ -1029,6 +1040,7 @@ function SettingsScreen({ onBack, initialSection = null }) {
           <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: C.sub, padding: "0 4px", marginBottom: 8 }}>Account</p>
           <div style={{ borderRadius: 16, overflow: "hidden", background: C.card }}>
             <SettingsRow icon={I.user} label="Personal info" sub="Name, phone, denomination" onPress={() => setSection("account")} />
+            <SettingsRow icon={I.user} label="Who you see" sub={whoSummary} onPress={() => { track("settings_who_opened"); setShowWho(true); }} />
             <SettingsRow icon={I.cross} label="Faith preferences" sub="Only show my denomination" onPress={() => setSection("faith")} />
             <SettingsRow icon={I.sparkle} label="Invite a friend" sub="7 days of Agape+ for you both" onPress={() => setSection("invite")} />
             <SettingsRow icon={I.user} label="Here for" sub={{ date: "Dating", friends: "Meeting friends", both: "Dating and friends" }[currentUser?.intent || "date"]} onPress={() => { setSaveError(""); setSection("intent"); }} />
@@ -1074,6 +1086,7 @@ function SettingsScreen({ onBack, initialSection = null }) {
           <SettingsRow icon={I.logout} label="Log out" danger onPress={() => { track("logout"); actions.logout(); }} />
           <SettingsRow icon={I.trash} label="Delete account" danger onPress={() => { track("delete_account_tapped"); setShowDeleteConfirm(true); }} />
         </div>
+        {showWho && <FilterSheet title="Who you see" filters={state.filters || {}} onApply={applyWho} onClose={() => setShowWho(false)} />}
         {showDeleteConfirm && (
           <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
             <div style={{ background: C.bg, borderRadius: 20, padding: 24, maxWidth: 320, width: "100%", textAlign: "center" }}>
@@ -1170,6 +1183,12 @@ export default function Profile() {
     setOriginals(next);
     savePhotoOriginals(next).catch(() => {});
   };
+
+  // the Week tab can ask for a settings page to open (e.g. Who you see)
+  useEffect(() => {
+    const want = sessionStorage.getItem("agape_open_settings");
+    if (want) { sessionStorage.removeItem("agape_open_settings"); setSettingsSection(want); setShowSettings(true); }
+  }, []);
 
   if (!currentUser) return null;
 

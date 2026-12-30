@@ -22,7 +22,7 @@ const FILTER_GROUPS = [
   { label: "Open to relocating", keys: ["relocate"] },
 ];
 
-export default function FilterSheet({ filters, onApply, onClose }) {
+export default function FilterSheet({ filters, onApply, onClose, title = "Filters" }) {
   const [minAge, setMinAge] = useState(filters.minAge ?? 18);
   const [maxAge, setMaxAge] = useState(filters.maxAge ?? 35);
   const [maxDistance, setMaxDistance] = useState(filters.maxDistance ?? 80);
@@ -69,7 +69,7 @@ export default function FilterSheet({ filters, onApply, onClose }) {
     <div data-dismiss className="filter-overlay" onClick={onClose}>
       <div className="filter-sheet" onClick={(e) => e.stopPropagation()} style={{ maxHeight: "88vh", overflowY: "auto" }}>
         <div className="filter-header">
-          <h3>Filters{activeCount > 0 ? ` · ${activeCount}` : ""}</h3>
+          <h3>{title}{activeCount > 0 ? ` · ${activeCount}` : ""}</h3>
           <button aria-label="Close" className="filter-close-btn" onClick={onClose}>
             <X size={20} />
           </button>
