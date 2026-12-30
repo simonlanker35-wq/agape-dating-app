@@ -10,7 +10,7 @@ import { SHADOW_BTN } from "../styles/ui";
 const POSE_FOR_TITLE = {
   "How well you match": "curious", "Like": "love", "Send a Dove": "fly", "Like a prompt": "sprig", "Not for you?": "sleepy",
   "Safety": "angry", "Safety options": "angry", "Filters": "curious", "Plan a date": "sprig", "Time left": "curious", "Send a rose": "love", "Video call": "lookback",
-  "Chosen": "sprig", "Your week": "sprig", "Sparks": "love", "Messages": "curious", "Meet Christian friends": "lookback", "Waves": "love", "Friends": "fly", "Community": "sprig",
+  "Chosen": "sprig", "Your week": "sprig", "Words before photos": "curious", "Who you see": "lookback", "Sparks": "love", "Messages": "curious", "Meet Christian friends": "lookback", "Waves": "love", "Friends": "fly", "Community": "sprig",
 };
 
 const FONT = "'Outfit', system-ui, sans-serif";
@@ -36,7 +36,9 @@ const TOURS = {
     { selector: 'button[aria-label="Video call"]', title: "Video call", text: "Rather meet on a call first? Schedule one here — the planning clock pauses until after the call." },
   ],
   week: [
-    { full: true, title: "Your week", text: "No endless feed here. Every week you get three people, one a day, chosen for you on faith, values and what you both want. Get to know today's person first: rate their answers and the essentials (denomination, church, what they want, children) on a slider from not for me to love it. Then their photos unlock and you can reach out, but only on their day. Your ratings teach Agape what you're looking for. Sunday is a day of rest." },
+    { full: true, title: "Your week", text: "Three people a week, one each on Monday, Wednesday and Friday, picked for you on faith, values and what you both want. Each person has one day, and you can reach out until midnight. Sunday is a day of rest." },
+    { full: true, title: "Words before photos", text: "Start by reading what today's person wrote and rate each part on the slider. Their photos show after that. Your ratings help choose your next weeks." },
+    { full: true, title: "Who you see", text: "To change the age, distance, denomination and more, go to Me, then Settings, then Who you see." },
   ],
   standouts: [
     { full: true, title: "Chosen", text: "Every Wednesday we pick the three people who match you best on faith, what you both want, lifestyle and shared interests. Open each one, then pick one and send them a Dove, with your picks and a comment." },
@@ -65,7 +67,9 @@ const TOURS = {
 };
 
 // Tours are remembered per account, so a second person on the same phone gets them too
-const key = (uid, screen) => `agape_tour_${uid || "anon"}_${screen}`;
+// Raise a tour's version when its text changes a lot, so everyone sees it once more
+const TOUR_VERSION = { week: 2 };
+const key = (uid, screen) => `agape_tour_${uid || "anon"}_${screen}${TOUR_VERSION[screen] > 1 ? `_v${TOUR_VERSION[screen]}` : ""}`;
 export const TOUR_RESET_EVENT = "agape-tour-reset";
 
 // Forget every finished tour on this device; the tabs show their tips again
