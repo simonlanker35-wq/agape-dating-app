@@ -1670,15 +1670,18 @@ export default function Profile() {
                   )}
                 </div>
               ))}
-              {photos.slice(0, MAX_PHOTOS).length < MAX_PHOTOS && (
+              {/* Empty slots up to six, like at sign-up; each opens the picker */}
+              {Array.from({ length: Math.max(0, MAX_PHOTOS - photos.slice(0, MAX_PHOTOS).length) }, (_, k) => (
                 <button
+                  key={`empty-${k}`}
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
+                  aria-label="Add photo"
                   style={{
                     aspectRatio: "3/4",
                     borderRadius: 12,
-                    border: `2px dashed ${C.border}`,
-                    background: C.surface,
+                    border: `2px dashed ${k === 0 ? C.primary : C.border}`,
+                    background: k === 0 ? C.primarySoft : C.surface,
                     display: "flex",
                     flexDirection: "column",
                     alignItems: "center",
@@ -1688,16 +1691,16 @@ export default function Profile() {
                     opacity: uploading ? 0.5 : 1,
                   }}
                 >
-                  {uploading ? (
+                  {uploading && k === 0 ? (
                     <span style={{ fontSize: 11, color: C.sub, fontWeight: 600 }}>Uploading…</span>
                   ) : (
                     <>
-                      <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={C.sub} strokeWidth={2}><path d="M12 5v14M5 12h14" /></svg>
-                      <span style={{ fontSize: 10, color: C.sub, fontWeight: 600 }}>Add photo</span>
+                      <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={k === 0 ? C.primary : C.sub} strokeWidth={2}><path d="M12 5v14M5 12h14" /></svg>
+                      {k === 0 && <span style={{ fontSize: 11, color: C.primary, fontWeight: 700 }}>Add photo</span>}
                     </>
                   )}
                 </button>
-              )}
+              ))}
 
             </div>
             <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleAddPhoto} style={{ display: "none" }} />
