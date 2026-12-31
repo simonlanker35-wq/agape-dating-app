@@ -11,6 +11,7 @@ import ProfileSheet from "../components/ProfileSheet";
 import ReportSheet from "../components/ReportSheet";
 import Pip from "../components/Pip";
 import { SHADOW } from "../styles/ui";
+import { haversineKm } from "../utils/algorithm";
 
 function Toast({ text }) {
   return (
@@ -307,7 +308,7 @@ function NewEventSheet({ onClose, onCreated }) {
         <textarea value={details} onChange={(e) => setDetails(e.target.value)} placeholder="Tell people what to expect and what to bring" rows={5} maxLength={3600}
           style={{ ...field, resize: "none", lineHeight: 1.5, minHeight: 110 }} />
         {error && <p style={{ color: "#EF4444", fontFamily: FONT, fontSize: 13, margin: "0 0 8px" }}>{error}</p>}
-        <p style={{ fontSize: 12, color: C.sub, fontFamily: FONT, margin: "0 0 10px", lineHeight: 1.45 }}>Your name, denomination and city show with the event. Meet in public places. Events that break the community guidelines are removed.</p>
+        <p style={{ fontSize: 12, color: C.sub, fontFamily: FONT, margin: "0 0 10px", lineHeight: 1.45 }}>Your name, denomination and city show with the event, and it is shown to members near your city. Meet in public places. Events that break the community guidelines are removed.</p>
         <button onClick={submit} disabled={!ok || sending} style={{ ...primaryBtn, width: "100%", justifyContent: "center", background: ok ? C.primary : C.border, cursor: ok ? "pointer" : "default" }}>{sending ? "Posting…" : "Post event"}</button>
       </div>
     </div>
@@ -370,6 +371,12 @@ export default function Community({ events = false }) {
   const [compose, setCompose] = useState(false);
   const [listProfile, setListProfile] = useState(null);
   const [pointsInfo, setPointsInfo] = useState(false);
+  // Events near me: an event is placed at the city of the member who posted it
+  const [everywhere, setEverywhere] = useState(false);
+  const meLoc = state.currentUser?.location;
+  const hasLoc = !!(meLoc?.lat && meLoc?.lng);
+  const radius = state.filters?.maxDistance || 80;
+  const kmTo = (p) => (hasLoc && p.author?.lat && p.author?.lng ? haversineKm(meLoc.lat, meLoc.lng, p.author.lat, p.author.lng) : null);
 
   const { dispatch } = useApp();
   const refreshMe = useCallback(async () => {
@@ -383,7 +390,7 @@ export default function Community({ events = false }) {
       else if (events) {
         // Upcoming first, soonest at the top; events from before today drop off
         const start = new Date(); start.setHours(0, 0, 0, 0);
-        const withWhen = list.map((p) => ({ ...p, ev: parseEvent(p.body) }));
+        const withWhen = list.map((p) => ({ ...p, ev: parseEvent(p.body), km: kmTo(p) }));
         const dated = withWhen.filter((p) => p.ev.at && p.ev.at >= start.getTime()).sort((a, b) => a.ev.at - b.ev.at);
         const undated = withWhen.filter((p) => !p.ev.at);
         setNotReady(false); setPosts([...dated, ...undated]);
@@ -391,7 +398,7 @@ export default function Community({ events = false }) {
       setError("");
     } catch (e) { setError(e.message); }
     setLoading(false);
-  }, [category, refreshMe, events]);
+  }, [category, refreshMe, events, hasLoc, meLoc?.lat, meLoc?.lng]);
 
   useEffect(() => { setLoading(true); load(category); }, [category, load]);
   useEffect(() => api.subscribeLive("community", [{ table: "community_posts" }], () => load()), [load]);
@@ -402,6 +409,9 @@ export default function Community({ events = false }) {
   }, [load]);
 
   const openPost = posts.find((p) => p.id === open);
+  const nearOnly = events && hasLoc && !everywhere;
+  const shown = nearOnly ? posts.filter((p) => p.km !== null && p.km <= radius) : posts;
+  const elsewhere = nearOnly ? posts.length - shown.length : 0;
 
   if (open) return <PostView postId={open} initial={openPost} onBack={() => setOpen(null)} onChanged={() => load()} />;
 
@@ -409,12 +419,18 @@ export default function Community({ events = false }) {
     <div style={{ display: "flex", flexDirection: "column", height: "100%", background: C.bg }}>
       <div style={{ padding: "max(64px, calc(env(safe-area-inset-top, 0px) + 60px)) 20px 8px", display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 10 }}>
         <div>
-          <h1 style={{ color: C.text, fontFamily: FONT, fontSize: 24, fontWeight: 700, letterSpacing: "-0.4px", margin: 0 }}>{events ? "Events" : "Forum"}</h1>
-          <p style={{ color: C.sub, fontSize: 13, marginTop: 4, fontFamily: FONT }}>{events ? "Bible studies, worship nights and get-togethers, for everyone on Agape" : "Prayer, Bible questions, church and life, for everyone on Agape"}</p>
+          <h1 style={{ color: C.text, fontFamily: FONT, fontSize: 24, fontWeight: 700, letterSpacing: "-0.4px", margin: 0 }}>{events ? "Events near me" : "Forum"}</h1>
+          <p style={{ color: C.sub, fontSize: 13, marginTop: 4, fontFamily: FONT }}>{events ? (hasLoc ? `Bible studies, worship nights and get-togethers within ${radius} km of ${meLoc.city || "you"}` : "Add your city under Me to see the events near you") : "Prayer, Bible questions, church and life, for everyone on Agape"}</p>
           {!events && <button onClick={() => setPointsInfo(true)} style={{ marginTop: 6, display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px", borderRadius: 9999, border: `1px solid ${C.border}`, background: C.primarySoft, color: C.primary, fontSize: 12, fontWeight: 700, fontFamily: FONT, cursor: "pointer" }}>✦ {state.currentUser?.points || 0} points · how?</button>}
         </div>
         <button onClick={() => load()} aria-label="Refresh" style={{ width: 36, height: 36, borderRadius: 18, border: "none", background: C.bg, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: C.sub, flexShrink: 0, boxShadow: SHADOW }}><RefreshCw size={16} /></button>
       </div>
+      {events && hasLoc && (
+        <div style={{ display: "flex", gap: 6, padding: "6px 20px 10px", flexShrink: 0 }}>
+          <button onClick={() => setEverywhere(false)} style={pill(!everywhere)}>Near me</button>
+          <button onClick={() => setEverywhere(true)} style={pill(everywhere)}>Everywhere</button>
+        </div>
+      )}
       {!events && (
         <div style={{ display: "flex", gap: 6, overflowX: "auto", scrollbarWidth: "none", padding: "6px 20px 10px", flexShrink: 0 }}>
           {CATEGORIES.map((c) => <button key={c.id} onClick={() => setCategory(c.id)} style={pill(category === c.id)}>{c.label}</button>)}
@@ -430,14 +446,14 @@ export default function Community({ events = false }) {
           </div>
         ) : loading && posts.length === 0 ? (
           <p style={{ color: C.sub, fontFamily: FONT, textAlign: "center", padding: 40 }}>Loading…</p>
-        ) : posts.length === 0 ? (
+        ) : shown.length === 0 ? (
           <div style={{ textAlign: "center", padding: "60px 20px", color: C.sub, fontFamily: FONT }}>
             <Pip pose="sprig" size={150} float style={{ marginBottom: 10, marginLeft: "auto", marginRight: "auto" }} />
-            <p style={{ fontSize: 16, fontWeight: 700, color: C.text, margin: "0 0 4px" }}>{events ? "No events coming up" : "Nothing here yet"}</p>
-            <p style={{ fontSize: 13.5, margin: 0 }}>{events ? "Planning a Bible study, a worship night or a walk? Post it so others can join." : "Start the first conversation: a prayer request, a question or something from your week."}</p>
+            <p style={{ fontSize: 16, fontWeight: 700, color: C.text, margin: "0 0 4px" }}>{events ? (nearOnly ? "No events near you yet" : "No events coming up") : "Nothing here yet"}</p>
+            <p style={{ fontSize: 13.5, margin: 0 }}>{events ? `Planning a Bible study, a worship night or a walk? Post it so others nearby can join.${elsewhere ? ` There ${elsewhere === 1 ? "is 1 event" : `are ${elsewhere} events`} further away under Everywhere.` : ""}` : "Start the first conversation: a prayer request, a question or something from your week."}</p>
           </div>
         ) : (
-          events ? posts.map((p) => (
+          events ? shown.map((p) => (
             <button key={p.id} onClick={() => { track("community_event_opened"); setOpen(p.id); }} style={{ display: "flex", gap: 14, width: "100%", textAlign: "left", background: C.bg, border: `1px solid ${C.border}`, borderRadius: 16, padding: 14, marginBottom: 10, cursor: "pointer" }}>
               <div style={{ width: 54, flexShrink: 0, textAlign: "center", borderRadius: 12, background: C.primarySoft, padding: "8px 0", fontFamily: FONT, alignSelf: "flex-start" }}>
                 {p.ev.at ? (
@@ -450,14 +466,18 @@ export default function Community({ events = false }) {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ fontSize: 17, fontWeight: 700, color: C.text, fontFamily: SERIF, margin: "0 0 4px", lineHeight: 1.3 }}>{p.title}</p>
                 <p style={{ fontSize: 13.5, color: C.sub, fontFamily: FONT, margin: 0, lineHeight: 1.5 }}>
-                  {p.ev.at ? `${new Date(p.ev.at).toLocaleDateString("en-GB", { weekday: "long" })}, ${fmtTime(p.ev.at)}` : ""}{p.ev.place ? `${p.ev.at ? " · " : ""}${p.ev.place}` : ""}
+                  {[
+                    p.ev.at && `${new Date(p.ev.at).toLocaleDateString("en-GB", { weekday: "long" })}, ${fmtTime(p.ev.at)}`,
+                    p.ev.place,
+                    p.km !== null && `${p.km < 1 ? "under 1" : Math.round(p.km)} km away`,
+                  ].filter(Boolean).join(" · ")}
                 </p>
                 <p style={{ fontSize: 12.5, color: p.amened ? C.primary : C.sub, fontFamily: FONT, fontWeight: 600, margin: "8px 0 0" }}>
                   {p.amened ? "You're going" : `${p.amenCount} going`}{p.amened && p.amenCount > 1 ? ` · ${p.amenCount} going` : ""} · {p.author?.id === myId ? "by you" : `by ${p.author?.name || "a member"}`}
                 </p>
               </div>
             </button>
-          )) : posts.map((p) => (
+          )) : shown.map((p) => (
             <button key={p.id} onClick={() => { track("community_post_opened"); setOpen(p.id); }} style={{ display: "block", width: "100%", textAlign: "left", background: C.card, border: "none", borderRadius: 18, padding: "14px 14px 12px", marginBottom: 10, cursor: "pointer", boxShadow: SHADOW }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
                 <span onClick={(e) => { if (p.author?.id !== myId) { e.stopPropagation(); track("community_profile_opened"); setListProfile(p.author); } }} style={{ display: "contents" }}>
