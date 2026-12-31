@@ -36,7 +36,7 @@ const TOURS = {
     { selector: 'button[aria-label="Video call"]', title: "Video call", text: "Rather meet on a call first? Schedule one here — the planning clock pauses until after the call." },
   ],
   week: [
-    { full: true, title: "Your week", text: "Three people a week, one each on Monday, Wednesday and Friday, picked for you on faith, values and what you both want. Each person has one day, and you can reach out until midnight. Sunday is a day of rest." },
+    { full: true, title: "Your week", text: "Three people a week, one each on Monday, Wednesday and Friday, picked for you on faith, values and what you both want. Each person has one day, and you can reach out until midnight. When someone reaches out to you, there is no rush: it waits in your Sparks. Sunday is a day of rest." },
     { full: true, title: "Words before photos", text: "Start by reading what today's person wrote and rate each part on the slider. Their photos show after that. Your ratings help choose your next weeks." },
     { full: true, title: "Who you see", text: "To change the age, distance, denomination and more, go to Me, then Settings, then Who you see." },
   ],

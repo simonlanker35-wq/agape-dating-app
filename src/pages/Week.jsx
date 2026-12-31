@@ -240,7 +240,7 @@ export default function Week() {
               );
             }
             const label = st === "locked" ? "Someone new" : st === "reached" ? `You wrote to ${s.snap.name}` : st === "passed" ? `${s.snap.name}, not for you` : `${s.snap.name}, missed`;
-            const note = st === "locked" ? `Arrives on ${weekdayName(s.day)}` : st === "reached" ? "They'll see it in their Sparks" : st === "missed" ? "Their day has passed" : null;
+            const note = st === "locked" ? `Arrives on ${weekdayName(s.day)}` : st === "reached" ? "It waits in their Sparks until they answer" : st === "missed" ? "Their day has passed" : null;
             return (
               <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 16, padding: "20px 0", borderTop: idx === 0 || slotState(slots[idx - 1], today) === "today" ? "none" : `1px solid ${C.border}` }}>
                 <Leaf day={s.day} />

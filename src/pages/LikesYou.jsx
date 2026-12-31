@@ -126,7 +126,7 @@ export default function LikesYou() {
         <h1 style={{ color: C.text, fontFamily: FONT, fontSize: 24, fontWeight: 700, letterSpacing: "-0.4px", margin: 0 }}>{friends ? "Waves" : "Sparks"}</h1>
         <p style={{ color: C.sub, fontSize: 13, marginTop: 4 }}>
           {likes.length} {likes.length === 1 ? "person" : "people"} {friends ? "waved at you" : "liked you"}
-          {!friends && " · open one to answer"}
+          {!friends && " · answer whenever you like, there is no time limit"}
         </p>
         {!isPremium && !friends && (
           <p style={{ color: C.primary, fontSize: 12, fontWeight: 600, marginTop: 6, fontFamily: FONT, lineHeight: 1.4 }}>
