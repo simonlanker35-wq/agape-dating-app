@@ -12,7 +12,6 @@ import { PostCard, PostView, NewPostSheet, NewEventSheet, MemberProfile } from "
 
 const C = { bg: "#FFFFFF", card: "#FAFAF8", surface: "#F4F2EE", primary: "#B8912A", primarySoft: "#FBF5E6", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF" };
 const FONT = "'Outfit', system-ui, sans-serif";
-const SERIF = "'Lora', Georgia, serif";
 const field = { width: "100%", boxSizing: "border-box", padding: "13px 14px", borderRadius: 12, border: `1px solid ${C.border}`, background: C.surface, fontSize: 15, fontFamily: FONT, color: C.text, outline: "none", marginBottom: 8 };
 const primaryBtn = { padding: "12px 18px", borderRadius: 12, fontSize: 14, fontWeight: 700, fontFamily: FONT, background: C.primary, color: "#fff", border: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 };
 const outlineBtn = { ...primaryBtn, background: C.bg, color: C.text, border: `1px solid ${C.border}` };
@@ -20,7 +19,7 @@ const outlineBtn = { ...primaryBtn, background: C.bg, color: C.text, border: `1p
 function Badge({ name, size = 48 }) {
   const letters = (name || "?").split(/\s+/).filter((w) => /^[A-Za-zÀ-ž]/.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
   return (
-    <div aria-hidden="true" style={{ width: size, height: size, borderRadius: size / 3.4, background: C.primarySoft, color: C.primary, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: SERIF, fontWeight: 700, fontSize: size * 0.38, flexShrink: 0 }}>{letters}</div>
+    <div aria-hidden="true" style={{ width: size, height: size, borderRadius: size / 3.4, background: C.primarySoft, color: C.primary, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT, fontWeight: 600, fontSize: size * 0.38, flexShrink: 0 }}>{letters}</div>
   );
 }
 
@@ -140,7 +139,7 @@ function GroupView({ group, onBack, onChanged }) {
         <div style={{ display: "flex", gap: 14, alignItems: "center", margin: "8px 0 12px" }}>
           <Badge name={group.name} size={60} />
           <div style={{ minWidth: 0 }}>
-            <h1 style={{ fontFamily: SERIF, fontSize: 24, fontWeight: 700, color: C.text, margin: 0, lineHeight: 1.2 }}>{group.name}</h1>
+            <h1 style={{ fontFamily: FONT, fontSize: 24, fontWeight: 700, color: C.text, margin: 0, lineHeight: 1.2, letterSpacing: "-0.4px" }}>{group.name}</h1>
             <p style={{ fontSize: 13.5, color: C.sub, fontFamily: FONT, margin: "4px 0 0" }}>{[group.city, `${count} ${count === 1 ? "member" : "members"}`].filter(Boolean).join(" · ")}</p>
           </div>
         </div>
@@ -211,7 +210,7 @@ export default function Groups() {
     <button key={g.id} onClick={() => { track("group_opened"); setOpen(g.id); }} style={{ display: "flex", alignItems: "center", gap: 14, width: "100%", textAlign: "left", background: C.bg, border: "none", borderTop: `1px solid ${C.border}`, padding: "16px 0", cursor: "pointer" }}>
       <Badge name={g.name} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ fontFamily: SERIF, fontSize: 17, fontWeight: 700, color: C.text, margin: 0, lineHeight: 1.3 }}>{g.name}</p>
+        <p style={{ fontFamily: FONT, fontSize: 16, fontWeight: 600, color: C.text, margin: 0, lineHeight: 1.35 }}>{g.name}</p>
         <p style={{ fontSize: 13, color: C.sub, fontFamily: FONT, margin: "3px 0 0" }}>
           {[g.city, `${g.memberCount} ${g.memberCount === 1 ? "member" : "members"}`, g.km !== null && `${g.km < 1 ? "under 1" : Math.round(g.km)} km away`].filter(Boolean).join(" · ")}
         </p>
@@ -240,13 +239,13 @@ export default function Groups() {
           <>
             {mine.length > 0 && (
               <>
-                <p style={{ fontSize: 13, fontWeight: 700, color: C.sub, fontFamily: FONT, margin: "6px 0 2px", textTransform: "uppercase", letterSpacing: "0.06em" }}>Your groups</p>
+                <p style={{ fontSize: 14, fontWeight: 600, color: C.sub, fontFamily: FONT, margin: "6px 0 2px" }}>Your groups</p>
                 {mine.map(row)}
               </>
             )}
             {others.length > 0 && (
               <>
-                <p style={{ fontSize: 13, fontWeight: 700, color: C.sub, fontFamily: FONT, margin: `${mine.length ? 26 : 6}px 0 2px`, textTransform: "uppercase", letterSpacing: "0.06em" }}>{me?.lat ? "Near you" : "All groups"}</p>
+                <p style={{ fontSize: 14, fontWeight: 600, color: C.sub, fontFamily: FONT, margin: `${mine.length ? 26 : 6}px 0 2px` }}>{me?.lat ? "Near you" : "All groups"}</p>
                 {others.map(row)}
               </>
             )}
@@ -257,7 +256,7 @@ export default function Groups() {
               </div>
             )}
             <div style={{ marginTop: 28, padding: 18, borderRadius: 16, border: `1px solid ${C.border}`, fontFamily: FONT }}>
-              <p style={{ fontFamily: SERIF, fontSize: 17, fontWeight: 700, color: C.text, margin: "0 0 4px" }}>Lead a Christian Union or church group?</p>
+              <p style={{ fontFamily: FONT, fontSize: 16, fontWeight: 600, color: C.text, margin: "0 0 4px" }}>Lead a Christian Union or church group?</p>
               {status.host ? (
                 <>
                   <p style={{ fontSize: 13.5, color: C.sub, margin: "0 0 12px", lineHeight: 1.5 }}>You can open a group for {status.organisation || "your community"}.</p>

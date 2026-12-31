@@ -57,7 +57,6 @@ export function MemberProfile({ profile, onClose }) {
 
 const C = { bg: "#FFFFFF", card: "#FAFAF8", surface: "#F4F2EE", primary: "#B8912A", primarySoft: "#FBF5E6", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF", sent: "#111111" };
 const FONT = "'Outfit', system-ui, sans-serif";
-const SERIF = "'Lora', Georgia, serif";
 
 export const CATEGORIES = [
   { id: "all", label: "All" },
@@ -125,7 +124,7 @@ function Avatar({ profile, size = 36, onClick }) {
 function Byline({ profile, when, mine }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0, fontSize: 12.5, color: C.sub, fontFamily: FONT }}>
-      <span style={{ fontWeight: 700, color: C.text, fontFamily: SERIF, fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flexShrink: 0, maxWidth: 120 }}>{mine ? "You" : profile?.name || "Member"}</span>
+      <span style={{ fontWeight: 600, color: C.text, fontFamily: FONT, fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flexShrink: 0, maxWidth: 120 }}>{mine ? "You" : profile?.name || "Member"}</span>
       {profile?.isVerified && <VerifiedBadge size={13} />}
       {profile?.points > 0 && <span title="Community points" style={{ color: C.primary, fontWeight: 700, whiteSpace: "nowrap" }}>✦ {profile.points}</span>}
       {profile?.denomination && <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>· <DenominationIcon denomination={profile.denomination} size={12} /> {profile.denomination}</span>}
@@ -244,7 +243,7 @@ export function PostView({ postId, initial, onBack, onChanged }) {
               <Avatar profile={post.author} size={40} />
               <Byline profile={post.author} when={post.createdAt} mine={post.author?.id === myId} />
             </div>
-            <h2 style={{ fontSize: 21, fontWeight: 700, color: C.text, fontFamily: SERIF, margin: "0 0 8px", lineHeight: 1.25 }}>{post.title}</h2>
+            <h2 style={{ fontSize: 20, fontWeight: 600, color: C.text, fontFamily: FONT, margin: "0 0 8px", lineHeight: 1.3, letterSpacing: "-0.2px" }}>{post.title}</h2>
             {isEvent && <EventWhen ev={ev} />}
             <p style={{ fontSize: 15, color: C.text, fontFamily: FONT, lineHeight: 1.6, margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{isEvent ? ev.details : post.body}</p>
             <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
@@ -424,7 +423,7 @@ export function PostCard({ p, myId, onOpen, onAuthor }) {
         <div style={{ flex: 1, minWidth: 0 }}><Byline profile={p.author} when={p.lastActivity} mine={p.author?.id === myId} /></div>
         <span style={{ fontSize: 11, fontWeight: 700, color: C.primary, background: C.primarySoft, padding: "4px 9px", borderRadius: 9999, fontFamily: FONT, whiteSpace: "nowrap" }}>{catLabel(p.category)}</span>
       </div>
-      <p style={{ fontSize: 17, fontWeight: 700, color: C.text, fontFamily: SERIF, margin: "0 0 4px", lineHeight: 1.3 }}>{p.title}</p>
+      <p style={{ fontSize: 16, fontWeight: 600, color: C.text, fontFamily: FONT, margin: "0 0 4px", lineHeight: 1.35 }}>{p.title}</p>
       <p style={{ fontSize: 14, color: C.sub, fontFamily: FONT, margin: 0, lineHeight: 1.5, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden", wordBreak: "break-word", whiteSpace: "pre-line" }}>{preview}</p>
       <div style={{ display: "flex", gap: 14, marginTop: 10, fontSize: 12.5, color: p.amened ? C.primary : C.sub, fontFamily: FONT, fontWeight: 600 }}>
         <span>{ev ? `${p.amenCount} going` : `🙏 ${p.amenCount}`}</span>
@@ -439,8 +438,8 @@ function DailyBread({ onTalk }) {
   const v = verseOfTheDay();
   return (
     <div style={{ margin: "4px 0 18px", padding: "18px 18px 16px", borderRadius: 18, background: C.primarySoft, fontFamily: FONT }}>
-      <p style={{ fontSize: 12, fontWeight: 700, color: C.primary, letterSpacing: "0.08em", textTransform: "uppercase", margin: "0 0 10px" }}>Daily Bread · {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p>
-      <p style={{ fontFamily: SERIF, fontSize: 19, lineHeight: 1.5, color: C.text, margin: "0 0 8px" }}>{v.text}</p>
+      <p style={{ fontSize: 14, fontWeight: 600, color: C.text, margin: "0 0 10px" }}>Daily Bread <span style={{ fontWeight: 400, color: C.sub }}>· {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</span></p>
+      <p style={{ fontFamily: FONT, fontSize: 17, lineHeight: 1.55, color: C.text, margin: "0 0 8px" }}>{v.text}</p>
       <p style={{ fontSize: 13.5, fontWeight: 600, color: C.sub, margin: "0 0 14px" }}>{v.ref}</p>
       <button onClick={() => onTalk(v)} style={{ padding: "9px 14px", borderRadius: 10, border: `1px solid #EFE3C4`, background: C.bg, color: C.text, fontSize: 13.5, fontWeight: 600, fontFamily: FONT, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
         <MessageCircle size={15} /> Talk about it
@@ -551,13 +550,13 @@ export default function Community({ events = false }) {
               <div style={{ width: 54, flexShrink: 0, textAlign: "center", borderRadius: 12, background: C.primarySoft, padding: "8px 0", fontFamily: FONT, alignSelf: "flex-start" }}>
                 {p.ev.at ? (
                   <>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: C.primary, textTransform: "uppercase", letterSpacing: "0.06em" }}>{new Date(p.ev.at).toLocaleDateString("en-GB", { month: "short" })}</div>
-                    <div style={{ fontSize: 22, fontWeight: 700, color: C.text, fontFamily: SERIF, lineHeight: 1.15 }}>{new Date(p.ev.at).getDate()}</div>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: C.primary }}>{new Date(p.ev.at).toLocaleDateString("en-GB", { month: "short" })}</div>
+                    <div style={{ fontSize: 21, fontWeight: 600, color: C.text, fontFamily: FONT, lineHeight: 1.15 }}>{new Date(p.ev.at).getDate()}</div>
                   </>
                 ) : <CalendarDays size={22} color={C.primary} style={{ margin: "6px 0" }} />}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontSize: 17, fontWeight: 700, color: C.text, fontFamily: SERIF, margin: "0 0 4px", lineHeight: 1.3 }}>{p.title}</p>
+                <p style={{ fontSize: 16, fontWeight: 600, color: C.text, fontFamily: FONT, margin: "0 0 4px", lineHeight: 1.35 }}>{p.title}</p>
                 <p style={{ fontSize: 13.5, color: C.sub, fontFamily: FONT, margin: 0, lineHeight: 1.5 }}>
                   {[
                     p.ev.at && `${new Date(p.ev.at).toLocaleDateString("en-GB", { weekday: "long" })}, ${fmtTime(p.ev.at)}`,
