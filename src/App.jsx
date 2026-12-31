@@ -13,6 +13,7 @@ import Standouts from "./pages/Standouts";
 import Week from "./pages/Week";
 import Profile from "./pages/Profile";
 import Community from "./pages/Community";
+import Groups from "./pages/Groups";
 import PasswordInput from "./components/PasswordInput";
 import TutorialOverlay from "./components/TutorialOverlay";
 import ModeSwitch from "./components/ModeSwitch";
@@ -175,6 +176,8 @@ function AppContent() {
         return <Community />;
       case "events":
         return <Community events />;
+      case "groups":
+        return <Groups />;
       case "profile":
         return <Profile />;
       default:
@@ -190,7 +193,7 @@ function AppContent() {
       </main>
       <Navigation />
       <ModeSwitch />
-      <TutorialOverlay screen={["community", "events"].includes(state.activeTab) ? state.activeTab : state.mode === "friends" && ["discover", "likes", "matches"].includes(state.activeTab) ? `${state.activeTab}-friends` : ["discover", "standouts"].includes(state.activeTab) ? "week" : state.activeTab} />
+      <TutorialOverlay screen={["community", "events", "groups"].includes(state.activeTab) ? state.activeTab : state.mode === "friends" && ["discover", "likes", "matches"].includes(state.activeTab) ? `${state.activeTab}-friends` : ["discover", "standouts"].includes(state.activeTab) ? "week" : state.activeTab} />
       <RecoveryModal />
       <MatchAlert />
       <RoseAlert />

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import DenominationIcon from "../components/DenominationIcon";
 import { initialsAvatar } from "../utils/avatar";
-import { ChevronLeft, MessageCircle, Plus, Trash2, Flag, RefreshCw, Send, X, Check, MapPin, CalendarDays } from "lucide-react";
+import { ChevronLeft, MessageCircle, Plus, Trash2, Flag, RefreshCw, Send, X, Check, MapPin, CalendarDays, Mic } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { pressable } from "../utils/a11y";
 import * as api from "../services/api";
@@ -12,6 +12,10 @@ import ReportSheet from "../components/ReportSheet";
 import Pip from "../components/Pip";
 import { SHADOW } from "../styles/ui";
 import { haversineKm } from "../utils/algorithm";
+import { verseOfTheDay } from "../data/dailyBread";
+import VoiceRecorder from "../components/VoiceRecorder";
+import AudioPlayer from "../components/AudioPlayer";
+import { isRecordingSupported, extForMime, formatDuration } from "../services/media";
 
 function Toast({ text }) {
   return (
@@ -21,7 +25,7 @@ function Toast({ text }) {
 
 // Tapping a name or photo opens the person's profile with a wave button; report and block live there too
 // Community is only the forum and events: there is no like or wave from here
-function MemberProfile({ profile, onClose }) {
+export function MemberProfile({ profile, onClose }) {
   const { state, actions } = useApp();
   const [report, setReport] = useState(false);
   const [note, setNote] = useState("");
@@ -77,6 +81,19 @@ const eventBody = (date, time, place, details) => `📅 ${date} ${time}\n📍 ${
 const fmtDay = (ts) => new Date(ts).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 const fmtTime = (ts) => new Date(ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
+// A voice prayer is a reply whose text is a label and the recording's address in our own storage
+const VOICE_HEAD = /^🎙 Voice prayer \((\d+):(\d{2})\)\n(\S+)$/;
+function parseVoice(body = "") {
+  const m = VOICE_HEAD.exec(body.trim());
+  if (!m) return null;
+  try {
+    const u = new URL(m[3]);
+    const local = u.protocol === "http:" && /^(localhost|127\.0\.0\.1)$/.test(u.hostname);
+    if ((u.protocol !== "https:" && !local) || !u.pathname.includes("/storage/v1/object/public/media/")) return null;
+  } catch (_) { return null; }
+  return { url: m[3], duration: Number(m[1]) * 60 + Number(m[2]) };
+}
+
 function EventWhen({ ev }) {
   if (!ev.at && !ev.place) return null;
   return (
@@ -122,7 +139,7 @@ const pill = (on) => ({ padding: "7px 13px", borderRadius: 9999, fontSize: 12.5,
 const primaryBtn = { padding: "12px 18px", borderRadius: 12, fontSize: 14, fontWeight: 700, fontFamily: FONT, background: C.primary, color: "#fff", border: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8 };
 
 // ── One post with its replies ──
-function PostView({ postId, initial, onBack, onChanged }) {
+export function PostView({ postId, initial, onBack, onChanged }) {
   const { state, actions } = useApp();
   const myId = state.currentUser?.id;
   const [post, setPost] = useState(initial || null);
@@ -135,7 +152,25 @@ function PostView({ postId, initial, onBack, onChanged }) {
   const [reported, setReported] = useState(false);
   const [viewProfile, setViewProfile] = useState(null);
   const [error, setError] = useState("");
+  const [recording, setRecording] = useState(false);
+  const [voiceBusy, setVoiceBusy] = useState(false);
   const listRef = useRef(null);
+  const canPray = post?.category === "prayer" && isRecordingSupported();
+  const sendVoice = async ({ blob, mime, duration }) => {
+    if (voiceBusy) return;
+    setVoiceBusy(true);
+    setError("");
+    try {
+      const url = await api.uploadMedia(blob, "prayer", extForMime(mime), mime.split(";")[0]);
+      await api.replyToCommunityPost(postId, `🎙 Voice prayer (${formatDuration(duration)})\n${url}`);
+      track("community_voice_prayer_sent", { duration });
+      setRecording(false);
+      await load();
+      onChanged?.();
+      setTimeout(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }); }, 50);
+    } catch (e) { setError(/bucket|storage/i.test(e.message || "") ? "Voice prayers aren't available right now. Please try again later." : e.message); }
+    setVoiceBusy(false);
+  };
 
   const load = useCallback(async () => {
     try {
@@ -224,7 +259,16 @@ function PostView({ postId, initial, onBack, onChanged }) {
             <Avatar profile={r.author} size={32} onClick={r.author?.id !== myId ? () => openProfile(r.author) : undefined} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div {...(r.author?.id !== myId ? pressable(() => openProfile(r.author)) : {})} style={{ cursor: r.author?.id !== myId ? "pointer" : "default" }}><Byline profile={r.author} when={r.createdAt} mine={r.author?.id === myId} /></div>
-              <p style={{ fontSize: 14.5, color: C.text, fontFamily: FONT, lineHeight: 1.55, margin: "4px 0 0", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{r.body}</p>
+              {(() => {
+                const v = parseVoice(r.body);
+                if (!v) return <p style={{ fontSize: 14.5, color: C.text, fontFamily: FONT, lineHeight: 1.55, margin: "4px 0 0", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{r.body}</p>;
+                return (
+                  <div style={{ marginTop: 6 }}>
+                    <p style={{ fontSize: 12.5, color: C.primary, fontWeight: 700, fontFamily: FONT, margin: "0 0 6px" }}>🙏 Prayed for you</p>
+                    <AudioPlayer src={v.url} duration={v.duration} compact />
+                  </div>
+                );
+              })()}
             </div>
             {r.author?.id === myId && (
               <button onClick={() => removeReply(r.id)} aria-label="Delete reply" style={{ alignSelf: "flex-start", background: "none", border: "none", cursor: "pointer", color: C.sub, padding: 4 }}><Trash2 size={15} strokeWidth={1.8} /></button>
@@ -235,8 +279,17 @@ function PostView({ postId, initial, onBack, onChanged }) {
         {error && <p style={{ color: "#EF4444", fontFamily: FONT, fontSize: 13, textAlign: "center", marginTop: 10 }}>{error}</p>}
       </div>
 
-      <div style={{ flexShrink: 0, display: "flex", gap: 8, alignItems: "flex-end", padding: "10px 12px max(12px, env(safe-area-inset-bottom, 12px))", borderTop: `1px solid ${C.border}`, background: C.bg }}>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a reply…" rows={1} maxLength={2000}
+      {recording && (
+        <div style={{ flexShrink: 0, padding: "12px 12px 4px", borderTop: `1px solid ${C.border}`, background: C.bg }}>
+          <p style={{ fontSize: 13, color: C.sub, fontFamily: FONT, margin: "0 0 8px" }}>Pray for {post?.author?.name || "them"} out loud, up to a minute.</p>
+          <VoiceRecorder autoStart maxSeconds={60} confirmLabel="Send prayer" busy={voiceBusy} onDone={sendVoice} onCancel={() => setRecording(false)} />
+        </div>
+      )}
+      <div style={{ flexShrink: 0, display: recording ? "none" : "flex", gap: 8, alignItems: "flex-end", padding: "10px 12px max(12px, env(safe-area-inset-bottom, 12px))", borderTop: `1px solid ${C.border}`, background: C.bg }}>
+        {canPray && (
+          <button onClick={() => { track("community_voice_prayer_opened"); setRecording(true); }} aria-label="Record a voice prayer" style={{ width: 42, height: 42, borderRadius: 21, border: `1px solid ${C.border}`, background: C.bg, color: C.primary, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Mic size={18} strokeWidth={2} /></button>
+        )}
+        <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={canPray ? "Write a prayer or a reply…" : "Write a reply…"} rows={1} maxLength={2000}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
           style={{ flex: 1, resize: "none", minHeight: 42, maxHeight: 120, padding: "11px 14px", borderRadius: 14, border: `1px solid ${C.border}`, background: C.surface, fontSize: 15, fontFamily: FONT, color: C.text, outline: "none", lineHeight: 1.35 }} />
         <button onClick={send} disabled={!text.trim() || sending} aria-label="Send reply" style={{ width: 42, height: 42, borderRadius: 21, border: "none", background: text.trim() ? C.primary : C.border, color: "#fff", cursor: text.trim() ? "pointer" : "default", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Send size={18} strokeWidth={2} /></button>
@@ -268,7 +321,7 @@ function PostView({ postId, initial, onBack, onChanged }) {
 }
 
 // ── New event sheet ──
-function NewEventSheet({ onClose, onCreated }) {
+export function NewEventSheet({ onClose, onCreated, groupId = null }) {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("19:00");
@@ -285,7 +338,7 @@ function NewEventSheet({ onClose, onCreated }) {
     setSending(true);
     setError("");
     try {
-      const post = await api.createCommunityPost({ category: EVENT, title: title.trim(), body: eventBody(date, time, place, details) });
+      const post = await api.createCommunityPost({ category: EVENT, title: title.trim(), body: eventBody(date, time, place, details), groupId });
       track("community_event_created");
       onCreated(post);
     } catch (e) { setError(e.message); setSending(false); }
@@ -316,9 +369,9 @@ function NewEventSheet({ onClose, onCreated }) {
 }
 
 // ── New post sheet ──
-function NewPostSheet({ onClose, onCreated, initialCategory }) {
+export function NewPostSheet({ onClose, onCreated, initialCategory, initialTitle = "", groupId = null }) {
   const [category, setCategory] = useState(initialCategory && initialCategory !== "all" ? initialCategory : "general");
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(initialTitle);
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -329,7 +382,7 @@ function NewPostSheet({ onClose, onCreated, initialCategory }) {
     setSending(true);
     setError("");
     try {
-      const post = await api.createCommunityPost({ category, title: title.trim(), body: body.trim() });
+      const post = await api.createCommunityPost({ category, title: title.trim(), body: body.trim(), groupId });
       track("community_post_created", { category });
       onCreated(post);
     } catch (e) { setError(e.message); setSending(false); }
@@ -358,6 +411,44 @@ function NewPostSheet({ onClose, onCreated, initialCategory }) {
   );
 }
 
+// One post in a list. Events show their date and place instead of the raw text.
+export function PostCard({ p, myId, onOpen, onAuthor }) {
+  const ev = p.category === EVENT ? parseEvent(p.body) : null;
+  const preview = ev ? [ev.at && `${fmtDay(ev.at)}, ${fmtTime(ev.at)}`, ev.place].filter(Boolean).join(" · ") + (ev.details ? `\n${ev.details}` : "") : p.body;
+  return (
+    <button onClick={onOpen} style={{ display: "block", width: "100%", textAlign: "left", background: C.card, border: "none", borderRadius: 18, padding: "14px 14px 12px", marginBottom: 10, cursor: "pointer", boxShadow: SHADOW }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+        <span onClick={(e) => { if (p.author?.id !== myId) { e.stopPropagation(); onAuthor?.(); } }} style={{ display: "contents" }}>
+          <Avatar profile={p.author} size={32} />
+        </span>
+        <div style={{ flex: 1, minWidth: 0 }}><Byline profile={p.author} when={p.lastActivity} mine={p.author?.id === myId} /></div>
+        <span style={{ fontSize: 11, fontWeight: 700, color: C.primary, background: C.primarySoft, padding: "4px 9px", borderRadius: 9999, fontFamily: FONT, whiteSpace: "nowrap" }}>{catLabel(p.category)}</span>
+      </div>
+      <p style={{ fontSize: 17, fontWeight: 700, color: C.text, fontFamily: SERIF, margin: "0 0 4px", lineHeight: 1.3 }}>{p.title}</p>
+      <p style={{ fontSize: 14, color: C.sub, fontFamily: FONT, margin: 0, lineHeight: 1.5, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden", wordBreak: "break-word", whiteSpace: "pre-line" }}>{preview}</p>
+      <div style={{ display: "flex", gap: 14, marginTop: 10, fontSize: 12.5, color: p.amened ? C.primary : C.sub, fontFamily: FONT, fontWeight: 600 }}>
+        <span>{ev ? `${p.amenCount} going` : `🙏 ${p.amenCount}`}</span>
+        <span style={{ color: C.sub, display: "inline-flex", alignItems: "center", gap: 4 }}><MessageCircle size={13} /> {p.replyCount}</span>
+      </div>
+    </button>
+  );
+}
+
+// Daily Bread: the same verse for everyone today, at the top of the Forum
+function DailyBread({ onTalk }) {
+  const v = verseOfTheDay();
+  return (
+    <div style={{ margin: "4px 0 18px", padding: "18px 18px 16px", borderRadius: 18, background: C.primarySoft, fontFamily: FONT }}>
+      <p style={{ fontSize: 12, fontWeight: 700, color: C.primary, letterSpacing: "0.08em", textTransform: "uppercase", margin: "0 0 10px" }}>Daily Bread · {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p>
+      <p style={{ fontFamily: SERIF, fontSize: 19, lineHeight: 1.5, color: C.text, margin: "0 0 8px" }}>{v.text}</p>
+      <p style={{ fontSize: 13.5, fontWeight: 600, color: C.sub, margin: "0 0 14px" }}>{v.ref}</p>
+      <button onClick={() => onTalk(v)} style={{ padding: "9px 14px", borderRadius: 10, border: `1px solid #EFE3C4`, background: C.bg, color: C.text, fontSize: 13.5, fontWeight: 600, fontFamily: FONT, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
+        <MessageCircle size={15} /> Talk about it
+      </button>
+    </div>
+  );
+}
+
 // ── The Community tab ──
 export default function Community({ events = false }) {
   const { state } = useApp();
@@ -369,6 +460,7 @@ export default function Community({ events = false }) {
   const [error, setError] = useState("");
   const [open, setOpen] = useState(null); // post id
   const [compose, setCompose] = useState(false);
+  const [composeTitle, setComposeTitle] = useState("");
   const [listProfile, setListProfile] = useState(null);
   const [pointsInfo, setPointsInfo] = useState(false);
   // Events near me: an event is placed at the city of the member who posted it
@@ -385,7 +477,7 @@ export default function Community({ events = false }) {
   const load = useCallback(async (cat = category) => {
     refreshMe();
     try {
-      const list = await api.getCommunityPosts(events ? EVENT : cat);
+      const list = await api.getCommunityPosts(events ? EVENT : cat, 80, events ? {} : { noGroups: true });
       if (list === null) { setNotReady(true); setPosts([]); }
       else if (events) {
         // Upcoming first, soonest at the top; events from before today drop off
@@ -438,6 +530,7 @@ export default function Community({ events = false }) {
       )}
 
       <div style={{ flex: 1, overflowY: "auto", padding: "0 16px 120px" }}>
+        {!events && category === "all" && !notReady && <DailyBread onTalk={(v) => { track("daily_bread_talk"); setComposeTitle(`Daily Bread: ${v.ref}`); setCompose(true); }} />}
         {notReady ? (
           <div style={{ textAlign: "center", padding: "60px 20px", color: C.sub, fontFamily: FONT }}>
             <MessageCircle size={44} strokeWidth={1.4} color={C.primary} style={{ marginBottom: 12 }} />
@@ -478,21 +571,7 @@ export default function Community({ events = false }) {
               </div>
             </button>
           )) : shown.map((p) => (
-            <button key={p.id} onClick={() => { track("community_post_opened"); setOpen(p.id); }} style={{ display: "block", width: "100%", textAlign: "left", background: C.card, border: "none", borderRadius: 18, padding: "14px 14px 12px", marginBottom: 10, cursor: "pointer", boxShadow: SHADOW }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                <span onClick={(e) => { if (p.author?.id !== myId) { e.stopPropagation(); track("community_profile_opened"); setListProfile(p.author); } }} style={{ display: "contents" }}>
-                  <Avatar profile={p.author} size={32} />
-                </span>
-                <div style={{ flex: 1, minWidth: 0 }}><Byline profile={p.author} when={p.lastActivity} mine={p.author?.id === myId} /></div>
-                <span style={{ fontSize: 11, fontWeight: 700, color: C.primary, background: C.primarySoft, padding: "4px 9px", borderRadius: 9999, fontFamily: FONT, whiteSpace: "nowrap" }}>{catLabel(p.category)}</span>
-              </div>
-              <p style={{ fontSize: 17, fontWeight: 700, color: C.text, fontFamily: SERIF, margin: "0 0 4px", lineHeight: 1.3 }}>{p.title}</p>
-              <p style={{ fontSize: 14, color: C.sub, fontFamily: FONT, margin: 0, lineHeight: 1.5, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden", wordBreak: "break-word" }}>{p.body}</p>
-              <div style={{ display: "flex", gap: 14, marginTop: 10, fontSize: 12.5, color: p.amened ? C.primary : C.sub, fontFamily: FONT, fontWeight: 600 }}>
-                <span>🙏 {p.amenCount}</span>
-                <span style={{ color: C.sub, display: "inline-flex", alignItems: "center", gap: 4 }}><MessageCircle size={13} /> {p.replyCount}</span>
-              </div>
-            </button>
+            <PostCard key={p.id} p={p} myId={myId} onOpen={() => { track("community_post_opened"); setOpen(p.id); }} onAuthor={() => { track("community_profile_opened"); setListProfile(p.author); }} />
           ))
         )}
         {error && <p style={{ color: "#EF4444", fontFamily: FONT, fontSize: 13, textAlign: "center" }}>{error}</p>}
@@ -522,7 +601,7 @@ export default function Community({ events = false }) {
         </div>
       )}
       {compose && events && <NewEventSheet onClose={() => setCompose(false)} onCreated={(post) => { setCompose(false); load(); setOpen(post.id); }} />}
-      {compose && !events && <NewPostSheet initialCategory={category} onClose={() => setCompose(false)} onCreated={(post) => { setCompose(false); load(); setOpen(post.id); }} />}
+      {compose && !events && <NewPostSheet initialCategory={composeTitle ? "faith" : category} initialTitle={composeTitle} onClose={() => { setCompose(false); setComposeTitle(""); }} onCreated={(post) => { setCompose(false); setComposeTitle(""); load(); setOpen(post.id); }} />}
     </div>
   );
 }

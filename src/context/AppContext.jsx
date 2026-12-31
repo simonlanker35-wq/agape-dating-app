@@ -87,12 +87,12 @@ function reducer(state, action) {
     case "SET_MODE": {
       const mode = action.payload === "friends" ? "friends" : "date";
       // Picking dating or friends always leaves Community
-      const leave = state.space === "community" ? { space: "main", activeTab: ["community", "events"].includes(state.activeTab) ? "discover" : state.activeTab } : {};
+      const leave = state.space === "community" ? { space: "main", activeTab: ["community", "events", "groups"].includes(state.activeTab) ? "discover" : state.activeTab } : {};
       if (mode === state.mode) return { ...state, ...leave };
       try { localStorage.setItem("agape_mode", mode); } catch {}
       // Seek and the likes belong to one side and are reloaded for the other; Seek shows its last list
       // meanwhile. The chats of both sides are always in one list and stay.
-      return { ...state, mode, profiles: state.seekLists[mode] || [], seekStatus: "loading", likesReceived: [], openChatId: null, activeTab: ["standouts", "community", "events"].includes(state.activeTab) ? "discover" : state.activeTab, space: "main" };
+      return { ...state, mode, profiles: state.seekLists[mode] || [], seekStatus: "loading", likesReceived: [], openChatId: null, activeTab: ["standouts", "community", "events", "groups"].includes(state.activeTab) ? "discover" : state.activeTab, space: "main" };
     }
 
     // Signed in (e.g. via Google/Apple) but the profile row was never created — resume onboarding
@@ -243,9 +243,9 @@ function reducer(state, action) {
     }
 
     case "SET_TAB": {
-      // Forum and Events belong to Community; Week, Seek and Sparks/Waves to dating or friends
+      // Forum, Events and Groups belong to Community; Week, Seek and Sparks/Waves to dating or friends
       const t = action.payload;
-      const space = ["community", "events"].includes(t) ? "community" : ["discover", "likes", "standouts"].includes(t) ? "main" : state.space;
+      const space = ["community", "events", "groups"].includes(t) ? "community" : ["discover", "likes", "standouts"].includes(t) ? "main" : state.space;
       return { ...state, activeTab: t, space };
     }
 

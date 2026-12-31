@@ -24,6 +24,7 @@ const FRIEND_TABS = [
 const COMMUNITY_TABS = [
   { id: "community", label: "Forum" },
   { id: "events", label: "Events" },
+  { id: "groups", label: "Groups" },
   { id: "matches", label: "Messages" },
   { id: "profile", label: "Me" },
 ];
@@ -65,6 +66,14 @@ function NavIcon({ id, active }) {
         <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill={active ? "white" : "none"} />
           <circle cx="12" cy="9.5" r="2.5" stroke={active ? "#B8912A" : color} />
+        </svg>
+      );
+    case "groups":
+      return (
+        <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="9" cy="8" r="3.5" fill={active ? "white" : "none"} />
+          <path d="M2.5 20a6.5 6.5 0 0 1 13 0" fill={active ? "white" : "none"} />
+          <path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.5a6.5 6.5 0 0 1 3 5.5" />
         </svg>
       );
     case "likes":

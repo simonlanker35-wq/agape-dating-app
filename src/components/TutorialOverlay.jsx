@@ -52,6 +52,9 @@ const TOURS = {
   community: [
     { full: true, title: "Community", text: "A forum for everyone on Agape, whether you're here to date or for friends: prayer requests, Bible questions, church and life. Open a post to reply, tap Amen to say you're with them." },
   ],
+  groups: [
+    { full: true, title: "Groups", text: "Christian Unions, churches and ministries have their own groups here. Join one to post, plan events and get to know the people in it. Leading one? Ask to open a group at the bottom of the list." },
+  ],
   events: [
     { full: true, title: "Events", text: "Bible studies, worship nights, hikes and more near you. Post your own with a date and place, and tap Going on the ones you'll be at." },
   ],

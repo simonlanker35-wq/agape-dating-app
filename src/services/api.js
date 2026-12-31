@@ -1351,6 +1351,7 @@ const mapPost = (p, authors, myAmens) => ({
   amened: myAmens.has(p.id),
   createdAt: new Date(p.created_at).getTime(),
   lastActivity: new Date(p.last_activity || p.created_at).getTime(),
+  groupId: p.group_id || null,
 });
 
 // Posts with more Amens and replies rank higher; age pulls a post down slowly so new ones get a chance.
@@ -1361,12 +1362,23 @@ export function communityScore(p, now = Date.now()) {
 }
 
 // Returns null while community.sql has not been run.
-export async function getCommunityPosts(category = "all", limit = 80) {
+// opts.groupId: only that group's posts. opts.noGroups: the open forum, without group posts.
+export async function getCommunityPosts(category = "all", limit = 80, opts = {}) {
   const user = await currentUser();
   if (!user) return [];
-  let q = supabase.from("community_posts").select("*").order("last_activity", { ascending: false }).limit(limit);
-  if (category && category !== "all") q = q.eq("category", category);
-  const { data: posts, error } = await q;
+  const build = (withGroups) => {
+    let q = supabase.from("community_posts").select("*").order("last_activity", { ascending: false }).limit(limit);
+    if (category && category !== "all") q = q.eq("category", category);
+    if (withGroups && opts.groupId) q = q.eq("group_id", opts.groupId);
+    else if (withGroups && opts.noGroups) q = q.is("group_id", null);
+    return q;
+  };
+  let { data: posts, error } = await build(true);
+  // community_groups.sql not run yet: there are no group posts, so the plain list is the same
+  if (error && missingColumn(error, "group_id")) {
+    if (opts.groupId) return [];
+    ({ data: posts, error } = await build(false));
+  }
   if (error) { if (notSetUp(error)) return null; throw new Error(error.message); }
   const list = posts || [];
   const authors = await fetchPublicProfiles(list.map((p) => p.author));
@@ -1397,11 +1409,13 @@ export async function getCommunityPost(postId) {
   };
 }
 
-export async function createCommunityPost({ category, title, body }) {
+export async function createCommunityPost({ category, title, body, groupId }) {
   const user = await currentUser();
   if (!user) throw new Error("Not signed in");
+  const row = { author: user.id, category: category || "general", title: String(title).trim().slice(0, 120), body: String(body).trim().slice(0, 4000) };
+  if (groupId) row.group_id = groupId;
   const { data, error } = await withTimeout(
-    supabase.from("community_posts").insert({ author: user.id, category: category || "general", title: String(title).trim().slice(0, 120), body: String(body).trim().slice(0, 4000) }).select().single(),
+    supabase.from("community_posts").insert(row).select().single(),
     20000
   );
   if (error) throw new Error(notSetUp(error) ? "The community is not open yet." : error.message);
@@ -1431,5 +1445,74 @@ export async function deleteCommunityPost(postId) {
 
 export async function deleteCommunityReply(replyId) {
   const { error } = await supabase.from("community_replies").delete().eq("id", replyId);
+  if (error) throw new Error(error.message);
+}
+
+// ─── COMMUNITY GROUPS (community_groups.sql) ───
+// Christian Unions and churches. Only approved hosts open groups; anyone can see and join.
+
+const mapGroup = (g, mine) => ({
+  id: g.id,
+  name: g.name,
+  about: g.about || "",
+  city: g.city || "",
+  lat: g.lat ?? null,
+  lng: g.lng ?? null,
+  memberCount: g.member_count || 0,
+  createdBy: g.created_by,
+  role: mine[g.id] || null, // "host" | "member" | null
+});
+
+// Returns null while community_groups.sql has not been run.
+export async function getGroups() {
+  const user = await currentUser();
+  if (!user) return [];
+  const { data, error } = await supabase.from("community_groups").select("*").order("member_count", { ascending: false }).limit(200);
+  if (error) { if (notSetUp(error)) return null; throw new Error(error.message); }
+  const { data: rows } = await supabase.from("community_group_members").select("group_id, role").eq("user_id", user.id);
+  const mine = Object.fromEntries((rows || []).map((r) => [r.group_id, r.role]));
+  return (data || []).map((g) => mapGroup(g, mine));
+}
+
+// Whether I may open a group, and my last request to become a host
+export async function getGroupHostStatus() {
+  const user = await currentUser();
+  if (!user) return { host: false, request: null };
+  const { data: host } = await supabase.from("community_group_hosts").select("user_id, organisation").eq("user_id", user.id).maybeSingle();
+  const { data: req } = await supabase.from("community_group_requests").select("organisation, status, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  return { host: !!host, organisation: host?.organisation || "", request: req || null };
+}
+
+export async function requestGroupHost({ organisation, role, note }) {
+  const user = await currentUser();
+  if (!user) throw new Error("Not signed in");
+  const { error } = await withTimeout(supabase.from("community_group_requests").insert({
+    user_id: user.id, organisation: String(organisation).trim().slice(0, 120), role: String(role || "").trim().slice(0, 120), note: String(note || "").trim().slice(0, 1000),
+  }), 20000);
+  if (error) throw new Error(notSetUp(error) ? "Groups are not open yet." : error.message);
+}
+
+export async function createGroup({ name, about, city, lat, lng }) {
+  const user = await currentUser();
+  if (!user) throw new Error("Not signed in");
+  const { data, error } = await withTimeout(supabase.from("community_groups").insert({
+    name: String(name).trim().slice(0, 80), about: String(about || "").trim().slice(0, 1000), city: String(city || "").trim().slice(0, 120),
+    lat: Number.isFinite(lat) ? lat : null, lng: Number.isFinite(lng) ? lng : null, created_by: user.id,
+  }).select().single(), 20000);
+  if (error) throw new Error(/row-level security/i.test(error.message) ? "Only approved groups can be opened. Ask to open one first." : error.message);
+  return mapGroup(data, { [data.id]: "host" });
+}
+
+export async function joinGroup(groupId) {
+  const user = await currentUser();
+  if (!user) throw new Error("Not signed in");
+  const { error } = await supabase.from("community_group_members").upsert({ group_id: groupId, user_id: user.id, role: "member" }, { onConflict: "group_id,user_id", ignoreDuplicates: true });
+  if (error) throw new Error(error.message);
+}
+
+export async function leaveGroup(groupId) {
+  const user = await currentUser();
+  if (!user) throw new Error("Not signed in");
+  const { error } = await supabase.from("community_group_members").delete().eq("group_id", groupId).eq("user_id", user.id);
   if (error) throw new Error(error.message);
 }

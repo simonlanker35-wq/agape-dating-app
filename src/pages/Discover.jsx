@@ -114,6 +114,20 @@ export default function Discover() {
   const profile = filteredProfiles.find((p) => p.id === shownId.current) || filteredProfiles[0];
   useEffect(() => { shownId.current = profile?.id || null; }, [profile?.id]);
 
+  // Load the next people's photos while this card is on screen, so the next card shows at once
+  const preloaded = useRef(new Map());
+  useEffect(() => {
+    const next = filteredProfiles.filter((p) => p.id !== profile?.id).slice(0, 3);
+    const keep = new Map();
+    next.forEach((p) => (p.photos || []).slice(0, 2).forEach((src) => {
+      if (!src) return;
+      let img = preloaded.current.get(src);
+      if (!img) { img = new Image(); img.decoding = "async"; img.src = src; }
+      keep.set(src, img);
+    }));
+    preloaded.current = keep;
+  }, [filteredProfiles, profile?.id]);
+
   // Opening Seek with nobody in it looks for people again
   useEffect(() => {
     if (!profile && state.seekStatus !== "loading") actions.refreshDiscover();
@@ -322,12 +336,13 @@ export default function Discover() {
             <div ref={photoStrip} onScroll={onPhotoScroll} onClick={(e) => onPhotoTap(e, photos.length)} className="photo-carousel hero-photo-strip">
               {(photos.length ? photos : [null]).map((src, i) => (
                 <img
-                  key={i}
+                  key={`${profile.id}-${i}`}
                   src={src || initialsAvatar(profile.name)}
                   alt={i === 0 ? `${profile.name}'s photo` : `${profile.name}'s photo ${i + 1}`}
                   className="hero-photo"
                   draggable={false}
-                  loading={i === 0 ? "eager" : "lazy"}
+                  loading={i < 2 ? "eager" : "lazy"}
+                  fetchPriority={i === 0 ? "high" : "auto"}
                   onError={(e) => {
                     e.target.src = initialsAvatar(profile.name);
                   }}
