@@ -49,6 +49,12 @@ const TOURS = {
   "discover-friends": [
     { full: true, title: "Meet Christian friends", text: "Seek now shows people who are here for friendship — men and women near you. Wave at someone you'd like to know; if they wave back, you're friends and can chat." },
   ],
+  // A new profile while a person on the team checks it (shown once, before the page tours)
+  review: [
+    { full: true, title: "Welcome to agape", text: "A person on our team checks every new profile before it goes live, so everyone you meet is real. Yours is being checked now, which usually takes less than a day." },
+    { full: true, title: "Look around now", text: "You don't have to wait. Meet your week, read profiles and send likes. They're kept safe and sent the moment you're verified, so nobody misses them." },
+    { full: true, title: "The bar at the bottom", text: "It shows where you stand and how many likes are waiting. Tap it any time, for example to take your selfie if we still need one. Once you're verified, you get the gold badge next to your name." },
+  ],
   community: [
     { full: true, title: "Community", text: "A forum for everyone on Agape, whether you're here to date or for friends: prayer requests, Bible questions, church and life. Open a post to reply, tap Amen to say you're with them." },
   ],

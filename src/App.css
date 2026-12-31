@@ -119,6 +119,11 @@ a {
   height: calc(100vh - 96px);
 }
 
+/* Room for the "being checked" bar above the navigation */
+.app-main.in-review {
+  height: calc(100vh - 160px);
+}
+
 .app-main > * {
   height: 100%;
 }

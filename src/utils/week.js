@@ -1,8 +1,9 @@
 // "Your week": instead of a feed, each member gets 3 people a week, one per day (Monday, Wednesday,
 // Friday). Each person can only be reached out to on their own day. Everyone gets their own 3 —
 // it does not matter whether the other person has them in their week too.
-// A member's very first week starts on the day they open it (today, +2, +4 days), so nobody waits
-// for Monday. Sunday is the rest day on which the next week is prepared.
+// The days are always Monday, Wednesday and Friday. Whoever starts a week after Monday still gets
+// the day they just missed, on the day they arrive (join on Tuesday: Monday's person today, then
+// Wednesday and Friday), so nobody waits. Sunday is the rest day on which the next week is prepared.
 //
 // v1 keeps the week on the device (like Chosen did); moving it to the server comes later.
 
@@ -34,32 +35,21 @@ export function needsNewRound(data, today) {
   return today >= addDays(mondayOf(last), 6);
 }
 
-// The days of the next week. First week ever: starting today. Later: Mon/Wed/Fri of this week
-// (only the days still ahead), or of next week when today is Sunday.
+// The days of a week started today: Mon/Wed/Fri still ahead this week, plus today for the day just
+// missed. On Sunday, the rest day: next week's Mon/Wed/Fri.
 const isSunday = (s) => parseYmd(s).getDay() === 0;
-export function roundDays(today, firstEver) {
-  if (firstEver) {
-    // every other day from today, never on a Sunday (the rest day)
-    const days = [];
-    let d = isSunday(today) ? addDays(today, 1) : today;
-    while (days.length < WEEK_DAYS.length) {
-      days.push(d);
-      d = addDays(d, 2);
-      if (isSunday(d)) d = addDays(d, 1);
-    }
-    return days;
-  }
-  const left = WEEK_DAYS.map((o) => addDays(mondayOf(today), o)).filter((d) => d >= today);
-  if (left.length && !isSunday(today)) return left;
-  // nothing left this week (Saturday or Sunday): next week's days
-  const nextMonday = addDays(mondayOf(today), 7);
-  return WEEK_DAYS.map((o) => addDays(nextMonday, o));
+export function roundDays(today) {
+  const monday = mondayOf(today);
+  if (isSunday(today)) return WEEK_DAYS.map((o) => addDays(monday, 7 + o));
+  const days = WEEK_DAYS.map((o) => addDays(monday, o));
+  const left = days.filter((d) => d >= today);
+  const missedOne = days.some((d) => d < today);
+  return missedOne && left[0] !== today ? [today, ...left] : left;
 }
 
 // ranked: candidates best first (already filtered). Takes the best ones not shown in an earlier week.
 export function buildRound(ranked, data, today) {
-  const firstEver = !(data?.history || []).length && !data?.round;
-  const days = roundDays(today, firstEver);
+  const days = roundDays(today);
   const seen = new Set([...(data?.history || []), ...((data?.round?.slots || []).map((s) => s.id))]);
   const fresh = ranked.filter((p) => !seen.has(p.id)).slice(0, days.length);
   const slots = fresh.map((p, i) => ({

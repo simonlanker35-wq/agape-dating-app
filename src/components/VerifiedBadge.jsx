@@ -93,7 +93,7 @@ export default function VerifiedBadge({ size = 20, label = false, empty = false,
               <>
                 <p style={{ fontFamily: SERIF, fontSize: 21, fontWeight: 600, color: "#1A1612", margin: "0 0 10px" }}>Not verified yet</p>
                 <p style={{ fontFamily: FONT, fontSize: 14, color: "#5F5A53", lineHeight: 1.55, margin: 0 }}>
-                  Every profile on agape is checked by hand by our team. Once yours has been looked at, this badge turns gold and everyone sees it. There is nothing you need to do.
+                  Every profile on agape is checked by a person on our team. Take a quick selfie under Me, and once we have compared it with your photos this badge turns gold and everyone sees it.
                 </p>
                 <p style={{ fontFamily: FONT, fontSize: 13, color: "#8C857C", lineHeight: 1.5, margin: "10px 0 0" }}>
                   Only you can see this empty badge. A gold badge tells others your photos are really you.
@@ -106,7 +106,7 @@ export default function VerifiedBadge({ size = 20, label = false, empty = false,
               <>
                 <p style={{ fontFamily: SERIF, fontSize: 21, fontWeight: 600, color: "#1A1612", margin: "0 0 10px" }}>Verified by Agape</p>
                 <p style={{ fontFamily: FONT, fontSize: 14, color: "#5F5A53", lineHeight: 1.55, margin: 0 }}>
-                  Someone on the agape team looked at this profile by hand and confirmed it belongs to a real person who is who they say they are.
+                  A person on the agape team compared a live selfie with these photos and confirmed they show the same real person.
                 </p>
                 <p style={{ fontFamily: FONT, fontSize: 13, color: "#8C857C", lineHeight: 1.5, margin: "10px 0 0" }}>
                   It shows the photos are real. It is not a background check, so still meet in a public place.

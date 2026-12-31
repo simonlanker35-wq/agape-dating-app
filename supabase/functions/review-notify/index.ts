@@ -20,7 +20,7 @@ const json = (body: unknown, status = 200) =>
 Deno.serve(async (req) => {
   try {
     const { user_id, kind } = await req.json();
-    if (!user_id || !["church", "bible"].includes(kind)) throw new Error("Missing user_id or kind");
+    if (!user_id || !["church", "bible", "selfie"].includes(kind)) throw new Error("Missing user_id or kind");
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
@@ -45,14 +45,23 @@ Deno.serve(async (req) => {
     if (!claimed || claimed.length === 0) return json({ sent: 0, reason: "already notified" });
 
     const what = kind === "church" ? "selfie with a church" : "selfie with a Bible";
-    const payload = JSON.stringify({
-      title: "Your photo has been reviewed",
-      body: row.status === "approved"
-        ? `Your ${what} is verified and now shows on your profile.`
-        : `Your ${what} was not approved. Open Agape to see why and upload a new one.`,
-      url: "/?tab=profile",
-      tag: `review-${kind}`,
-    });
+    const payload = JSON.stringify(kind === "selfie"
+      ? {
+          title: row.status === "approved" ? "You're verified" : "We couldn't verify you yet",
+          body: row.status === "approved"
+            ? "Your profile is checked and verified. Open agape and say hello."
+            : "Please take a new selfie so we can finish checking your profile.",
+          url: "/",
+          tag: "review-selfie",
+        }
+      : {
+          title: "Your photo has been reviewed",
+          body: row.status === "approved"
+            ? `Your ${what} is verified and now shows on your profile.`
+            : `Your ${what} was not approved. Open Agape to see why and upload a new one.`,
+          url: "/?tab=profile",
+          tag: `review-${kind}`,
+        });
 
     const { data: subs } = await supabase
       .from("push_subscriptions")

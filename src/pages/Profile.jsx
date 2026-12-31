@@ -50,6 +50,7 @@ import AgapeCross from "../components/AgapeCross";
 import LocationPicker from "../components/LocationPicker";
 import NumberField from "../components/NumberField";
 import VerifiedBadge from "../components/VerifiedBadge";
+import VerifyCard from "../components/VerifyCard";
 import ProfileSheet from "../components/ProfileSheet";
 import FilterSheet from "../components/FilterSheet";
 import AudioPlayer from "../components/AudioPlayer";
@@ -1590,6 +1591,8 @@ export default function Profile() {
               </div>
             );
           })()}
+
+          <VerifyCard />
 
           <IdeasCard source="profile" />
 

@@ -18,7 +18,7 @@ export const PRIVACY_POLICY = [
       "• Faith: your denomination and anything about your faith you write in your profile.",
       "• Location: the town you enter or, if you allow it, your device's location. Other members only see the town and a rounded distance.",
       "• Activity: likes, Doves, comments, matches, messages, photos and voice notes in chats, date plans and feedback, community posts, blocks and reports.",
-      "• Verification: verification photos you send. Once approved they appear on your profile as verified photos.",
+      "• Verification: the selfie you take when you create your profile, the pose you were asked for, and whether it was approved. Only the Agape team sees it, a person compares it with your photos (no automatic face recognition), and it is never shown on your profile.",
       "• Payments: your Agape+ plan and its status. Card details go directly to Stripe; we never see them.",
       "• Technical and usage data: device and browser type, IP address, app version, and how the app is used (see \"What is recorded\").",
     ],
@@ -71,6 +71,7 @@ export const PRIVACY_POLICY = [
     title: "How long we keep it",
     body: [
       "• Your account, profile, photos, messages and consent record: as long as your account exists. When you delete your account they are deleted right away; backups are cleared within 30 days.",
+      "• Your verification selfie: as long as your account exists, so we can check again if someone reports a fake profile. It is deleted with your account.",
       "• Messages and likes you sent to others are deleted with your account.",
       "• Reports and blocks you were involved in: up to 2 years, for the safety of other members.",
       "• Payment records: 10 years, as Swiss accounting law requires.",

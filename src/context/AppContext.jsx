@@ -429,7 +429,12 @@ export function AppProvider({ children }) {
             { table: "messages" },
             { table: "photo_verifications", filter: `user_id=eq.${uid}` },
           ], (table) => {
-            if (table === "photo_verifications") { loadVerifications(); return; }
+            if (table === "photo_verifications") {
+              loadVerifications();
+              // a decision on the verification selfie can put the profile live: fetch it again
+              api.getMe().then(withStripeFallback).then((me) => dispatch({ type: "SET_USER", payload: me })).catch(() => {});
+              return;
+            }
             live = true;
             clearTimeout(debounce);
             debounce = setTimeout(refresh, 250);
@@ -571,15 +576,18 @@ export function AppProvider({ children }) {
     const v = state.myVerifications || {};
     const mark = (k) => `${v[k].status}|${String(v[k].url || "").slice(-24)}`;
     const reviewed = (k) => v[k] && (v[k].status === "approved" || v[k].status === "rejected");
-    const fresh = ["church", "bible"].find((k) => reviewed(k) && seen[k] !== mark(k));
+    const KINDS = ["selfie", "church", "bible"];
+    // A new profile that is sent back already sees the full review screen: no popup on top of it
+    const quiet = (k) => k === "selfie" && v[k].status === "rejected" && (state.currentUser?.reviewStatus || "approved") !== "approved";
+    const fresh = KINDS.find((k) => reviewed(k) && seen[k] !== mark(k) && !quiet(k));
     const next = { ...seen };
-    ["church", "bible"].forEach((k) => {
+    KINDS.forEach((k) => {
       if (!v[k]) delete next[k];
       else if (!reviewed(k) || k === fresh) next[k] = mark(k);
     });
     try { localStorage.setItem(key, JSON.stringify(next)); } catch (_) {}
     if (fresh) dispatch({ type: "SHOW_REVIEW", payload: { kind: fresh, status: v[fresh].status, note: v[fresh].note || "", url: v[fresh].url } });
-  }, [state.myVerifications, state.verificationsLoaded, state.currentUser?.id, state.reviewAlert]);
+  }, [state.myVerifications, state.verificationsLoaded, state.currentUser?.id, state.currentUser?.reviewStatus, state.reviewAlert]);
 
   const hiddenPhotosKey = (uid) => `agape_hidden_photos_${uid}`;
   useEffect(() => {
@@ -782,7 +790,8 @@ export function AppProvider({ children }) {
         api.notifyUser(profileId, friends
           ? { title: "You're friends now", body: `You and ${state.currentUser?.name || "someone"} waved at each other. Say hello.`, url: "/?tab=matches", tag: "match" }
           : { title: "It's a match", body: `You and ${state.currentUser?.name || "someone"} liked each other. Say hello and plan a date together.`, url: "/?tab=matches", tag: "match" });
-      } else {
+      } else if ((state.currentUser?.reviewStatus || "approved") === "approved") {
+        // From a profile still being checked the like is held back, so nobody is told about it yet
         api.notifyUser(profileId, friends
           ? { title: "Someone waved at you", body: "Open Waves to see who.", url: "/?tab=likes", tag: "like" }
           : { title: isDove ? "You received a Dove" : "Someone new likes you", body: "Open Sparks to see who.", url: "/?tab=likes", tag: "like" });

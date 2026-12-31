@@ -10,7 +10,8 @@ import PasswordInput from "../components/PasswordInput";
 import { passwordProblem, isLeakedPassword, PASSWORD_HINT, LEAKED_MESSAGE } from "../utils/password";
 import NumberField from "../components/NumberField";
 import { ABOUT_MAX } from "../components/AboutMe";
-import { downscaleDataUrl, savePhotoOriginals } from "../services/api";
+import { downscaleDataUrl, savePhotoOriginals, submitSelfie } from "../services/api";
+import SelfieCheck from "../components/SelfieCheck";
 import { track } from "../services/posthog";
 import { nativePlatform } from "../utils/native";
 import { readFileAsDataUrl, coverCrop } from "../utils/photoCrop";
@@ -33,6 +34,7 @@ const STEPS = [
   "whoAreYou",
   "traits",
   "photos",
+  "selfie",
   "prompt_faith",
   "prompt_future",
   "prompt_aboutme",
@@ -93,8 +95,8 @@ const LIFESTYLE_CATEGORIES = [
 ];
 
 const DEV_TEST = false;
-// Apple sign-in needs an Apple Developer account and the provider set up in Supabase; hidden until then
-const APPLE_SIGN_IN_ENABLED = false;
+// Apple sign-in needs the Apple provider set up in Supabase (Authentication > Providers > Apple)
+const APPLE_SIGN_IN_ENABLED = true;
 
 // Country code to start phone fields with, from the device's time zone (Swiss phones get +41, Polish +48 ...)
 const TZ_DIAL = {
@@ -227,6 +229,8 @@ export default function Onboarding() {
   });
   const [editingAnswer, setEditingAnswer] = useState(false);
   const [form, setForm] = useState({
+    selfie: null,
+    selfiePose: "",
     name: "",
     birthDay: "",
     birthMonth: "",
@@ -653,6 +657,9 @@ export default function Onboarding() {
         },
       });
 
+      // The verification selfie goes to the team; if it fails, the review screen asks for it again
+      if (form.selfie) { try { await submitSelfie(form.selfie, form.selfiePose); } catch (_) {} }
+
       // Keep the originals (aligned with the saved photos) so crops can be redone later — best effort
       try {
         const originals = [];
@@ -751,6 +758,7 @@ export default function Onboarding() {
       case "traits": return form.traits.length >= 3;
       case "whoAreYou": return form.whoAreYou.length >= 3;
       case "photos": return form.photos.filter(Boolean).length >= 1;
+      case "selfie": return !!form.selfie;
       case "lifestyle": return LIFESTYLE_CATEGORIES.every((c) => !!form.lifestyle[c.label]);
       default: return true;
     }
@@ -1674,6 +1682,24 @@ export default function Onboarding() {
             </div>
           </div>
         )}
+      </Wrap>
+    );
+  }
+
+  // ---- SELFIE (checked by a person before the profile goes live) ----
+  if (currentStep === "selfie") {
+    return (
+      <Wrap {...wrapProps}>
+        <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 4 }}>Verify it's you</h2>
+        <p style={{ color: S.sub, fontSize: 14, marginBottom: 20, lineHeight: 1.5 }}>
+          Take a quick selfie doing the pose below. A person on our team compares it with your photos before your profile goes live, so everyone on agape knows the people they meet are real.
+        </p>
+        <SelfieCheck
+          theme="dark"
+          submitLabel="Use this selfie"
+          busyLabel="One moment…"
+          onSubmit={(shot, pose) => { setForm((f) => ({ ...f, selfie: shot, selfiePose: pose })); goNext(); }}
+        />
       </Wrap>
     );
   }

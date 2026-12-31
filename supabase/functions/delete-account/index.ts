@@ -67,6 +67,21 @@ Deno.serve(async (req) => {
     }
     done.push(`files:${paths.length}`);
 
+    // 2b. The private verification selfies (bucket "verification", files directly under <user id>/)
+    try {
+      const vb = admin.storage.from("verification");
+      const { data: selfies, error: vErr } = await vb.list(uid, { limit: 1000 });
+      if (vErr && !/not found/i.test(vErr.message)) throw new Error(vErr.message);
+      const vPaths = (selfies || []).filter((f) => f.id).map((f) => `${uid}/${f.name}`);
+      if (vPaths.length) {
+        const { error } = await vb.remove(vPaths);
+        if (error) throw new Error(error.message);
+      }
+      done.push(`selfies:${vPaths.length}`);
+    } catch (err) {
+      throw new Error(`Could not delete your verification selfie: ${(err as Error).message}`);
+    }
+
     // 3. Rows that belong to the user. Tables that may not exist yet are skipped.
     const tryDelete = async (label: string, fn: () => PromiseLike<{ error: { message: string } | null }>) => {
       try {

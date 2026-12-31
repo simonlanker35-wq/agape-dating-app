@@ -169,7 +169,7 @@ export default function Week() {
           </div>
         </div>
         <p style={{ fontSize: 15, color: C.sub, margin: "14px 0 32px", lineHeight: 1.55 }}>
-          Three people this week. You can write to each of them on their day only.
+          {slots.length === 1 ? "One person this week" : `${["", "One", "Two", "Three"][slots.length] || slots.length} people this week`}. You can write to each of them on their day only.
         </p>
 
         {loading && <p style={{ fontSize: 15, color: C.sub, padding: "30px 0" }}>Finding your people for this week…</p>}
@@ -258,7 +258,7 @@ export default function Week() {
 
         {slots.length > 0 && !nextSlot && !todaySlot && (
           <p style={{ fontSize: 14.5, color: C.sub, margin: "28px 0 0", lineHeight: 1.5 }}>
-            Sunday is a day of rest. Your next three people arrive on {weekdayName(nextMonday)} {parseYmd(nextMonday).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}.
+            {[0, 6].includes(parseYmd(today).getDay()) ? "Sunday is a day of rest." : "That's everyone for this week."} Your next three people arrive on {weekdayName(nextMonday)} {parseYmd(nextMonday).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}.
           </p>
         )}
         {error && <p style={{ fontSize: 14, color: "#EF4444", marginTop: 14 }}>{error}</p>}

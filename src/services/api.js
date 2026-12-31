@@ -921,6 +921,70 @@ export async function submitVerification(kind, dataUrl) {
   return { url: data.url, status: data.status, note: data.note };
 }
 
+// The verification selfie: private (bucket "verification"), never on the profile, only for the team.
+// pose is what the person was asked to do, so the reviewer can check the photo was taken just now.
+export async function submitSelfie(dataUrl, pose) {
+  const user = await currentUser();
+  if (!user) throw new Error("Not signed in");
+  const path = `${user.id}/selfie-${Date.now()}.jpg`;
+  const { error: upErr } = await withTimeout(
+    supabase.storage.from("verification").upload(path, dataUrlToBlob(dataUrl), { contentType: "image/jpeg", upsert: false }),
+    60000
+  );
+  if (upErr) throw new Error(/bucket not found/i.test(upErr.message) ? "Selfies can't be sent yet. Please try again later." : upErr.message);
+  const { data, error } = await withTimeout(
+    supabase.from("photo_verifications").upsert({ user_id: user.id, kind: "selfie", url: path, pose: pose || null, status: "pending" }, { onConflict: "user_id,kind" }).select("kind, url, status, note").single(),
+    30000
+  );
+  if (error) throw new Error(error.message);
+  return { url: data.url, status: data.status, note: data.note };
+}
+
+// How many likes and waves I have sent (while my profile is in review they are all still held back)
+export async function countMySentLikes() {
+  const user = await currentUser();
+  if (!user) return 0;
+  const { count, error } = await supabase.from("likes").select("id", { count: "exact", head: true }).eq("from_user", user.id);
+  return error ? 0 : count || 0;
+}
+
+// A short-lived link to a private selfie (your own, or any for an admin)
+export async function selfieUrl(path) {
+  if (!path) return null;
+  if (/^(https?:|data:)/.test(path)) return path;
+  const { data, error } = await supabase.storage.from("verification").createSignedUrl(path, 3600);
+  if (error) return null;
+  return data?.signedUrl || null;
+}
+
+// Is the signed-in member on the review team? (table app_admins; false while it does not exist)
+export async function amIAdmin() {
+  const user = await currentUser();
+  if (!user) return false;
+  const { data, error } = await supabase.from("app_admins").select("user_id").eq("user_id", user.id).maybeSingle();
+  return !error && !!data;
+}
+
+// Profiles waiting for a person to look at them, oldest first, with a link to each selfie
+export async function getReviewQueue() {
+  const { data, error } = await withTimeout(supabase.rpc("review_queue"), 20000);
+  if (error) throw new Error(error.message);
+  const rows = (data || []).map((r) => (typeof r === "string" ? JSON.parse(r) : r));
+  return Promise.all(rows.map(async (r) => ({
+    id: r.id, name: r.name, age: r.age, gender: r.gender, denomination: r.denomination, city: r.city,
+    photos: Array.isArray(r.photos) ? r.photos.filter(Boolean) : [], bio: r.bio || "", intent: r.intent,
+    reviewStatus: r.review_status, isVerified: !!r.is_verified, createdAt: r.created_at,
+    pose: r.pose || "", sentAt: r.sent_at, selfieStatus: r.selfie_status || null,
+    selfie: await selfieUrl(r.selfie_path),
+  })));
+}
+
+export async function reviewProfile(userId, approve, note) {
+  const { data, error } = await withTimeout(supabase.rpc("review_profile", { p_user: userId, p_approve: !!approve, p_note: note || null }), 20000);
+  if (error) throw new Error(error.message);
+  return data;
+}
+
 export async function removeVerification(kind) {
   const user = await currentUser();
   if (!user) throw new Error("Not signed in");
@@ -1249,6 +1313,9 @@ function mapProfileToUser(p, authPhone) {
     paused: !!p.paused,
     intent: p.intent || "date",
     isVerified: !!p.is_verified || ["church", "bible"].some((k) => !!p.verified_photos?.[k]),
+    // Every new profile is checked by a person before it goes live (supabase/profile_review.sql)
+    reviewStatus: p.review_status || "approved",
+    reviewNote: p.review_note || "",
     createdAt: p.created_at || null,
     points: p.community_points || 0,
   };

@@ -14,6 +14,7 @@ import Week from "./pages/Week";
 import Profile from "./pages/Profile";
 import Community from "./pages/Community";
 import Groups from "./pages/Groups";
+import ReviewBar from "./components/ReviewBar";
 import PasswordInput from "./components/PasswordInput";
 import TutorialOverlay from "./components/TutorialOverlay";
 import ModeSwitch from "./components/ModeSwitch";
@@ -161,6 +162,10 @@ function AppContent() {
     );
   }
 
+  // A new profile is hidden from others until a person on the team has checked the selfie
+  // (supabase/profile_review.sql). The app works as usual; what they send is held back until then.
+  const inReview = !!state.currentUser && (state.currentUser.reviewStatus || "approved") !== "approved";
+
   const renderPage = () => {
     switch (state.activeTab) {
       // Dating: the weekly lineup replaces the Seek feed and Chosen. Friends keep Seek.
@@ -187,12 +192,15 @@ function AppContent() {
 
   return (
     <div className="app-container">
-      <main className="app-main no-header">
+      <main className={`app-main no-header${inReview ? " in-review" : ""}`}>
         {/* A crash on one tab keeps the navigation usable; switching tabs resets it */}
         <ErrorBoundary key={state.activeTab} name={state.activeTab} compact>{renderPage()}</ErrorBoundary>
       </main>
       <Navigation />
       <ModeSwitch />
+      {inReview && <ReviewBar />}
+      {/* First in the tree, so it gets the one-tour-at-a-time turn before the page's own tour */}
+      {inReview && <TutorialOverlay screen="review" />}
       <TutorialOverlay screen={["community", "events", "groups"].includes(state.activeTab) ? state.activeTab : state.mode === "friends" && ["discover", "likes", "matches"].includes(state.activeTab) ? `${state.activeTab}-friends` : ["discover", "standouts"].includes(state.activeTab) ? "week" : state.activeTab} />
       <RecoveryModal />
       <MatchAlert />

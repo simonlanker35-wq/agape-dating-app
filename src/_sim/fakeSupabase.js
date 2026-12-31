@@ -3,7 +3,7 @@
 import { supabase } from "../services/supabase";
 
 const uuid = () => crypto.randomUUID();
-const TABLES = ["profiles", "likes", "skips", "matches", "messages", "date_invitations", "date_feedback", "blocks", "reports", "photo_verifications", "spark_reveals", "push_subscriptions", "photo_originals", "community_posts", "community_replies", "community_amens", "community_groups", "community_group_members", "community_group_hosts", "community_group_requests"];
+const TABLES = ["profiles", "likes", "skips", "matches", "messages", "date_invitations", "date_feedback", "blocks", "reports", "photo_verifications", "spark_reveals", "push_subscriptions", "photo_originals", "community_posts", "community_replies", "community_amens", "community_groups", "community_group_members", "community_group_hosts", "community_group_requests", "app_admins"];
 const PUBLIC_PROFILE_COLS = ["id", "name", "age", "height", "gender", "denomination", "job", "school", "location_city", "location_lat", "location_lng", "photos", "prompts", "interests", "traits", "who_are_you", "looking_for", "bio", "filters", "is_active", "is_standout", "compatibility_reason", "verified_photos", "details", "paused", "last_active", "created_at", "intent", "community_points", "is_verified"];
 const PROTECTED = ["subscription_status", "doves", "is_active", "stripe_customer_id", "subscription_id", "is_standout", "email"];
 
@@ -18,6 +18,7 @@ export function createFakeBackend() {
   const blockedEither = (a, b) => db.blocks.some((x) => (x.blocker === a && x.blocked === b) || (x.blocker === b && x.blocked === a));
   const participant = (matchId, uid) => db.matches.some((m) => m.id === matchId && (m.user1 === uid || m.user2 === uid));
   const profileOf = (id) => db.profiles.find((p) => p.id === id);
+  const live = (id) => (profileOf(id)?.review_status || "approved") === "approved";
   const premium = (id) => profileOf(id)?.subscription_status === "active";
   const dayStart = () => { const d = new Date(now()); d.setUTCHours(0, 0, 0, 0); return d.getTime(); };
   const weekStart = () => { const d = new Date(now()); d.setUTCHours(0, 0, 0, 0); const wd = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - wd); return d.getTime(); };
@@ -97,7 +98,8 @@ export function createFakeBackend() {
     switch (table) {
       case "profiles": return db.profiles.filter((p) => p.id === u);
       case "profiles_public": return db.profiles.filter((p) => p.is_active && !blockedEither(u, p.id)).map((p) => Object.fromEntries(PUBLIC_PROFILE_COLS.map((c) => [c, c === "location_lat" || c === "location_lng" ? (p[c] == null ? null : Math.round(p[c] * 100) / 100) : p[c]])));
-      case "likes": return db.likes.filter((l) => l.from_user === u || l.to_user === u);
+      // likes and posts from a profile still in review are held back from everyone else
+      case "likes": return db.likes.filter((l) => l.from_user === u || (l.to_user === u && live(l.from_user)));
       case "skips": return db.skips.filter((s) => s.from_user === u);
       case "matches": return db.matches.filter((m) => m.user1 === u || m.user2 === u);
       case "messages": return db.messages.filter((m) => participant(m.match_id, u));
@@ -106,10 +108,12 @@ export function createFakeBackend() {
       case "blocks": return db.blocks.filter((b) => b.blocker === u || b.blocked === u);
       case "reports": return db.reports.filter((r) => r.reporter === u);
       case "photo_verifications": return db.photo_verifications.filter((v) => v.user_id === u);
+      case "app_admins": return db.app_admins.filter((a) => a.user_id === u);
       case "spark_reveals": return db.spark_reveals.filter((r) => r.user_id === u);
       case "push_subscriptions": return db.push_subscriptions.filter((r) => r.user_id === u);
       case "photo_originals": return db.photo_originals.filter((r) => r.user_id === u);
-      case "community_posts": case "community_replies": case "community_amens": return db[table];
+      case "community_posts": case "community_replies": return db[table].filter((r) => r.author === u || live(r.author));
+      case "community_amens": return db[table];
       case "community_groups": case "community_group_members": return db[table];
       case "community_group_hosts": case "community_group_requests": return db[table].filter((r) => r.user_id === u);
       default: state.unsupported.push(`table ${table}`); return [];
@@ -128,6 +132,7 @@ export function createFakeBackend() {
         if (r.id !== u) throw err(401, "42501", "new row violates row-level security policy for table \"profiles\"");
         if (db.profiles.some((p) => p.email && p.email === r.email)) throw err(409, "23505", "duplicate key value violates unique constraint \"profiles_email_key\"");
         Object.assign(r, { doves: 3, is_active: true, is_standout: false, subscription_status: "none", paused: false, details: {}, verified_photos: {}, notification_prefs: {}, traits: [], who_are_you: [], looking_for: [], bio: "", last_active: nowIso(), intent: "date", ...r });
+        Object.assign(r, { review_status: "pending", review_note: null, is_active: false, is_verified: false });
         break;
       }
       case "likes": {
@@ -184,7 +189,7 @@ export function createFakeBackend() {
       }
       case "blocks": if (r.blocker !== u) throw err(401, "42501", "RLS blocks"); break;
       case "reports": if (r.reporter !== u) throw err(401, "42501", "RLS reports"); r.status = r.status || "open"; break;
-      case "photo_verifications": if (r.user_id !== u) throw err(401, "42501", "RLS photo_verifications"); if (!("note" in r)) r.note = null; break;
+      case "photo_verifications": if (r.user_id !== u) throw err(401, "42501", "RLS photo_verifications"); if (!("note" in r)) r.note = null; r.status = "pending"; if (r.kind === "selfie") { const p = profileOf(u); if (p && p.review_status === "rejected") { p.review_status = "pending"; p.review_note = null; } } break;
       case "spark_reveals": {
         const like = db.likes.find((l) => l.id === r.like_id);
         if (r.user_id !== u || !like || like.to_user !== u) throw err(401, "42501", "new row violates row-level security policy for table \"spark_reveals\"");
@@ -334,6 +339,28 @@ export function createFakeBackend() {
         m.reactions = r;
         return r;
       }
+      case "review_queue": {
+        if (!db.app_admins.some((a) => a.user_id === u)) throw err(400, "P0001", "Not allowed");
+        return db.profiles.filter((p) => p.review_status === "pending" || db.photo_verifications.some((v) => v.user_id === p.id && v.kind === "selfie" && v.status === "pending")).map((p) => {
+          const v = db.photo_verifications.find((x) => x.user_id === p.id && x.kind === "selfie");
+          return { id: p.id, name: p.name, age: p.age, gender: p.gender, denomination: p.denomination, city: p.location_city, photos: p.photos, bio: p.bio, intent: p.intent, review_status: p.review_status || "approved", is_verified: !!p.is_verified, created_at: p.created_at, selfie_path: v?.url || null, pose: v?.pose || null, selfie_status: v?.status || null, sent_at: v?.created_at || null };
+        });
+      }
+      case "review_profile": {
+        if (!db.app_admins.some((a) => a.user_id === u)) throw err(400, "P0001", "Not allowed");
+        const p = profileOf(args.p_user);
+        if (!p) throw err(400, "P0001", "Profile not found");
+        const was = p.review_status || "approved";
+        const v = db.photo_verifications.find((x) => x.user_id === p.id && x.kind === "selfie");
+        if (args.p_approve) {
+          if (v) Object.assign(v, { status: "approved", note: null, reviewed_at: nowIso() });
+          Object.assign(p, { review_status: "approved", review_note: null, is_verified: true, is_active: was !== "approved" ? true : p.is_active });
+          return "approved";
+        }
+        if (v) Object.assign(v, { status: "rejected", note: args.p_note || "", reviewed_at: nowIso() });
+        Object.assign(p, { review_status: was === "approved" ? "approved" : "rejected", review_note: args.p_note || "" });
+        return "rejected";
+      }
       case "record_faith_consent": {
         const p = profileOf(u);
         if (!p) return null;
@@ -367,6 +394,7 @@ export function createFakeBackend() {
       if (name === "delete-account") { const u = state.cur?.id; if (u) { state.deleted.push(u); cascadeUser([u]); state.cur = null; } return json(200, { ok: true }); }
       return json(200, { ok: true });
     }
+    if (path.startsWith("/storage/v1/object/sign/")) return json(200, { signedURL: "/object/public/" + path.replace("/storage/v1/object/sign/", "") });
     if (path.startsWith("/storage/v1/object/")) return json(200, { Key: path.replace("/storage/v1/object/", ""), Id: uuid() });
     if (path.startsWith("/auth/v1/")) return json(200, { user: state.cur });
 

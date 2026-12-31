@@ -74,6 +74,17 @@ be.db.community_replies.push({ id: "33333333-3333-4333-8333-333333333333", post_
 // ?consent=none: signed up before consent was recorded (shows the one-time prompt); ?consent=yes: recorded
 { const c = new URLSearchParams(location.search).get("consent"); const me = be.db.profiles.find((p) => p.id === ids[0]);
   if (c === "none") me.faith_consent_at = null; else if (c === "yes") me.faith_consent_at = "2026-11-01T10:00:00.000Z"; }
+// ?review=pending|rejected|noselfie: user 1 is a new profile waiting for the team; ?admin=1: user 1 reviews
+{ const rv = new URLSearchParams(location.search).get("review"); const me = be.db.profiles.find((p) => p.id === ids[0]);
+  const selfieSvg = "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='300' height='400'><rect width='300' height='400' fill='%23cbb8a0'/><circle cx='150' cy='160' r='70' fill='%23f1d9c0'/><text x='150' y='330' font-size='60' text-anchor='middle'>✌️</text></svg>");
+  if (rv) { me.review_status = rv === "rejected" ? "rejected" : "pending"; me.is_active = false; me.is_verified = false;
+    if (rv === "rejected") me.review_note = "Your face isn't clearly visible in the selfie. Please take it in good light, facing the camera.";
+    if (rv !== "noselfie") be.db.photo_verifications.push({ user_id: ids[0], kind: "selfie", url: selfieSvg, pose: "✌️ Hold up two fingers", status: rv === "rejected" ? "rejected" : "pending", note: rv === "rejected" ? me.review_note : null, created_at: new Date(Date.now() - 1800e3).toISOString() }); }
+  if (new URLSearchParams(location.search).get("admin")) {
+    be.db.app_admins.push({ user_id: ids[0], created_at: new Date().toISOString() });
+    const w = be.db.profiles.find((p) => p.id === ids[7]); Object.assign(w, { review_status: "pending", is_active: false, is_verified: false, bio: "New in London, love worship nights and long walks." });
+    be.db.photo_verifications.push({ user_id: ids[7], kind: "selfie", url: selfieSvg, pose: "✌️ Hold up two fingers", status: "pending", note: null, created_at: new Date(Date.now() - 5400e3).toISOString() });
+  } }
 if (new URLSearchParams(location.search).get("premium")) be.db.profiles.find((p) => p.id === ids[0]).subscription_status = "active";
 be.db.profiles.find((p) => p.id === ids[0]).email = "simon@example.com";
 // ?photos=4 gives every profile several numbered photos, for checking swipeable photo views
