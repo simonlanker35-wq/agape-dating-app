@@ -23,6 +23,8 @@ const initialState = {
   conversations: {},
   // "date" or "friends": which of the two front ends is showing (people here for both can switch)
   mode: (() => { try { return localStorage.getItem("agape_mode") === "friends" ? "friends" : "date"; } catch { return "date"; } })(),
+  // "main" or "community": Community is its own space next to dating and friends, open to everyone
+  space: "main",
   notice: null, // a short message shown at the top of the app, e.g. a welcome gift
   sessionChecked: false, // true once we know whether a stored login exists; the app shows a splash until then
   doves: 3,
@@ -76,7 +78,7 @@ function reducer(state, action) {
         filters: saved ? { ...state.filters, ...saved } : state.filters,
         mode,
         ...(mode !== state.mode ? { profiles: state.seekLists[mode] || [], seekStatus: "loading" } : {}),
-        activeTab: (mode === "friends" && state.activeTab === "standouts") || (mode === "date" && state.activeTab === "community") ? "discover" : state.activeTab,
+        activeTab: mode === "friends" && state.activeTab === "standouts" ? "discover" : state.activeTab,
         sessionChecked: true, onboardingComplete: !!action.payload,
         needsProfile: false,
       };
@@ -84,11 +86,13 @@ function reducer(state, action) {
 
     case "SET_MODE": {
       const mode = action.payload === "friends" ? "friends" : "date";
-      if (mode === state.mode) return state;
+      // Picking dating or friends always leaves Community
+      const leave = state.space === "community" ? { space: "main", activeTab: ["community", "events"].includes(state.activeTab) ? "discover" : state.activeTab } : {};
+      if (mode === state.mode) return { ...state, ...leave };
       try { localStorage.setItem("agape_mode", mode); } catch {}
       // Seek and the likes belong to one side and are reloaded for the other; Seek shows its last list
       // meanwhile. The chats of both sides are always in one list and stay.
-      return { ...state, mode, profiles: state.seekLists[mode] || [], seekStatus: "loading", likesReceived: [], openChatId: null, activeTab: ["standouts", "community"].includes(state.activeTab) ? "discover" : state.activeTab };
+      return { ...state, mode, profiles: state.seekLists[mode] || [], seekStatus: "loading", likesReceived: [], openChatId: null, activeTab: ["standouts", "community", "events"].includes(state.activeTab) ? "discover" : state.activeTab, space: "main" };
     }
 
     // Signed in (e.g. via Google/Apple) but the profile row was never created — resume onboarding
@@ -238,8 +242,12 @@ function reducer(state, action) {
       };
     }
 
-    case "SET_TAB":
-      return { ...state, activeTab: action.payload };
+    case "SET_TAB": {
+      // Forum and Events belong to Community; Week, Seek and Sparks/Waves to dating or friends
+      const t = action.payload;
+      const space = ["community", "events"].includes(t) ? "community" : ["discover", "likes", "standouts"].includes(t) ? "main" : state.space;
+      return { ...state, activeTab: t, space };
+    }
 
     case "SHOW_ROSE":
       return { ...state, roseAlert: action.payload };

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { Heart, Users } from "lucide-react";
+import { Heart, Users, MessagesSquare } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { track } from "../services/posthog";
 import { SHADOW } from "../styles/ui";
@@ -18,11 +18,13 @@ export default function ModeSwitch() {
   const user = state.currentUser;
   if (!user || state.activeTab === "profile") return null;
   const intent = user.intent || "date";
-  const mode = state.mode;
+  const inCommunity = state.space === "community";
+  const mode = inCommunity ? "community" : state.mode;
   const enabled = (id) => intent === "both" || (id === "friends" ? intent === "friends" : intent === "date");
 
   const tap = (id) => {
     if (id === mode) return;
+    if (id === "community") { track("mode_switched", { mode: "community" }); dispatch({ type: "SET_TAB", payload: "community" }); return; }
     if (enabled(id)) { track("mode_switched", { mode: id }); actions.setMode(id); return; }
     track("mode_locked_tapped", { mode: id });
     setError("");
@@ -47,7 +49,7 @@ export default function ModeSwitch() {
 
   const seg = (id, label, Icon) => {
     const on = mode === id;
-    const locked = !enabled(id);
+    const locked = id !== "community" && !enabled(id);
     const color = on ? "#fff" : locked ? "rgba(255,255,255,0.38)" : "rgba(255,255,255,0.78)";
     return (
       <button
@@ -56,19 +58,19 @@ export default function ModeSwitch() {
         aria-pressed={on}
         aria-label={locked ? `${label} (not activated)` : label}
         style={{
-          display: "inline-flex", alignItems: "center", gap: 7, padding: "11px 20px", borderRadius: 9999, border: "none", cursor: "pointer",
-          fontFamily: FONT, fontSize: 16, fontWeight: 700, letterSpacing: "0.01em",
+          display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 14px", borderRadius: 9999, border: "none", cursor: "pointer", whiteSpace: "nowrap",
+          fontFamily: FONT, fontSize: 15, fontWeight: 700, letterSpacing: "0.01em",
           background: on ? C.primary : "transparent", color, transition: "background 160ms, color 160ms",
         }}
       >
-        <Icon size={17} strokeWidth={2.2} color={color} fill={on && id === "date" ? "#fff" : "none"} />
+        <Icon size={16} strokeWidth={2.2} color={color} fill={on && id === "date" ? "#fff" : "none"} />
         {label}
       </button>
     );
   };
 
   const offer = ask === "friends"
-    ? { title: "Also meet friends?", text: "You are here for dating. Activate both and a friends side opens next to it: Seek for friends of either gender, waves instead of likes, a community and separate chats. Dating stays exactly as it is." }
+    ? { title: "Also meet friends?", text: "You are here for dating. Activate both and a friends side opens next to it: Seek for friends of either gender, waves instead of likes and separate chats. Dating stays exactly as it is." }
     : { title: "Also date?", text: "You are here for friends. Activate both and the dating side opens next to it, with its own Seek, likes and chats. Your friendships stay exactly as they are." };
 
   return (
@@ -76,6 +78,7 @@ export default function ModeSwitch() {
       <div style={{ position: "fixed", top: "max(10px, env(safe-area-inset-top, 10px))", left: "50%", transform: "translateX(-50%)", zIndex: 150, display: "inline-flex", padding: 4, borderRadius: 9999, background: "rgba(17,17,17,0.9)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", boxShadow: "0 6px 20px rgba(0,0,0,0.25)" }}>
         {seg("date", "Dating", Heart)}
         {seg("friends", "Friends", Users)}
+        {seg("community", "Community", MessagesSquare)}
       </div>
       {ask && createPortal(
         <div data-dismiss onClick={() => !saving && setAsk(null)} role="dialog" aria-label={offer.title} style={{ position: "fixed", inset: 0, zIndex: 9500, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, fontFamily: FONT }}>

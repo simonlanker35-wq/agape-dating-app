@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import DenominationIcon from "../components/DenominationIcon";
 import { initialsAvatar } from "../utils/avatar";
-import { ChevronLeft, MessageCircle, Plus, Trash2, Flag, RefreshCw, Send, X, UserPlus, Check } from "lucide-react";
+import { ChevronLeft, MessageCircle, Plus, Trash2, Flag, RefreshCw, Send, X, Check, MapPin, CalendarDays } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { pressable } from "../utils/a11y";
 import * as api from "../services/api";
@@ -19,29 +19,13 @@ function Toast({ text }) {
 }
 
 // Tapping a name or photo opens the person's profile with a wave button; report and block live there too
+// Community is only the forum and events: there is no like or wave from here
 function MemberProfile({ profile, onClose }) {
   const { state, actions } = useApp();
   const [report, setReport] = useState(false);
-  const [waved, setWaved] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const myId = state.currentUser?.id;
   if (!profile || profile.id === myId) return null;
-  const alreadyFriends = (state.matches || []).some((m) => m.profileId === profile.id && m.kind === "friend");
-  const wave = async () => {
-    if (busy || waved) return;
-    setBusy(true);
-    try {
-      const res = await actions.likeProfile(profile.id, "profile", 0, null, false);
-      setWaved(true);
-      setNote(res?.matched ? "You are friends now. Find them under Messages." : "Wave sent");
-    } catch (e) {
-      const dup = /Already liked/.test(e.message || "");
-      setNote(dup ? "You already waved at them" : e.message);
-      if (dup) setWaved(true);
-    }
-    setBusy(false);
-  };
   const block = async () => {
     try { await actions.blockProfile(profile); onClose(); } catch (e) { setNote(e.message); }
   };
@@ -52,11 +36,6 @@ function MemberProfile({ profile, onClose }) {
         onClose={onClose}
         onReport={() => setReport(true)}
         onBlock={block}
-        actions={[
-          alreadyFriends
-            ? { label: "Already friends", primary: true, disabled: true, icon: <Check size={16} /> }
-            : { label: waved ? "Waved" : "Wave", primary: true, disabled: busy || waved, icon: waved ? <Check size={16} /> : <UserPlus size={16} />, onClick: wave },
-        ]}
       />
       {note && <Toast text={note} />}
       {report && (
@@ -79,12 +58,33 @@ export const CATEGORIES = [
   { id: "all", label: "All" },
   { id: "prayer", label: "Prayer requests" },
   { id: "faith", label: "Bible & faith" },
-  { id: "meetups", label: "Meetups" },
   { id: "life", label: "Life & advice" },
   { id: "church", label: "Church" },
   { id: "general", label: "General" },
 ];
-const catLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label || "General";
+// Events are posts in the "meetups" category; their date and place lead the text, readable in older app versions too
+const EVENT = "meetups";
+const catLabel = (id) => (id === EVENT ? "Event" : CATEGORIES.find((c) => c.id === id)?.label || "General");
+const EVENT_HEAD = /^📅 (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})\n📍 ([^\n]+)\n*/;
+export function parseEvent(body = "") {
+  const m = EVENT_HEAD.exec(body);
+  if (!m) return { at: null, place: "", details: body };
+  const at = new Date(`${m[1]}T${m[2]}`);
+  return { at: isNaN(at) ? null : at.getTime(), place: m[3].trim(), details: body.slice(m[0].length) };
+}
+const eventBody = (date, time, place, details) => `📅 ${date} ${time}\n📍 ${place.trim()}\n\n${details.trim()}`;
+const fmtDay = (ts) => new Date(ts).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+const fmtTime = (ts) => new Date(ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+function EventWhen({ ev }) {
+  if (!ev.at && !ev.place) return null;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 4, margin: "0 0 10px", fontSize: 14, color: C.text, fontFamily: FONT }}>
+      {ev.at && <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><CalendarDays size={15} color={C.primary} /> {fmtDay(ev.at)}, {fmtTime(ev.at)}</span>}
+      {ev.place && <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><MapPin size={15} color={C.primary} /> {ev.place}</span>}
+    </div>
+  );
+}
 
 function timeAgo(ts) {
   const diff = Date.now() - ts;
@@ -184,6 +184,8 @@ function PostView({ postId, initial, onBack, onChanged }) {
     if (!post) return;
     try { await actions.blockProfile(post.author); onChanged?.(); onBack(); } catch (e) { setError(e.message); }
   };
+  const isEvent = post?.category === EVENT;
+  const ev = isEvent ? parseEvent(post.body) : null;
   const openProfile = (p) => { if (p && p.id !== myId) { track("community_profile_opened"); setViewProfile(p); } };
 
   return (
@@ -207,9 +209,10 @@ function PostView({ postId, initial, onBack, onChanged }) {
               <Byline profile={post.author} when={post.createdAt} mine={post.author?.id === myId} />
             </div>
             <h2 style={{ fontSize: 21, fontWeight: 700, color: C.text, fontFamily: SERIF, margin: "0 0 8px", lineHeight: 1.25 }}>{post.title}</h2>
-            <p style={{ fontSize: 15, color: C.text, fontFamily: FONT, lineHeight: 1.6, margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{post.body}</p>
+            {isEvent && <EventWhen ev={ev} />}
+            <p style={{ fontSize: 15, color: C.text, fontFamily: FONT, lineHeight: 1.6, margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{isEvent ? ev.details : post.body}</p>
             <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-              <button onClick={toggleAmen} aria-pressed={post.amened} style={{ ...pill(post.amened), display: "inline-flex", alignItems: "center", gap: 6 }}>🙏 Amen{post.amenCount > 0 ? ` · ${post.amenCount}` : ""}</button>
+              <button onClick={toggleAmen} aria-pressed={post.amened} style={{ ...pill(post.amened), display: "inline-flex", alignItems: "center", gap: 6 }}>{isEvent ? <><Check size={13} /> {post.amened ? "Going" : "I'm going"}</> : "🙏 Amen"}{post.amenCount > 0 ? ` · ${post.amenCount}` : ""}</button>
               <span style={{ ...pill(false), cursor: "default", display: "inline-flex", alignItems: "center", gap: 6 }}><MessageCircle size={13} /> {post.replyCount} {post.replyCount === 1 ? "reply" : "replies"}</span>
             </div>
           </div>
@@ -263,6 +266,54 @@ function PostView({ postId, initial, onBack, onChanged }) {
   );
 }
 
+// ── New event sheet ──
+function NewEventSheet({ onClose, onCreated }) {
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("19:00");
+  const [place, setPlace] = useState("");
+  const [details, setDetails] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const today = new Date().toISOString().slice(0, 10);
+  const ok = title.trim().length >= 3 && !!date && date >= today && !!time && place.trim().length >= 2 && details.trim().length >= 1;
+  const field = { width: "100%", boxSizing: "border-box", padding: "13px 14px", borderRadius: 12, border: `1px solid ${C.border}`, background: C.surface, fontSize: 15, fontFamily: FONT, color: C.text, outline: "none", marginBottom: 8 };
+
+  const submit = async () => {
+    if (!ok || sending) return;
+    setSending(true);
+    setError("");
+    try {
+      const post = await api.createCommunityPost({ category: EVENT, title: title.trim(), body: eventBody(date, time, place, details) });
+      track("community_event_created");
+      onCreated(post);
+    } catch (e) { setError(e.message); setSending(false); }
+  };
+
+  return (
+    <div data-dismiss onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 650, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 430, background: C.bg, borderRadius: "24px 24px 0 0", padding: "14px 16px max(20px, env(safe-area-inset-bottom, 20px))", maxHeight: "92dvh", overflowY: "auto" }}>
+        <div style={{ width: 36, height: 4, borderRadius: 2, background: C.border, margin: "0 auto 12px" }} />
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+          <p style={{ fontSize: 18, fontWeight: 700, color: C.text, fontFamily: FONT, margin: 0 }}>New event</p>
+          <button onClick={onClose} aria-label="Close" style={{ width: 32, height: 32, borderRadius: 16, border: "none", background: C.surface, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><X size={16} /></button>
+        </div>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What is it? e.g. Bible study in the park" maxLength={120} style={{ ...field, fontWeight: 600, fontSize: 16 }} />
+        <div style={{ display: "flex", gap: 8 }}>
+          <input type="date" aria-label="Date" value={date} min={today} onChange={(e) => setDate(e.target.value)} style={{ ...field, flex: 1.4 }} />
+          <input type="time" aria-label="Time" value={time} onChange={(e) => setTime(e.target.value)} style={{ ...field, flex: 1 }} />
+        </div>
+        <input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Where? e.g. St Paul's Church, London" maxLength={140} style={field} />
+        <textarea value={details} onChange={(e) => setDetails(e.target.value)} placeholder="Tell people what to expect and what to bring" rows={5} maxLength={3600}
+          style={{ ...field, resize: "none", lineHeight: 1.5, minHeight: 110 }} />
+        {error && <p style={{ color: "#EF4444", fontFamily: FONT, fontSize: 13, margin: "0 0 8px" }}>{error}</p>}
+        <p style={{ fontSize: 12, color: C.sub, fontFamily: FONT, margin: "0 0 10px", lineHeight: 1.45 }}>Your name, denomination and city show with the event. Meet in public places. Events that break the community guidelines are removed.</p>
+        <button onClick={submit} disabled={!ok || sending} style={{ ...primaryBtn, width: "100%", justifyContent: "center", background: ok ? C.primary : C.border, cursor: ok ? "pointer" : "default" }}>{sending ? "Posting…" : "Post event"}</button>
+      </div>
+    </div>
+  );
+}
+
 // ── New post sheet ──
 function NewPostSheet({ onClose, onCreated, initialCategory }) {
   const [category, setCategory] = useState(initialCategory && initialCategory !== "all" ? initialCategory : "general");
@@ -296,7 +347,7 @@ function NewPostSheet({ onClose, onCreated, initialCategory }) {
         </div>
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" maxLength={120}
           style={{ width: "100%", boxSizing: "border-box", padding: "13px 14px", borderRadius: 12, border: `1px solid ${C.border}`, background: C.surface, fontSize: 16, fontWeight: 600, fontFamily: FONT, color: C.text, outline: "none", marginBottom: 8 }} />
-        <textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder={category === "prayer" ? "What can we pray for?" : category === "meetups" ? "What, where and when?" : "Share your thoughts…"} rows={6} maxLength={4000}
+        <textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder={category === "prayer" ? "What can we pray for?" : "Share your thoughts…"} rows={6} maxLength={4000}
           style={{ width: "100%", boxSizing: "border-box", resize: "none", padding: "12px 14px", borderRadius: 12, border: `1px solid ${C.border}`, background: C.surface, fontSize: 15, fontFamily: FONT, color: C.text, outline: "none", lineHeight: 1.5, flex: 1, minHeight: 120 }} />
         {error && <p style={{ color: "#EF4444", fontFamily: FONT, fontSize: 13, margin: "8px 0 0" }}>{error}</p>}
         <p style={{ fontSize: 12, color: C.sub, fontFamily: FONT, margin: "8px 0 10px", lineHeight: 1.45 }}>Your name, denomination and city show with the post. Keep it kind — posts that break the community guidelines are removed.</p>
@@ -307,7 +358,7 @@ function NewPostSheet({ onClose, onCreated, initialCategory }) {
 }
 
 // ── The Community tab ──
-export default function Community() {
+export default function Community({ events = false }) {
   const { state } = useApp();
   const myId = state.currentUser?.id;
   const [category, setCategory] = useState("all");
@@ -327,12 +378,20 @@ export default function Community() {
   const load = useCallback(async (cat = category) => {
     refreshMe();
     try {
-      const list = await api.getCommunityPosts(cat);
-      if (list === null) { setNotReady(true); setPosts([]); } else { setNotReady(false); setPosts(list); }
+      const list = await api.getCommunityPosts(events ? EVENT : cat);
+      if (list === null) { setNotReady(true); setPosts([]); }
+      else if (events) {
+        // Upcoming first, soonest at the top; events from before today drop off
+        const start = new Date(); start.setHours(0, 0, 0, 0);
+        const withWhen = list.map((p) => ({ ...p, ev: parseEvent(p.body) }));
+        const dated = withWhen.filter((p) => p.ev.at && p.ev.at >= start.getTime()).sort((a, b) => a.ev.at - b.ev.at);
+        const undated = withWhen.filter((p) => !p.ev.at);
+        setNotReady(false); setPosts([...dated, ...undated]);
+      } else { setNotReady(false); setPosts(list.filter((p) => p.category !== EVENT)); }
       setError("");
     } catch (e) { setError(e.message); }
     setLoading(false);
-  }, [category, refreshMe]);
+  }, [category, refreshMe, events]);
 
   useEffect(() => { setLoading(true); load(category); }, [category, load]);
   useEffect(() => api.subscribeLive("community", [{ table: "community_posts" }], () => load()), [load]);
@@ -350,15 +409,17 @@ export default function Community() {
     <div style={{ display: "flex", flexDirection: "column", height: "100%", background: C.bg }}>
       <div style={{ padding: "max(64px, calc(env(safe-area-inset-top, 0px) + 60px)) 20px 8px", display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 10 }}>
         <div>
-          <h1 style={{ color: C.text, fontFamily: FONT, fontSize: 24, fontWeight: 700, letterSpacing: "-0.4px", margin: 0 }}>Community</h1>
-          <p style={{ color: C.sub, fontSize: 13, marginTop: 4, fontFamily: FONT }}>Prayer, questions, meetups — for everyone here for friendship</p>
-          <button onClick={() => setPointsInfo(true)} style={{ marginTop: 6, display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px", borderRadius: 9999, border: `1px solid ${C.border}`, background: C.primarySoft, color: C.primary, fontSize: 12, fontWeight: 700, fontFamily: FONT, cursor: "pointer" }}>✦ {state.currentUser?.points || 0} points · how?</button>
+          <h1 style={{ color: C.text, fontFamily: FONT, fontSize: 24, fontWeight: 700, letterSpacing: "-0.4px", margin: 0 }}>{events ? "Events" : "Forum"}</h1>
+          <p style={{ color: C.sub, fontSize: 13, marginTop: 4, fontFamily: FONT }}>{events ? "Bible studies, worship nights and get-togethers, for everyone on Agape" : "Prayer, Bible questions, church and life, for everyone on Agape"}</p>
+          {!events && <button onClick={() => setPointsInfo(true)} style={{ marginTop: 6, display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px", borderRadius: 9999, border: `1px solid ${C.border}`, background: C.primarySoft, color: C.primary, fontSize: 12, fontWeight: 700, fontFamily: FONT, cursor: "pointer" }}>✦ {state.currentUser?.points || 0} points · how?</button>}
         </div>
         <button onClick={() => load()} aria-label="Refresh" style={{ width: 36, height: 36, borderRadius: 18, border: "none", background: C.bg, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: C.sub, flexShrink: 0, boxShadow: SHADOW }}><RefreshCw size={16} /></button>
       </div>
-      <div style={{ display: "flex", gap: 6, overflowX: "auto", scrollbarWidth: "none", padding: "6px 20px 10px", flexShrink: 0 }}>
-        {CATEGORIES.map((c) => <button key={c.id} onClick={() => setCategory(c.id)} style={pill(category === c.id)}>{c.label}</button>)}
-      </div>
+      {!events && (
+        <div style={{ display: "flex", gap: 6, overflowX: "auto", scrollbarWidth: "none", padding: "6px 20px 10px", flexShrink: 0 }}>
+          {CATEGORIES.map((c) => <button key={c.id} onClick={() => setCategory(c.id)} style={pill(category === c.id)}>{c.label}</button>)}
+        </div>
+      )}
 
       <div style={{ flex: 1, overflowY: "auto", padding: "0 16px 120px" }}>
         {notReady ? (
@@ -372,11 +433,31 @@ export default function Community() {
         ) : posts.length === 0 ? (
           <div style={{ textAlign: "center", padding: "60px 20px", color: C.sub, fontFamily: FONT }}>
             <Pip pose="sprig" size={150} float style={{ marginBottom: 10, marginLeft: "auto", marginRight: "auto" }} />
-            <p style={{ fontSize: 16, fontWeight: 700, color: C.text, margin: "0 0 4px" }}>Nothing here yet</p>
-            <p style={{ fontSize: 13.5, margin: 0 }}>Start the first conversation — a prayer request, a question, or a meetup.</p>
+            <p style={{ fontSize: 16, fontWeight: 700, color: C.text, margin: "0 0 4px" }}>{events ? "No events coming up" : "Nothing here yet"}</p>
+            <p style={{ fontSize: 13.5, margin: 0 }}>{events ? "Planning a Bible study, a worship night or a walk? Post it so others can join." : "Start the first conversation: a prayer request, a question or something from your week."}</p>
           </div>
         ) : (
-          posts.map((p) => (
+          events ? posts.map((p) => (
+            <button key={p.id} onClick={() => { track("community_event_opened"); setOpen(p.id); }} style={{ display: "flex", gap: 14, width: "100%", textAlign: "left", background: C.bg, border: `1px solid ${C.border}`, borderRadius: 16, padding: 14, marginBottom: 10, cursor: "pointer" }}>
+              <div style={{ width: 54, flexShrink: 0, textAlign: "center", borderRadius: 12, background: C.primarySoft, padding: "8px 0", fontFamily: FONT, alignSelf: "flex-start" }}>
+                {p.ev.at ? (
+                  <>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: C.primary, textTransform: "uppercase", letterSpacing: "0.06em" }}>{new Date(p.ev.at).toLocaleDateString("en-GB", { month: "short" })}</div>
+                    <div style={{ fontSize: 22, fontWeight: 700, color: C.text, fontFamily: SERIF, lineHeight: 1.15 }}>{new Date(p.ev.at).getDate()}</div>
+                  </>
+                ) : <CalendarDays size={22} color={C.primary} style={{ margin: "6px 0" }} />}
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p style={{ fontSize: 17, fontWeight: 700, color: C.text, fontFamily: SERIF, margin: "0 0 4px", lineHeight: 1.3 }}>{p.title}</p>
+                <p style={{ fontSize: 13.5, color: C.sub, fontFamily: FONT, margin: 0, lineHeight: 1.5 }}>
+                  {p.ev.at ? `${new Date(p.ev.at).toLocaleDateString("en-GB", { weekday: "long" })}, ${fmtTime(p.ev.at)}` : ""}{p.ev.place ? `${p.ev.at ? " · " : ""}${p.ev.place}` : ""}
+                </p>
+                <p style={{ fontSize: 12.5, color: p.amened ? C.primary : C.sub, fontFamily: FONT, fontWeight: 600, margin: "8px 0 0" }}>
+                  {p.amened ? "You're going" : `${p.amenCount} going`}{p.amened && p.amenCount > 1 ? ` · ${p.amenCount} going` : ""} · {p.author?.id === myId ? "by you" : `by ${p.author?.name || "a member"}`}
+                </p>
+              </div>
+            </button>
+          )) : posts.map((p) => (
             <button key={p.id} onClick={() => { track("community_post_opened"); setOpen(p.id); }} style={{ display: "block", width: "100%", textAlign: "left", background: C.card, border: "none", borderRadius: 18, padding: "14px 14px 12px", marginBottom: 10, cursor: "pointer", boxShadow: SHADOW }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
                 <span onClick={(e) => { if (p.author?.id !== myId) { e.stopPropagation(); track("community_profile_opened"); setListProfile(p.author); } }} style={{ display: "contents" }}>
@@ -398,8 +479,8 @@ export default function Community() {
       </div>
 
       {!notReady && (
-        <button onClick={() => { track("community_compose_opened"); setCompose(true); }} aria-label="New post" style={{ ...primaryBtn, position: "fixed", right: "max(16px, calc(50% - 215px + 16px))", bottom: "calc(max(18px, env(safe-area-inset-bottom, 18px)) + 84px)", zIndex: 120, borderRadius: 9999, padding: "13px 18px", boxShadow: "0 8px 24px rgba(184,145,42,0.4)" }}>
-          <Plus size={18} strokeWidth={2.4} /> New post
+        <button onClick={() => { track("community_compose_opened"); setCompose(true); }} aria-label={events ? "New event" : "New post"} style={{ ...primaryBtn, position: "fixed", right: "max(16px, calc(50% - 215px + 16px))", bottom: "calc(max(18px, env(safe-area-inset-bottom, 18px)) + 84px)", zIndex: 120, borderRadius: 9999, padding: "13px 18px", boxShadow: "0 8px 24px rgba(184,145,42,0.4)" }}>
+          <Plus size={18} strokeWidth={2.4} /> {events ? "New event" : "New post"}
         </button>
       )}
 
@@ -420,7 +501,8 @@ export default function Community() {
           </div>
         </div>
       )}
-      {compose && <NewPostSheet initialCategory={category} onClose={() => setCompose(false)} onCreated={(post) => { setCompose(false); load(); setOpen(post.id); }} />}
+      {compose && events && <NewEventSheet onClose={() => setCompose(false)} onCreated={(post) => { setCompose(false); load(); setOpen(post.id); }} />}
+      {compose && !events && <NewPostSheet initialCategory={category} onClose={() => setCompose(false)} onCreated={(post) => { setCompose(false); load(); setOpen(post.id); }} />}
     </div>
   );
 }

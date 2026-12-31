@@ -49,8 +49,11 @@ const TOURS = {
   "discover-friends": [
     { full: true, title: "Meet Christian friends", text: "Seek now shows people who are here for friendship — men and women near you. Wave at someone you'd like to know; if they wave back, you're friends and can chat." },
   ],
-  "community-friends": [
-    { full: true, title: "Community", text: "A place to talk with everyone here for friendship: prayer requests, Bible questions, meetups and life. Open a post to reply, tap Amen to say you're with them." },
+  community: [
+    { full: true, title: "Community", text: "A forum for everyone on Agape, whether you're here to date or for friends: prayer requests, Bible questions, church and life. Open a post to reply, tap Amen to say you're with them." },
+  ],
+  events: [
+    { full: true, title: "Events", text: "Bible studies, worship nights, hikes and more near you. Post your own with a date and place, and tap Going on the ones you'll be at." },
   ],
   "likes-friends": [
     { full: true, title: "Waves", text: "People who waved at you land here. Wave back to become friends." },

@@ -173,6 +173,8 @@ function AppContent() {
         return state.mode === "friends" ? <Discover /> : <Week />;
       case "community":
         return <Community />;
+      case "events":
+        return <Community events />;
       case "profile":
         return <Profile />;
       default:
@@ -188,7 +190,7 @@ function AppContent() {
       </main>
       <Navigation />
       <ModeSwitch />
-      <TutorialOverlay screen={state.mode === "friends" && ["discover", "likes", "matches", "community"].includes(state.activeTab) ? `${state.activeTab}-friends` : ["discover", "standouts"].includes(state.activeTab) ? "week" : state.activeTab} />
+      <TutorialOverlay screen={["community", "events"].includes(state.activeTab) ? state.activeTab : state.mode === "friends" && ["discover", "likes", "matches"].includes(state.activeTab) ? `${state.activeTab}-friends` : ["discover", "standouts"].includes(state.activeTab) ? "week" : state.activeTab} />
       <RecoveryModal />
       <MatchAlert />
       <RoseAlert />

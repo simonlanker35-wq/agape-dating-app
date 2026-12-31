@@ -15,8 +15,15 @@ const TABS = [
 // The friends side has no weekly pick; waves replace sparks. Messages holds the chats of both sides.
 const FRIEND_TABS = [
   { id: "discover", label: "Seek" },
-  { id: "community", label: "Community" },
   { id: "likes", label: "Waves" },
+  { id: "matches", label: "Messages" },
+  { id: "profile", label: "Me" },
+];
+
+// Community: the forum and events, open to everyone whatever they are here for
+const COMMUNITY_TABS = [
+  { id: "community", label: "Forum" },
+  { id: "events", label: "Events" },
   { id: "matches", label: "Messages" },
   { id: "profile", label: "Me" },
 ];
@@ -51,6 +58,13 @@ function NavIcon({ id, active }) {
         <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
           <path d="M17 9a5 5 0 0 1-5 5H8l-4 3V9a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5z" fill={active ? "white" : "none"} />
           <path d="M20 11v1a5 5 0 0 1-5 5h-1l-3 2.5" />
+        </svg>
+      );
+    case "events":
+      return (
+        <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill={active ? "white" : "none"} />
+          <circle cx="12" cy="9.5" r="2.5" stroke={active ? "#B8912A" : color} />
         </svg>
       );
     case "likes":
@@ -91,7 +105,7 @@ export default function Navigation() {
   return (
     <nav className="bottom-nav">
       <div className="bottom-nav-pill">
-        {(state.mode === "friends" ? FRIEND_TABS : TABS).map(({ id, label, icon }) => {
+        {(state.space === "community" ? COMMUNITY_TABS : state.mode === "friends" ? FRIEND_TABS : TABS).map(({ id, label, icon }) => {
           const count = unreadCount(id);
           const isActive = activeTab === id;
 
