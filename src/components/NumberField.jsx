@@ -49,10 +49,10 @@ export default function NumberField({ value, onChange, onCommit, min, max, unit,
         style={{
           width: big ? 110 : 52, border: "none", outline: "none", background: "transparent",
           fontSize: big ? 40 : 16, fontWeight: big ? 800 : 600, color: colors.text, textAlign: "center",
-          fontFamily: "'Outfit', system-ui, sans-serif", padding: 0, ...inputStyle,
+          fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", padding: 0, ...inputStyle,
         }}
       />
-      {unit && <span style={{ fontSize: big ? 18 : 14, fontWeight: 600, color: colors.sub, fontFamily: "'Outfit', system-ui, sans-serif" }}>{unit}</span>}
+      {unit && <span style={{ fontSize: big ? 18 : 14, fontWeight: 600, color: colors.sub, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>{unit}</span>}
     </label>
   );
 }

@@ -1,5 +1,5 @@
 export const ABOUT_MAX = 500;
-const FONT = "'Outfit', system-ui, sans-serif";
+const FONT = "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 
 // What someone wrote about themselves, in their own words. Shown first on every profile; nothing if it's empty.
 export default function AboutMe({ profile, style }) {

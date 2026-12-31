@@ -164,7 +164,7 @@ const BigBtn = ({ onClick, disabled, children, style }) => (
       width: "100%", padding: "18px", background: S.primary, color: "#000", borderRadius: 999,
       fontSize: 16, fontWeight: 700, border: "none", cursor: disabled ? "not-allowed" : "pointer",
       opacity: disabled ? 0.4 : 1, marginTop: "auto", letterSpacing: 0.2,
-      fontFamily: "'Outfit', system-ui, sans-serif", ...style,
+      fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", ...style,
     }}
   >
     {children}
@@ -174,7 +174,7 @@ const BigBtn = ({ onClick, disabled, children, style }) => (
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function ProviderButtons({ onGoogle, onApple, dark }) {
-  const base = { width: "100%", padding: 14, borderRadius: 999, fontSize: 15, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, fontFamily: "'Outfit', system-ui, sans-serif" };
+  const base = { width: "100%", padding: 14, borderRadius: 999, fontSize: 15, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" };
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10, width: "100%" }}>
       <button onClick={onGoogle} style={{ ...base, background: "#fff", color: "#1A1612", border: `1.5px solid ${dark ? "#3D362B" : "#D4C9B8"}` }}>
@@ -795,12 +795,12 @@ export default function Onboarding() {
     return (
       <div style={{ minHeight: "100vh", background: S.bg, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "24px 28px", maxWidth: 430, margin: "0 auto" }}>
         <img src="/logo.svg" alt="Agape" width={64} height={64} style={{ borderRadius: 16, display: "block" }} />
-        <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginTop: 20, marginBottom: 4, fontFamily: "'Outfit', system-ui, sans-serif" }}>Welcome back</h2>
+        <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginTop: 20, marginBottom: 4, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>Welcome back</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 20 }}>Sign in with your phone number or email</p>
         <ProviderButtons onGoogle={() => startProvider("google")} onApple={() => startProvider("apple")} dark />
         <div style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", margin: "18px 0" }}>
           <div style={{ flex: 1, height: 1, background: S.border }} />
-          <span style={{ fontSize: 12, color: S.sub, fontFamily: "'Outfit', system-ui, sans-serif" }}>or</span>
+          <span style={{ fontSize: 12, color: S.sub, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>or</span>
           <div style={{ flex: 1, height: 1, background: S.border }} />
         </div>
         <div role="tablist" aria-label="Sign in with" style={{ display: "flex", width: "100%", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, padding: 4, marginBottom: 12, boxSizing: "border-box" }}>
@@ -808,7 +808,7 @@ export default function Onboarding() {
             <button
               key={m} role="tab" aria-selected={loginMethod === m}
               onClick={() => chooseLoginMethod(m)}
-              style={{ flex: 1, padding: "12px 0", borderRadius: 9, border: "none", cursor: "pointer", fontSize: 16, fontWeight: 700, fontFamily: "'Outfit', system-ui, sans-serif", background: loginMethod === m ? S.primary : "transparent", color: loginMethod === m ? "#1A1612" : S.sub }}
+              style={{ flex: 1, padding: "12px 0", borderRadius: 9, border: "none", cursor: "pointer", fontSize: 16, fontWeight: 700, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", background: loginMethod === m ? S.primary : "transparent", color: loginMethod === m ? "#1A1612" : S.sub }}
             >{label}</button>
           ))}
         </div>
@@ -818,7 +818,7 @@ export default function Onboarding() {
           value={loginPhone} onChange={(e) => setLoginPhone(e.target.value)}
           placeholder={loginMethod === "email" ? "Your email" : "Phone number, e.g. +41 79 123 45 67"}
           aria-label={loginMethod === "email" ? "Email" : "Phone number"}
-          style={{ width: "100%", padding: "16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 18, color: S.text, outline: "none", fontFamily: "'Outfit', system-ui, sans-serif", marginBottom: 10, boxSizing: "border-box" }}
+          style={{ width: "100%", padding: "16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 18, color: S.text, outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", marginBottom: 10, boxSizing: "border-box" }}
           autoComplete={loginMethod === "email" ? "email" : "tel"} autoCapitalize="none" autoCorrect="off"
         />
         {loginMethod === "phone" && (
@@ -828,7 +828,7 @@ export default function Onboarding() {
           value={loginPassword} onChange={setLoginPassword}
           onKeyDown={(e) => e.key === "Enter" && handleLoginSubmit()}
           placeholder="Password"
-          style={{ width: "100%", padding: "16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 18, color: S.text, outline: "none", fontFamily: "'Outfit', system-ui, sans-serif" }}
+          style={{ width: "100%", padding: "16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 18, color: S.text, outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
           autoComplete="current-password"
           peek={false}
           iconColor={S.sub}
@@ -849,7 +849,7 @@ export default function Onboarding() {
 
   // ---- EMAIL SIGN UP ----
   if (mode === "emailSignup") {
-    const inputStyle = { width: "100%", padding: "16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 18, color: S.text, outline: "none", fontFamily: "'Outfit', system-ui, sans-serif", boxSizing: "border-box" };
+    const inputStyle = { width: "100%", padding: "16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 18, color: S.text, outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", boxSizing: "border-box" };
     return (
       <div style={{ minHeight: "100vh", background: S.bg, display: "flex", flexDirection: "column", maxWidth: 430, margin: "0 auto" }}>
         <div style={{ padding: "max(12px, env(safe-area-inset-top, 12px)) 20px 0" }}>
@@ -860,13 +860,13 @@ export default function Onboarding() {
         <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "24px 28px 32px" }}>
           {emailSignup.checkInbox ? (
             <>
-              <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 8, fontFamily: "'Outfit', system-ui, sans-serif" }}>Check your inbox</h2>
+              <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 8, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>Check your inbox</h2>
               <p style={{ color: S.sub, fontSize: 14, marginBottom: 28, lineHeight: 1.5 }}>We sent a confirmation link to <span style={{ color: S.text, fontWeight: 600 }}>{emailSignup.email}</span>. Open it, then come back and sign in.</p>
               <BigBtn onClick={() => { setMode("login"); fillLogin(emailSignup.email); }} style={{ marginTop: 0 }}>Go to sign in</BigBtn>
             </>
           ) : (
             <>
-              <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 8, fontFamily: "'Outfit', system-ui, sans-serif" }}>Sign up with email</h2>
+              <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 8, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>Sign up with email</h2>
               <p style={{ color: S.sub, fontSize: 14, marginBottom: 24 }}>You'll use this to sign in</p>
               <input
                 type="email" value={emailSignup.email}
@@ -896,7 +896,7 @@ export default function Onboarding() {
 
   // ---- RESET PASSWORD ----
   if (mode === "reset") {
-    const inputStyle = { width: "100%", padding: "16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 18, color: S.text, outline: "none", fontFamily: "'Outfit', system-ui, sans-serif" };
+    const inputStyle = { width: "100%", padding: "16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 18, color: S.text, outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" };
     return (
       <div style={{ minHeight: "100vh", background: S.bg, display: "flex", flexDirection: "column", maxWidth: 430, margin: "0 auto" }}>
         <div style={{ padding: "max(12px, env(safe-area-inset-top, 12px)) 20px 0" }}>
@@ -905,7 +905,7 @@ export default function Onboarding() {
           </button>
         </div>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "24px 28px 32px" }}>
-          <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 8, fontFamily: "'Outfit', system-ui, sans-serif" }}>
+          <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 8, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>
             {resetStep === "phone" ? "Reset password" : resetStep === "code" ? "Enter your code" : resetStep === "emailSent" ? "Check your email" : "New password"}
           </h2>
           <p style={{ color: S.sub, fontSize: 14, marginBottom: 28, lineHeight: 1.5 }}>
@@ -928,13 +928,13 @@ export default function Onboarding() {
               <button
                 onClick={handleResetSendOtp}
                 disabled={submitting || resendWait > 0}
-                style={{ width: "100%", marginTop: 14, padding: "14px 0", background: "none", border: "none", color: resendWait > 0 ? S.sub : S.primary, fontSize: 15, fontWeight: 600, cursor: resendWait > 0 ? "default" : "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}
+                style={{ width: "100%", marginTop: 14, padding: "14px 0", background: "none", border: "none", color: resendWait > 0 ? S.sub : S.primary, fontSize: 15, fontWeight: 600, cursor: resendWait > 0 ? "default" : "pointer", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
               >
                 {submitting ? "Sending…" : resendWait > 0 ? `Send again in ${resendWait}s` : "Nothing arrived? Send again"}
               </button>
               <button
                 onClick={() => { setResetPhone(""); setResetError(""); setResetStep("phone"); }}
-                style={{ width: "100%", padding: "10px 0", background: "none", border: "none", color: S.sub, fontSize: 14.5, fontWeight: 500, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}
+                style={{ width: "100%", padding: "10px 0", background: "none", border: "none", color: S.sub, fontSize: 14.5, fontWeight: 500, cursor: "pointer", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
               >
                 Signed up with your phone number? Get a code by SMS instead
               </button>
@@ -959,7 +959,7 @@ export default function Onboarding() {
                   style={{
                     width: 48, height: 56, textAlign: "center", fontSize: 24, fontWeight: 700,
                     background: S.surface, border: `2px solid ${digit ? S.primary : S.border}`, borderRadius: 12,
-                    color: S.text, outline: "none", fontFamily: "'Outfit', system-ui, sans-serif",
+                    color: S.text, outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
                   }}
                 />
               ))}
@@ -1016,20 +1016,20 @@ export default function Onboarding() {
         <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, padding: "80px 28px 0" }}>
           <img src="/logo.svg" alt="Agape" width={96} height={96} style={{ borderRadius: 22, display: "block", boxShadow: "0 4px 24px rgba(0,0,0,0.08)" }} />
           <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#B8912A", marginTop: 8 }}>Faith + Love</p>
-          <span style={{ fontSize: 48, fontWeight: 800, letterSpacing: -1, color: "#1A1612", fontFamily: "'Outfit', system-ui, sans-serif" }}>agape</span>
+          <span style={{ fontSize: 48, fontWeight: 800, letterSpacing: -1, color: "#1A1612", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>agape</span>
           <p style={{ fontSize: 16, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "#B8912A", lineHeight: 1.4, textAlign: "center", marginTop: 8 }}>Created by Christians<br />for Christians</p>
         </div>
         <div style={{ padding: "0 28px 56px", width: "100%" }}>
           <div style={{ height: 1, background: "linear-gradient(to right, transparent, #B8912A, transparent)", marginBottom: 32 }} />
-          <button onClick={() => { track("welcome_phone_tapped"); goNext(); }} style={{ width: "100%", padding: 16, background: "#B8912A", color: "#fff", borderRadius: 999, fontSize: 16, fontWeight: 700, border: "none", cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif", marginBottom: 10 }}>
+          <button onClick={() => { track("welcome_phone_tapped"); goNext(); }} style={{ width: "100%", padding: 16, background: "#B8912A", color: "#fff", borderRadius: 999, fontSize: 16, fontWeight: 700, border: "none", cursor: "pointer", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", marginBottom: 10 }}>
             Continue with phone
           </button>
           <ProviderButtons onGoogle={() => startProvider("google")} onApple={() => startProvider("apple")} />
-          <button onClick={() => { track("welcome_email_tapped"); setEmailSignup({ email: "", password: "", confirm: "", error: "", checkInbox: false }); setMode("emailSignup"); }} style={{ width: "100%", marginTop: 10, padding: 16, background: "transparent", color: "#1A1612", border: "1.5px solid #D4C9B8", borderRadius: 999, fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}>
+          <button onClick={() => { track("welcome_email_tapped"); setEmailSignup({ email: "", password: "", confirm: "", error: "", checkInbox: false }); setMode("emailSignup"); }} style={{ width: "100%", marginTop: 10, padding: 16, background: "transparent", color: "#1A1612", border: "1.5px solid #D4C9B8", borderRadius: 999, fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>
             Continue with email
           </button>
           {loginError && <p style={{ fontSize: 13, color: "#e53e3e", marginTop: 10, textAlign: "center" }}>{loginError}</p>}
-          <button onClick={() => { track("welcome_sign_in_tapped"); setMode("login"); }} style={{ width: "100%", marginTop: 14, padding: 8, background: "none", color: "#8C857C", border: "none", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}>
+          <button onClick={() => { track("welcome_sign_in_tapped"); setMode("login"); }} style={{ width: "100%", marginTop: 14, padding: 8, background: "none", color: "#8C857C", border: "none", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>
             Already have an account? <span style={{ color: "#B8912A" }}>Sign in</span>
           </button>
           <p style={{ fontSize: 11, color: "#8C857C", marginTop: 12, textAlign: "center" }}>By continuing you agree to our Terms of Service and Privacy Policy. You can read both any time under Me → Settings.</p>
@@ -1042,7 +1042,7 @@ export default function Onboarding() {
   if (currentStep === "phone") {
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "'Outfit', system-ui, sans-serif" }}>My number is</h2>
+        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>My number is</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 24, lineHeight: 1.5 }}>
           We'll text you a verification code. Message and data rates may apply.
         </p>
@@ -1056,7 +1056,7 @@ export default function Onboarding() {
               onChange={(e) => setCountryCode("+" + e.target.value.replace(/\D/g, "").slice(0, 4))}
               onFocus={(e) => e.target.select()}
               aria-label="Country code"
-              style={{ width: 58, padding: "14px 0", background: "transparent", border: "none", fontSize: 16, fontWeight: 600, color: S.text, outline: "none", fontFamily: "'Outfit', system-ui, sans-serif" }}
+              style={{ width: 58, padding: "14px 0", background: "transparent", border: "none", fontSize: 16, fontWeight: 600, color: S.text, outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
             />
             <button
               onClick={() => setShowCountryPicker(!showCountryPicker)}
@@ -1073,7 +1073,7 @@ export default function Onboarding() {
             onChange={(e) => setPhoneNum(e.target.value.replace(/[^\d\s]/g, ""))}
             onKeyDown={(e) => e.key === "Enter" && phoneNum.length >= 7 && handleSendOtp()}
             placeholder="Phone number"
-            style={{ flex: 1, padding: "14px 16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 18, color: S.text, outline: "none", fontFamily: "'Outfit', system-ui, sans-serif" }}
+            style={{ flex: 1, padding: "14px 16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 18, color: S.text, outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
             autoComplete="tel"
             autoFocus
           />
@@ -1085,14 +1085,14 @@ export default function Onboarding() {
               <button
                 key={c.code}
                 onClick={() => { setCountryCode(c.code); setShowCountryPicker(false); }}
-                style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", background: countryCode === c.code ? S.primarySoft : "transparent", border: "none", borderBottom: `1px solid ${S.border}`, color: S.text, fontSize: 16, cursor: "pointer", textAlign: "left", fontFamily: "'Outfit', system-ui, sans-serif" }}
+                style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", background: countryCode === c.code ? S.primarySoft : "transparent", border: "none", borderBottom: `1px solid ${S.border}`, color: S.text, fontSize: 16, cursor: "pointer", textAlign: "left", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
               >
                 <span style={{ fontSize: 20 }}>{c.flag}</span>
                 <span style={{ flex: 1 }}>{c.name}</span>
                 <span style={{ color: S.sub }}>{c.code}</span>
               </button>
             ))}
-            <p style={{ padding: "12px 16px", margin: 0, fontSize: 13, color: S.sub, fontFamily: "'Outfit', system-ui, sans-serif" }}>Country not listed? Just type your country code above.</p>
+            <p style={{ padding: "12px 16px", margin: 0, fontSize: 13, color: S.sub, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>Country not listed? Just type your country code above.</p>
           </div>
         )}
 
@@ -1112,7 +1112,7 @@ export default function Onboarding() {
   if (currentStep === "verify") {
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "'Outfit', system-ui, sans-serif" }}>Enter your code</h2>
+        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>Enter your code</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 32 }}>Sent to {phone}</p>
 
         <div style={{ display: "flex", gap: 10, justifyContent: "center", marginBottom: 24 }}>
@@ -1139,7 +1139,7 @@ export default function Onboarding() {
               style={{
                 width: 48, height: 56, textAlign: "center", fontSize: 24, fontWeight: 700,
                 background: S.surface, border: `2px solid ${digit ? S.primary : S.border}`, borderRadius: 12,
-                color: S.text, outline: "none", fontFamily: "'Outfit', system-ui, sans-serif",
+                color: S.text, outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
               }}
             />
           ))}
@@ -1166,14 +1166,14 @@ export default function Onboarding() {
   if (currentStep === "password") {
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "'Outfit', system-ui, sans-serif" }}>Create a password</h2>
+        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>Create a password</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 24 }}>You'll use this to sign in next time</p>
         <PasswordInput
           id="ob-pw1"
           value={password}
           onChange={(v) => { setPassword(v); setPasswordError(""); }}
           placeholder="Password"
-          style={{ width: "100%", padding: "16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 18, color: S.text, outline: "none", fontFamily: "'Outfit', system-ui, sans-serif", marginBottom: 10 }}
+          style={{ width: "100%", padding: "16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 18, color: S.text, outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", marginBottom: 10 }}
           iconColor={S.sub}
         />
         <PasswordInput
@@ -1181,7 +1181,7 @@ export default function Onboarding() {
           onChange={(v) => { setPasswordConfirm(v); setPasswordError(""); }}
           onKeyDown={(e) => e.key === "Enter" && canProceed() && handleSetPassword()}
           placeholder="Confirm password"
-          style={{ width: "100%", padding: "16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 18, color: S.text, outline: "none", fontFamily: "'Outfit', system-ui, sans-serif" }}
+          style={{ width: "100%", padding: "16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 18, color: S.text, outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
           iconColor={S.sub}
         />
         <p style={{ color: S.sub, fontSize: 13, marginTop: 8 }}>{password && passwordProblem(password) ? passwordProblem(password) : PASSWORD_HINT}</p>
@@ -1200,7 +1200,7 @@ export default function Onboarding() {
       <Wrap {...wrapProps}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", flex: 1 }}>
           <Church size={40} style={{ color: S.primary, marginBottom: 16 }} />
-          <h2 style={{ color: S.text, fontSize: 26, fontWeight: 800, marginBottom: 12, fontFamily: "'Outfit', system-ui, sans-serif" }}>Faith-Based Matching</h2>
+          <h2 style={{ color: S.text, fontSize: 26, fontWeight: 800, marginBottom: 12, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>Faith-Based Matching</h2>
           <p style={{ color: S.sub, fontSize: 14, lineHeight: 1.6, marginBottom: 12, maxWidth: 340 }}>{FAITH_CONSENT_INTRO}</p>
           <p style={{ color: S.sub, fontSize: 14, lineHeight: 1.6, marginBottom: 12, maxWidth: 340 }}>{FAITH_CONSENT_USE}</p>
           <p style={{ color: S.sub, fontSize: 13, lineHeight: 1.6, marginBottom: 24, maxWidth: 340 }}>{FAITH_CONSENT_WITHDRAW}</p>
@@ -1223,7 +1223,7 @@ export default function Onboarding() {
   if (currentStep === "name") {
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "'Outfit', system-ui, sans-serif" }}>What's your first name?</h2>
+        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>What's your first name?</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 24 }}>This is how it'll appear on your profile and you won't be able to change it</p>
         <input
           ref={inputRef}
@@ -1231,7 +1231,7 @@ export default function Onboarding() {
           onChange={(e) => setForm({ ...form, name: e.target.value })}
           onKeyDown={(e) => { if (e.key === "Enter" && form.name.trim()) setShowNameConfirm(true); }}
           placeholder="First name"
-          style={{ width: "100%", padding: "16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 22, color: S.text, outline: "none", fontFamily: "'Outfit', system-ui, sans-serif" }}
+          style={{ width: "100%", padding: "16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 22, color: S.text, outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
           autoFocus
         />
         <BigBtn onClick={() => setShowNameConfirm(true)} disabled={!form.name.trim()}>Continue</BigBtn>
@@ -1241,10 +1241,10 @@ export default function Onboarding() {
             <div style={{ background: S.card, borderRadius: 20, padding: 24, width: "100%", maxWidth: 400 }}>
               <h3 style={{ color: S.text, fontSize: 20, fontWeight: 700, textAlign: "center", marginBottom: 8 }}>Is {form.name} your name?</h3>
               <p style={{ color: S.sub, fontSize: 14, textAlign: "center", marginBottom: 20 }}>You won't be able to change it later</p>
-              <button onClick={() => { setShowNameConfirm(false); goNext(); }} style={{ width: "100%", padding: 16, background: S.primary, color: "#000", borderRadius: 999, fontSize: 16, fontWeight: 700, border: "none", cursor: "pointer", marginBottom: 10, fontFamily: "'Outfit', system-ui, sans-serif", boxShadow: SHADOW_BTN }}>
+              <button onClick={() => { setShowNameConfirm(false); goNext(); }} style={{ width: "100%", padding: 16, background: S.primary, color: "#000", borderRadius: 999, fontSize: 16, fontWeight: 700, border: "none", cursor: "pointer", marginBottom: 10, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", boxShadow: SHADOW_BTN }}>
                 Yes, that's my name
               </button>
-              <button onClick={() => setShowNameConfirm(false)} style={{ width: "100%", padding: 16, background: "transparent", color: S.sub, borderRadius: 999, fontSize: 16, fontWeight: 600, border: `1.5px solid ${S.border}`, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}>
+              <button onClick={() => setShowNameConfirm(false)} style={{ width: "100%", padding: 16, background: "transparent", color: S.sub, borderRadius: 999, fontSize: 16, fontWeight: 600, border: `1.5px solid ${S.border}`, cursor: "pointer", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>
                 Edit name
               </button>
             </div>
@@ -1260,7 +1260,7 @@ export default function Onboarding() {
     const tooYoung = age !== null && age < 18;
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "'Outfit', system-ui, sans-serif" }}>Your birthday</h2>
+        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>Your birthday</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 28 }}>Your profile shows your age, not your birthday</p>
         <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
           <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 6 }}>
@@ -1273,7 +1273,7 @@ export default function Onboarding() {
                 setForm({ ...form, birthDay: v });
                 if (v.length === 2) document.getElementById("ob-month")?.focus();
               }}
-              style={{ width: "100%", padding: "14px 8px", textAlign: "center", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 24, fontWeight: 600, color: S.text, outline: "none", fontFamily: "'Outfit', system-ui, sans-serif", boxSizing: "border-box" }}
+              style={{ width: "100%", padding: "14px 8px", textAlign: "center", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 24, fontWeight: 600, color: S.text, outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", boxSizing: "border-box" }}
               autoFocus
             />
           </div>
@@ -1287,7 +1287,7 @@ export default function Onboarding() {
                 setForm({ ...form, birthMonth: v });
                 if (v.length === 2) document.getElementById("ob-year")?.focus();
               }}
-              style={{ width: "100%", padding: "14px 8px", textAlign: "center", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 24, fontWeight: 600, color: S.text, outline: "none", fontFamily: "'Outfit', system-ui, sans-serif", boxSizing: "border-box" }}
+              style={{ width: "100%", padding: "14px 8px", textAlign: "center", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 24, fontWeight: 600, color: S.text, outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", boxSizing: "border-box" }}
             />
           </div>
           <div style={{ flex: 1.3, display: "flex", flexDirection: "column", gap: 6 }}>
@@ -1296,7 +1296,7 @@ export default function Onboarding() {
               id="ob-year"
               type="text" inputMode="numeric" maxLength={4} placeholder="YYYY" value={form.birthYear}
               onChange={(e) => setForm({ ...form, birthYear: e.target.value.replace(/\D/g, "").slice(0, 4) })}
-              style={{ width: "100%", padding: "14px 8px", textAlign: "center", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 24, fontWeight: 600, color: S.text, outline: "none", fontFamily: "'Outfit', system-ui, sans-serif", boxSizing: "border-box" }}
+              style={{ width: "100%", padding: "14px 8px", textAlign: "center", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 24, fontWeight: 600, color: S.text, outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", boxSizing: "border-box" }}
             />
           </div>
         </div>
@@ -1311,7 +1311,7 @@ export default function Onboarding() {
   if (currentStep === "gender") {
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 24, fontFamily: "'Outfit', system-ui, sans-serif" }}>I am a…</h2>
+        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 24, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>I am a…</h2>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {[{ value: "male", label: "Man" }, { value: "female", label: "Woman" }].map((g) => (
             <button
@@ -1322,7 +1322,7 @@ export default function Onboarding() {
                 border: `2px solid ${form.gender === g.value ? S.primary : S.border}`, borderRadius: 14,
                 fontSize: 18, fontWeight: 600, color: S.text, cursor: "pointer", textAlign: "left",
                 display: "flex", alignItems: "center", justifyContent: "space-between",
-                fontFamily: "'Outfit', system-ui, sans-serif",
+                fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
               }}
             >
               {g.label}
@@ -1343,7 +1343,7 @@ export default function Onboarding() {
     ];
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "'Outfit', system-ui, sans-serif" }}>What brings you here?</h2>
+        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>What brings you here?</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 20 }}>You can change this later in your settings</p>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {options.map((o) => (
@@ -1354,7 +1354,7 @@ export default function Onboarding() {
                 padding: "18px 22px", background: form.intent === o.value ? S.primarySoft : S.surface,
                 border: `2px solid ${form.intent === o.value ? S.primary : S.border}`, borderRadius: 14,
                 cursor: "pointer", textAlign: "left", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12,
-                fontFamily: "'Outfit', system-ui, sans-serif",
+                fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
               }}
             >
               <span>
@@ -1373,7 +1373,7 @@ export default function Onboarding() {
   if (currentStep === "denomination") {
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "'Outfit', system-ui, sans-serif" }}>My denomination</h2>
+        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>My denomination</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 20 }}>This will show on your profile</p>
         <div style={{ display: "flex", flexDirection: "column", gap: 8, flex: 1, overflowY: "auto" }}>
           {DENOMINATIONS.map((d) => (
@@ -1388,7 +1388,7 @@ export default function Onboarding() {
                 border: `2px solid ${form.denomination === d ? S.primary : S.border}`, borderRadius: 12,
                 fontSize: 16, fontWeight: 500, color: S.text, cursor: "pointer", textAlign: "left",
                 display: "flex", alignItems: "center", gap: 12,
-                fontFamily: "'Outfit', system-ui, sans-serif",
+                fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
                 borderStyle: d === "Different" && !customDenom ? "dashed" : "solid",
               }}
             >
@@ -1400,7 +1400,7 @@ export default function Onboarding() {
                   onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter" && customDenom.trim()) { setForm({ ...form, denomination: customDenom.trim() }); setTimeout(goNext, 300); } }}
                   onClick={(e) => e.stopPropagation()}
                   placeholder="Other denomination…"
-                  style={{ background: "transparent", border: "none", outline: "none", fontSize: 16, color: S.text, flex: 1, fontFamily: "'Outfit', system-ui, sans-serif" }}
+                  style={{ background: "transparent", border: "none", outline: "none", fontSize: 16, color: S.text, flex: 1, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
                 />
               ) : (
                 <span style={{ flex: 1 }}>{d}</span>
@@ -1423,7 +1423,7 @@ export default function Onboarding() {
     if (!emailStepReady) return null; // checking whether the account already has an email
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "'Outfit', system-ui, sans-serif" }}>Your email?</h2>
+        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>Your email?</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 24 }}>Optional. Your phone number is enough to sign in; an email lets you reset your password and get receipts.</p>
         <input
           ref={inputRef}
@@ -1431,7 +1431,7 @@ export default function Onboarding() {
           onChange={(e) => setForm({ ...form, email: e.target.value })}
           onKeyDown={(e) => e.key === "Enter" && canProceed() && goNext()}
           placeholder="Email address"
-          style={{ width: "100%", padding: "16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 18, color: S.text, outline: "none", fontFamily: "'Outfit', system-ui, sans-serif" }}
+          style={{ width: "100%", padding: "16px", background: S.surface, border: `1.5px solid ${S.border}`, borderRadius: 12, fontSize: 18, color: S.text, outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
           autoComplete="email" autoFocus
         />
         <BigBtn onClick={goNext} disabled={!canProceed()}>{form.email.trim() ? "Continue" : "Skip for now"}</BigBtn>
@@ -1468,7 +1468,7 @@ export default function Onboarding() {
 
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "'Outfit', system-ui, sans-serif" }}>Where are you?</h2>
+        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>Where are you?</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 6 }}>This helps us find people near you</p>
         <p style={{ color: S.sub, fontSize: 12, marginBottom: 24, lineHeight: 1.5 }}>Your exact location is never shown — others only see it blurred to roughly 2 km.</p>
 
@@ -1476,7 +1476,7 @@ export default function Onboarding() {
           <button
             onClick={requestGps}
             disabled={gpsLoading}
-            style={{ width: "100%", padding: "18px", background: S.primarySoft, border: `2px solid ${S.primary}`, borderRadius: 14, fontSize: 16, fontWeight: 600, color: S.text, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, fontFamily: "'Outfit', system-ui, sans-serif", marginBottom: 16 }}
+            style={{ width: "100%", padding: "18px", background: S.primarySoft, border: `2px solid ${S.primary}`, borderRadius: 14, fontSize: 16, fontWeight: 600, color: S.text, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", marginBottom: 16 }}
           >
             {gpsLoading ? "Getting location…" : "Use my current location"}
           </button>
@@ -1494,7 +1494,7 @@ export default function Onboarding() {
             onSelect={(item) => setForm({ ...form, location: item.city || item.display.split(",")[0], locationLat: item.lat, locationLng: item.lng })}
             placeholder="Search city…"
             className="onboarding-input"
-            inputStyle={{ width: "100%", padding: "14px 16px", background: "transparent", color: S.text, border: "none", fontSize: 16, outline: "none", fontFamily: "'Outfit', system-ui, sans-serif" }}
+            inputStyle={{ width: "100%", padding: "14px 16px", background: "transparent", color: S.text, border: "none", fontSize: 16, outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
             dropdownStyle={{ background: S.surface, border: `1px solid ${S.border}` }}
             itemStyle={{ color: S.text, borderBottomColor: S.border }}
           />
@@ -1509,7 +1509,7 @@ export default function Onboarding() {
   if (currentStep === "distance") {
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "'Outfit', system-ui, sans-serif" }}>Distance preference</h2>
+        <h2 style={{ color: S.text, fontSize: 30, fontWeight: 800, marginBottom: 8, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>Distance preference</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 40 }}>How far away are you willing to search?</p>
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
           <NumberField dark size="lg" ariaLabel="Maximum distance" unit="km" value={form.maxDistance} min={1} max={1000} onChange={(n) => setForm({ ...form, maxDistance: n })} />
@@ -1524,7 +1524,7 @@ export default function Onboarding() {
   if (currentStep === "whoAreYou") {
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 4, fontFamily: "'Outfit', system-ui, sans-serif" }}>What describes you?</h2>
+        <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 4, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>What describes you?</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 20 }}>Pick 3-8 values that describe you. They show on your profile.</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 16, flex: 1, alignContent: "flex-start", overflowY: "auto" }}>
           {LOOKING_FOR_POOL.map((trait) => (
@@ -1536,7 +1536,7 @@ export default function Onboarding() {
                 border: `1.5px solid ${form.whoAreYou.includes(trait) ? S.primary : S.border}`,
                 background: form.whoAreYou.includes(trait) ? S.primary : "transparent",
                 color: form.whoAreYou.includes(trait) ? "#000" : S.text,
-                cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif",
+                cursor: "pointer", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
               }}
             >
               {trait}
@@ -1553,7 +1553,7 @@ export default function Onboarding() {
   if (currentStep === "traits") {
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 4, fontFamily: "'Outfit', system-ui, sans-serif" }}>What are you into?</h2>
+        <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 4, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>What are you into?</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 20 }}>Pick 3-8 interests</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 16, flex: 1, alignContent: "flex-start", overflowY: "auto" }}>
           {TRAITS_POOL.map((trait) => (
@@ -1565,7 +1565,7 @@ export default function Onboarding() {
                 border: `1.5px solid ${form.traits.includes(trait) ? S.primary : S.border}`,
                 background: form.traits.includes(trait) ? S.primary : "transparent",
                 color: form.traits.includes(trait) ? "#000" : S.text,
-                cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif",
+                cursor: "pointer", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
               }}
             >
               {trait}
@@ -1582,7 +1582,7 @@ export default function Onboarding() {
   if (currentStep === "photos") {
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 4, fontFamily: "'Outfit', system-ui, sans-serif" }}>Add photos</h2>
+        <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 4, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>Add photos</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 20 }}>Add at least 1 photo to continue. You can pick several at once.</p>
         <input type="file" accept="image/*" multiple ref={photoInputRef} style={{ display: "none" }} onChange={handlePhotoUpload} />
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 16 }}>
@@ -1665,10 +1665,10 @@ export default function Onboarding() {
             </div>
 
             <div style={{ display: "flex", gap: 16, marginTop: 24 }}>
-              <button onClick={() => setCropImage(null)} style={{ padding: "16px 32px", borderRadius: 999, background: "rgba(255,255,255,0.15)", border: "none", color: "#fff", fontSize: 16, fontWeight: 600, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif" }}>
+              <button onClick={() => setCropImage(null)} style={{ padding: "16px 32px", borderRadius: 999, background: "rgba(255,255,255,0.15)", border: "none", color: "#fff", fontSize: 16, fontWeight: 600, cursor: "pointer", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>
                 Cancel
               </button>
-              <button onClick={confirmCrop} style={{ padding: "16px 32px", borderRadius: 999, background: S.primary, border: "none", color: "#000", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif", boxShadow: SHADOW_BTN }}>
+              <button onClick={confirmCrop} style={{ padding: "16px 32px", borderRadius: 999, background: S.primary, border: "none", color: "#000", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", boxShadow: SHADOW_BTN }}>
                 Save
               </button>
             </div>
@@ -1682,7 +1682,7 @@ export default function Onboarding() {
   if (isPromptStep) {
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 4, fontFamily: "'Outfit', system-ui, sans-serif" }}>{promptStepInfo.label}</h2>
+        <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 4, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>{promptStepInfo.label}</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 20 }}>Pick a prompt and write your answer</p>
 
         {currentPromptSelection.prompt ? (
@@ -1700,7 +1700,7 @@ export default function Onboarding() {
               placeholder="Your answer…"
               maxLength={250}
               rows={3}
-              style={{ width: "100%", background: "transparent", border: "none", outline: "none", fontSize: 16, lineHeight: 1.5, color: S.text, resize: "none", fontFamily: "'Outfit', system-ui, sans-serif" }}
+              style={{ width: "100%", background: "transparent", border: "none", outline: "none", fontSize: 16, lineHeight: 1.5, color: S.text, resize: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
               autoFocus={editingAnswer}
             />
           </div>
@@ -1714,7 +1714,7 @@ export default function Onboarding() {
                   display: "block", width: "100%", textAlign: "left", padding: "18px 0",
                   fontSize: 17, fontWeight: 500, color: S.text, borderBottom: `1px solid ${S.border}`,
                   background: "none", border: "none", borderBottom: `1px solid ${S.border}`, cursor: "pointer",
-                  fontFamily: "'Outfit', system-ui, sans-serif",
+                  fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
                 }}
               >
                 {prompt}
@@ -1735,7 +1735,7 @@ export default function Onboarding() {
     const written = form.about.trim().length > 0;
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 4, fontFamily: "'Outfit', system-ui, sans-serif" }}>In your own words</h2>
+        <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 4, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>In your own words</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 20 }}>Write a few lines about yourself. People read it first on your profile.</p>
         <div style={{ background: S.surface, borderRadius: 14, padding: 16 }}>
           <textarea
@@ -1746,7 +1746,7 @@ export default function Onboarding() {
             aria-label="About me"
             maxLength={ABOUT_MAX}
             rows={7}
-            style={{ width: "100%", background: "transparent", border: "none", outline: "none", fontSize: 16, lineHeight: 1.5, color: S.text, resize: "none", fontFamily: "'Outfit', system-ui, sans-serif" }}
+            style={{ width: "100%", background: "transparent", border: "none", outline: "none", fontSize: 16, lineHeight: 1.5, color: S.text, resize: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
           />
         </div>
         <p style={{ color: S.sub, fontSize: 12, textAlign: "right", margin: "6px 0 0" }}>{form.about.length}/{ABOUT_MAX}</p>
@@ -1762,7 +1762,7 @@ export default function Onboarding() {
   if (currentStep === "lifestyle") {
     return (
       <Wrap {...wrapProps}>
-        <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 4, fontFamily: "'Outfit', system-ui, sans-serif" }}>Lifestyle</h2>
+        <h2 style={{ color: S.text, fontSize: 28, fontWeight: 800, marginBottom: 4, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>Lifestyle</h2>
         <p style={{ color: S.sub, fontSize: 14, marginBottom: 24 }}>Help others get to know you better</p>
         <div style={{ display: "flex", flexDirection: "column", gap: 24, flex: 1, overflowY: "auto" }}>
           {LIFESTYLE_CATEGORIES.map((cat) => (
@@ -1778,7 +1778,7 @@ export default function Onboarding() {
                       border: `1.5px solid ${form.lifestyle[cat.label] === opt ? S.primary : S.border}`,
                       background: form.lifestyle[cat.label] === opt ? S.primary : "transparent",
                       color: form.lifestyle[cat.label] === opt ? "#000" : S.text,
-                      cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif",
+                      cursor: "pointer", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
                     }}
                   >
                     {opt}

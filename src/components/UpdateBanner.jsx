@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { checkForUpdate } from "../services/version";
 import { track } from "../services/posthog";
 
-const FONT = "'Outfit', system-ui, sans-serif";
+const FONT = "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 const CHECK_EVERY = 5 * 60 * 1000;      // while the app is open
 const AUTO_AFTER_HIDDEN = 30 * 60 * 1000; // away this long: update silently on return
 const RELOADED_FOR = "agape_updated_to";

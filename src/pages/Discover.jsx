@@ -154,7 +154,7 @@ export default function Discover() {
     return (
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", padding: "60px 20px", textAlign: "center" }}>
         <Pip pose="sleepy" size={160} float style={{ marginBottom: 12 }} />
-        <h2 style={{ color: "#1A1612", fontFamily: "'Outfit', system-ui, sans-serif", fontSize: 20, fontWeight: 700, margin: 0 }}>{friends ? "No waves left today" : "No likes left today"}</h2>
+        <h2 style={{ color: "#1A1612", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", fontSize: 20, fontWeight: 700, margin: 0 }}>{friends ? "No waves left today" : "No likes left today"}</h2>
         <p style={{ color: "#8C857C", fontSize: 14, marginTop: 4 }}>You've used all {limit} {isPremium ? "" : "free "}{friends ? "waves" : "likes"} for today. Come back tomorrow!</p>
         {dovesLeft > 0 && (
           <button className="filter-apply-btn" style={{ marginTop: 16, flex: "none" }} onClick={() => { track("dove_browse_after_limit"); setDoveBrowse(true); }}>
@@ -176,7 +176,7 @@ export default function Discover() {
     return (
       <div role="status" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", padding: "60px 20px", textAlign: "center" }}>
         <Pip pose={failed ? "sleepy" : "curious"} size={160} float style={{ marginBottom: 12 }} />
-        <h2 style={{ color: "#1A1612", fontFamily: "'Outfit', system-ui, sans-serif", fontSize: 20, fontWeight: 700, margin: 0 }}>{failed ? "Couldn't load people" : "Finding people…"}</h2>
+        <h2 style={{ color: "#1A1612", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", fontSize: 20, fontWeight: 700, margin: 0 }}>{failed ? "Couldn't load people" : "Finding people…"}</h2>
         <p style={{ color: "#8C857C", fontSize: 14, marginTop: 4 }}>{failed ? "Please check your connection and try again." : "Just a moment."}</p>
         {failed && (
           <button className="filter-apply-btn" style={{ marginTop: 16, flex: "none" }} onClick={() => actions.refreshDiscover()}>Try again</button>
@@ -189,7 +189,7 @@ export default function Discover() {
     return (
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", padding: "60px 20px", textAlign: "center" }}>
         <Pip pose="curious" size={160} float style={{ marginBottom: 12 }} />
-        <h2 style={{ color: "#1A1612", fontFamily: "'Outfit', system-ui, sans-serif", fontSize: 20, fontWeight: 700, margin: 0 }}>You've seen everyone!</h2>
+        <h2 style={{ color: "#1A1612", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", fontSize: 20, fontWeight: 700, margin: 0 }}>You've seen everyone!</h2>
         <p style={{ color: "#8C857C", fontSize: 14, marginTop: 4 }}>Check back later for new profiles or adjust your filters.</p>
         <button className="filter-apply-btn" style={{ marginTop: 16, flex: "none" }} onClick={() => setShowFilter(true)}>
           Adjust Filters
@@ -318,7 +318,7 @@ export default function Discover() {
   return (
     <div className="discover">
       {likeError && (
-        <div style={{ position: "fixed", top: "max(16px, env(safe-area-inset-top, 16px))", left: "50%", transform: "translateX(-50%)", zIndex: 300, background: "#1A1612", color: "#F5F0E8", padding: "10px 16px", borderRadius: 999, fontSize: 13, fontWeight: 600, fontFamily: "'Outfit', system-ui, sans-serif", boxShadow: "0 4px 16px rgba(0,0,0,0.25)", whiteSpace: "nowrap" }}>
+        <div style={{ position: "fixed", top: "max(16px, env(safe-area-inset-top, 16px))", left: "50%", transform: "translateX(-50%)", zIndex: 300, background: "#1A1612", color: "#F5F0E8", padding: "10px 16px", borderRadius: 999, fontSize: 13, fontWeight: 600, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", boxShadow: "0 4px 16px rgba(0,0,0,0.25)", whiteSpace: "nowrap" }}>
           {likeError}
         </div>
       )}
@@ -438,7 +438,7 @@ export default function Discover() {
                     style={{ width: 56, height: 38, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", background: "#B8912A", opacity: likesLeft > 0 ? 1 : 0.4, border: "none", cursor: "pointer", boxShadow: "0 3px 12px rgba(184,145,42,0.45)", opacity: likesLeft > 0 ? 1 : 0.5, position: "relative" }}
                   >
                     {friends ? <UserPlus size={19} stroke="white" strokeWidth={2.3} /> : <Heart size={18} fill="white" stroke="white" />}
-                    <span style={{ position: "absolute", top: -6, right: -6, minWidth: 18, height: 18, padding: "0 5px", borderRadius: 9, background: "white", color: "#B8912A", fontSize: 11, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Outfit', system-ui, sans-serif", boxShadow: "0 1px 4px rgba(0,0,0,0.2)" }}>{likesLeft}</span>
+                    <span style={{ position: "absolute", top: -6, right: -6, minWidth: 18, height: 18, padding: "0 5px", borderRadius: 9, background: "white", color: "#B8912A", fontSize: 11, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", boxShadow: "0 1px 4px rgba(0,0,0,0.2)" }}>{likesLeft}</span>
                   </button>
                   {!friends && (
                   <button
@@ -447,7 +447,7 @@ export default function Discover() {
                     style={{ width: 56, height: 38, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", background: "#B8912A", border: "none", cursor: "pointer", boxShadow: "0 3px 12px rgba(184,145,42,0.45)", opacity: dovesLeft > 0 ? 1 : 0.5, position: "relative" }}
                   >
                     <DoveIcon size={20} color="white" strokeWidth={2.2} />
-                    <span style={{ position: "absolute", top: -6, right: -6, minWidth: 18, height: 18, padding: "0 5px", borderRadius: 9, background: "white", color: "#B8912A", fontSize: 11, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Outfit', system-ui, sans-serif", boxShadow: "0 1px 4px rgba(0,0,0,0.2)" }}>{dovesLeft}</span>
+                    <span style={{ position: "absolute", top: -6, right: -6, minWidth: 18, height: 18, padding: "0 5px", borderRadius: 9, background: "white", color: "#B8912A", fontSize: 11, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", boxShadow: "0 1px 4px rgba(0,0,0,0.2)" }}>{dovesLeft}</span>
                   </button>
                   )}
                 </div>
@@ -515,7 +515,7 @@ export default function Discover() {
           <div data-dismiss className="like-choice-overlay" onClick={() => setLikeChoice(null)}>
             <div className="like-choice-sheet" onClick={(e) => e.stopPropagation()}>
               {theyCommented && (
-                <p style={{ fontSize: 12, color: "#8C857C", textAlign: "center", margin: "0 0 8px", fontFamily: "'Outfit', system-ui, sans-serif" }}>
+                <p style={{ fontSize: 12, color: "#8C857C", textAlign: "center", margin: "0 0 8px", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>
                   {profile.name} already sent you a comment
                 </p>
               )}
@@ -552,7 +552,7 @@ export default function Discover() {
             {!friends && <button
               onClick={() => { if (dovesLeft > 0 || showDove) setShowDove((v) => !v); }}
               disabled={dovesLeft <= 0 && !showDove}
-              style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 9999, fontSize: 12, fontWeight: 700, marginBottom: 10, cursor: "pointer", fontFamily: "'Outfit', system-ui, sans-serif", background: showDove ? "#B8912A" : "#F4F2EE", color: showDove ? "white" : "#8C857C", border: "none", opacity: dovesLeft <= 0 && !showDove ? 0.5 : 1 }}
+              style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 9999, fontSize: 12, fontWeight: 700, marginBottom: 10, cursor: "pointer", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", background: showDove ? "#B8912A" : "#F4F2EE", color: showDove ? "white" : "#8C857C", border: "none", opacity: dovesLeft <= 0 && !showDove ? 0.5 : 1 }}
             >
               <DoveIcon size={14} strokeWidth={2.2} />
               {showDove ? "Sending with a Dove" : `Send with a Dove · ${dovesLeft} left`}

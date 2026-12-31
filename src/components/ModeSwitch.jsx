@@ -5,7 +5,7 @@ import { useApp } from "../context/AppContext";
 import { track } from "../services/posthog";
 import { SHADOW } from "../styles/ui";
 
-const FONT = "'Outfit', system-ui, sans-serif";
+const FONT = "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 const C = { primary: "#B8912A", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF", surface: "#F4F2EE" };
 
 // The switch between the two front ends: dating and friends. The side a person has not activated is

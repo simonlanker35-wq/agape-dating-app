@@ -2,7 +2,7 @@ import { Check, X } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { track } from "../services/posthog";
 
-const FONT = "'Outfit', system-ui, sans-serif";
+const FONT = "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 const SERIF = "'Lora', Georgia, serif";
 const C = { bg: "#FFFFFF", primary: "#B8912A", text: "#1A1612", sub: "#8C857C", surface: "#F4F2EE", sent: "#111111" };
 

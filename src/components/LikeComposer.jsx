@@ -6,7 +6,7 @@ import HighlightPicker from "./HighlightPicker";
 import { highlightsNeeded, highlightGroups, wordCount, COMMENT_MIN_WORDS, HIGHLIGHTS_MAX } from "../utils/highlights";
 
 const C = { bg: "#FFFFFF", surface: "#F4F2EE", primary: "#B8912A", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF" };
-const FONT = "'Outfit', system-ui, sans-serif";
+const FONT = "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 const SERIF = "'Lora', Georgia, serif";
 
 // A dating like is always sent with picks and a comment:

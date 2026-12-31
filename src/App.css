@@ -31,7 +31,9 @@
   --radius-xl: 28px;
   --nav-height: 80px;
   --header-height: 50px;
-  --font: "Outfit", system-ui, sans-serif;
+  /* Body and small text use the phone's own font (San Francisco / Roboto); titles and buttons keep Outfit */
+  --font: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Outfit", system-ui, sans-serif;
   --font-serif: "Lora", Georgia, serif;
   --font-script: "Lora", Georgia, serif;
 }
@@ -4186,3 +4188,8 @@ input[type="range"] {
 
 /* Keyboard focus is always visible (taps and mouse clicks don't show it) */
 button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input[type="range"]:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Titles and plain label buttons keep the Outfit brand font (cards that are buttons use the body font) */
+h1:not([style*="Lora"]):not(.match-title), h2:not([style*="Lora"]):not(.match-title), h3:not([style*="Lora"]):not(.match-title) { font-family: var(--font-display) !important; }
+button:not(:has(p, div, img)) { font-family: var(--font-display) !important; }
+.likes-header h1 { font-family: var(--font-serif) !important; }

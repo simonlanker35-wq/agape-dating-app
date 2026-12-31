@@ -1,4 +1,4 @@
-const FONT = "'Outfit', system-ui, sans-serif";
+const FONT = "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 
 export default function ReliabilityBadge({ reliability, light = false }) {
   if (!reliability || !reliability.dates) return null;

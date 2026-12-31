@@ -13,7 +13,7 @@ const POSE_FOR_TITLE = {
   "Chosen": "sprig", "Your week": "sprig", "Words before photos": "curious", "Who you see": "lookback", "Sparks": "love", "Messages": "curious", "Meet Christian friends": "lookback", "Waves": "love", "Friends": "fly", "Community": "sprig",
 };
 
-const FONT = "'Outfit', system-ui, sans-serif";
+const FONT = "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 const C = { primary: "#B8912A", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF" };
 
 // One tour per tab; steps with a selector spotlight that element, `full` steps are a centered intro card.

@@ -5,7 +5,7 @@ import { useApp } from "../context/AppContext";
 import Pip from "./Pip";
 import { track } from "../services/posthog";
 
-const FONT = "'Outfit', system-ui, sans-serif";
+const FONT = "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 const C = { primary: "#B8912A", primarySoft: "#FBF5E6", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF", surface: "#F4F2EE" };
 
 // The friends side arrived on 16 October 2026. Accounts from before that never answered

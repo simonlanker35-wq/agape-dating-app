@@ -6,7 +6,7 @@ import { recordFaithConsent, deleteAccount } from "../services/api";
 import { track } from "../services/posthog";
 import { FAITH_CONSENT_INTRO, FAITH_CONSENT_USE, FAITH_CONSENT_WITHDRAW, FAITH_CONSENT_CHECKBOX } from "../data/consent";
 
-const FONT = "'Outfit', system-ui, sans-serif";
+const FONT = "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 const C = { primary: "#B8912A", text: "#1A1612", sub: "#6F685F", border: "#E8E4DF", surface: "#F4F2EE", red: "#B3261E" };
 
 // Members who signed up before consent was recorded ticked the box, but no record was kept.

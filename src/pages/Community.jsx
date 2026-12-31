@@ -19,7 +19,7 @@ import { isRecordingSupported, extForMime, formatDuration } from "../services/me
 
 function Toast({ text }) {
   return (
-    <div style={{ position: "fixed", left: "50%", transform: "translateX(-50%)", bottom: "calc(max(20px, env(safe-area-inset-bottom, 20px)) + 86px)", zIndex: 900, background: "#1A1612", color: "#F5F0E8", padding: "10px 16px", borderRadius: 12, fontSize: 13.5, fontFamily: "'Outfit', system-ui, sans-serif", maxWidth: 320, textAlign: "center", pointerEvents: "none" }}>{text}</div>
+    <div style={{ position: "fixed", left: "50%", transform: "translateX(-50%)", bottom: "calc(max(20px, env(safe-area-inset-bottom, 20px)) + 86px)", zIndex: 900, background: "#1A1612", color: "#F5F0E8", padding: "10px 16px", borderRadius: 12, fontSize: 13.5, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", maxWidth: 320, textAlign: "center", pointerEvents: "none" }}>{text}</div>
   );
 }
 
@@ -56,7 +56,7 @@ export function MemberProfile({ profile, onClose }) {
 }
 
 const C = { bg: "#FFFFFF", card: "#FAFAF8", surface: "#F4F2EE", primary: "#B8912A", primarySoft: "#FBF5E6", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF", sent: "#111111" };
-const FONT = "'Outfit', system-ui, sans-serif";
+const FONT = "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 
 export const CATEGORIES = [
   { id: "all", label: "All" },

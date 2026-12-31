@@ -2,7 +2,7 @@ import { Check } from "lucide-react";
 import { highlightGroups, HIGHLIGHTS_MAX } from "../utils/highlights";
 
 const C = { surface: "#F4F2EE", primary: "#B8912A", primarySoft: "#FBF5E6", text: "#1A1612", sub: "#8C857C", border: "#E8E4DF" };
-const FONT = "'Outfit', system-ui, sans-serif";
+const FONT = "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 
 // Chips from someone's profile; tap to pick up to 5 things you like about them.
 export default function HighlightPicker({ profile, selected, onChange, max = HIGHLIGHTS_MAX }) {

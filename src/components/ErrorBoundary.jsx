@@ -1,7 +1,7 @@
 import { Component } from "react";
 import { track } from "../services/posthog";
 
-const FONT = "'Outfit', system-ui, sans-serif";
+const FONT = "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 const SERIF = "'Lora', Georgia, serif";
 
 // Catches render crashes so the user sees a way out instead of a blank page.

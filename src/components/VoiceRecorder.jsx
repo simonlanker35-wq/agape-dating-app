@@ -3,7 +3,7 @@ import { Mic, Square, Trash2, Check } from "lucide-react";
 import { startRecording, formatDuration, isRecordingSupported } from "../services/media";
 import AudioPlayer from "./AudioPlayer";
 
-const FONT = "'Outfit', system-ui, sans-serif";
+const FONT = "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 
 // Record → review → confirm. Calls onDone({ blob, mime, duration }) when the user confirms.
 // `autoStart` begins recording as soon as it mounts (used by the chat mic button).

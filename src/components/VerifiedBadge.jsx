@@ -4,7 +4,7 @@ import { BadgeCheck } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { track } from "../services/posthog";
 
-const FONT = "'Outfit', system-ui, sans-serif";
+const FONT = "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 const SERIF = "'Lora', Georgia, serif";
 
 // The one verified mark used everywhere a profile is shown: a gold seal with a white tick.

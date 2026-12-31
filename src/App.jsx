@@ -46,11 +46,11 @@ function RecoveryModal() {
     setBusy(false);
   };
 
-  const inputStyle = { width: "100%", padding: "14px 16px", background: "#F4F2EE", border: "1.5px solid #E8E4DF", borderRadius: 12, fontSize: 16, color: "#1A1612", outline: "none", fontFamily: "'Outfit', system-ui, sans-serif", boxSizing: "border-box" };
+  const inputStyle = { width: "100%", padding: "14px 16px", background: "#F4F2EE", border: "1.5px solid #E8E4DF", borderRadius: 12, fontSize: 16, color: "#1A1612", outline: "none", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", boxSizing: "border-box" };
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 10000, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
       <div style={{ background: "#fff", borderRadius: 20, padding: 24, width: "100%", maxWidth: 360 }}>
-        <p style={{ fontSize: 18, fontWeight: 700, color: "#1A1612", margin: "0 0 4px", fontFamily: "'Outfit', system-ui, sans-serif" }}>Choose a new password</p>
+        <p style={{ fontSize: 18, fontWeight: 700, color: "#1A1612", margin: "0 0 4px", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>Choose a new password</p>
         <p style={{ fontSize: 13, color: "#8C857C", margin: "0 0 16px" }}>You opened a password reset link.</p>
         <PasswordInput value={pw} onChange={(v) => { setPw(v); setErr(""); }} placeholder="New password" style={{ ...inputStyle, marginBottom: 10 }} autoFocus />
         <PasswordInput value={pw2} onChange={(v) => { setPw2(v); setErr(""); }} placeholder="Confirm new password" style={inputStyle} onKeyDown={(e) => e.key === "Enter" && save()} />
@@ -121,7 +121,7 @@ function Notice() {
   }, [state.notice, dispatch]);
   if (!state.notice) return null;
   return (
-    <div onClick={() => dispatch({ type: "SET_NOTICE", payload: null })} style={{ position: "fixed", top: "max(56px, calc(env(safe-area-inset-top, 0px) + 52px))", left: "50%", transform: "translateX(-50%)", zIndex: 9400, background: "#1A1612", color: "#F5F0E8", padding: "12px 16px", borderRadius: 14, fontSize: 14, fontFamily: "'Outfit', system-ui, sans-serif", maxWidth: 340, textAlign: "center", boxShadow: "0 8px 24px rgba(0,0,0,0.3)", cursor: "pointer" }}>
+    <div onClick={() => dispatch({ type: "SET_NOTICE", payload: null })} style={{ position: "fixed", top: "max(56px, calc(env(safe-area-inset-top, 0px) + 52px))", left: "50%", transform: "translateX(-50%)", zIndex: 9400, background: "#1A1612", color: "#F5F0E8", padding: "12px 16px", borderRadius: 14, fontSize: 14, fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", maxWidth: 340, textAlign: "center", boxShadow: "0 8px 24px rgba(0,0,0,0.3)", cursor: "pointer" }}>
       {state.notice}
     </div>
   );

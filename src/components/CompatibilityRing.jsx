@@ -5,7 +5,7 @@ import { useApp } from "../context/AppContext";
 import { scoreProfile } from "../utils/algorithm";
 import { track } from "../services/posthog";
 
-const FONT = "'Outfit', system-ui, sans-serif";
+const FONT = "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 const SERIF = "'Lora', Georgia, serif";
 const GOLD = "#B8912A";
 
