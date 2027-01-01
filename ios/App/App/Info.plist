@@ -20,7 +20,7 @@
 		</dict>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Agape uses the camera so you can take profile photos and send pictures in your chats.</string>
+	<string>Agape uses the camera so you can take profile photos, take the selfie that verifies your profile, and send pictures in your chats.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Agape lets you choose photos for your profile and your chats.</string>
 	<key>NSMicrophoneUsageDescription</key>
